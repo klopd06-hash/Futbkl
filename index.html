@@ -810,8 +810,8 @@ function livePrepareEvents(){
  // Рейтинги стартовых XI влияют на результат, но не превращают сильный клуб в непобедимого.
  const rawDiff=(A.power-B.power)*.35+(A.attack-B.defence-B.attack+A.defence)*.08+(A.mid-B.mid)*.06+(A.keeper-B.keeper)*.04;
  const diff=liveClamp(rawDiff+.20,-8,8),variance=st.variance==="high"?1.10:1;
- const lambdaA=liveClamp(1.25*Math.exp(diff*.025)*variance,.65,2.05);
- const lambdaB=liveClamp(1.25*Math.exp(-diff*.025)*variance,.65,2.05);
+ const lambdaA=liveClamp(1.25*Math.exp(diff*.05)*variance,.55,2.35);
+ const lambdaB=liveClamp(1.25*Math.exp(-diff*.05)*variance,.55,2.35);
  const poisson=(k,l)=>Math.exp(-l)*Math.pow(l,k)/([1,1,2,6,24,120,720,5040,40320][k]||362880);
  let winA=0,draw=0,winB=0;
  for(let x=0;x<=8;x++)for(let y=0;y<=8;y++){const p=poisson(x,lambdaA)*poisson(y,lambdaB);if(x>y)winA+=p;else if(x===y)draw+=p;else winB+=p}
