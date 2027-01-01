@@ -568,44 +568,54 @@ function liveTeamData(cid,side){
  const avgField=k=>field.length?field.reduce((n,x)=>n+(Number(x.e[k])||0),0)/field.length:60;
  const attack=field.length?field.reduce((n,x)=>n+((x.e.SHO||60)*.48+(x.e.DRI||60)*.25+(x.e.PAC||60)*.17+(x.e.PHY||60)*.1),0)/field.length:60;
  const defence=field.length?field.reduce((n,x)=>n+((x.e.DEF||60)*.55+(x.e.PHY||60)*.25+(x.e.PAC||60)*.2),0)/field.length:60;
- return {cid,side,name:club(cid).name,formation,squad,power:avg("effectiveOvr"),mid:avgField("PAS"),attack,defence,keeper:gk?gk.e.DEF:60,stats:{shots:0,onTarget:0,corners:0,possession:0,xg:0}};
+ return {cid,side,name:club(cid).name,formation,squad,power:avg("effectiveOvr"),mid:avgField("PAS"),attack,defence,keeper:gk?gk.e.DEF:60,goals:0,stats:{shots:0,onTarget:0,corners:0,possession:0,xg:0}};
 }
 function livePickScorer(team){const pool=team.squad.filter(x=>x.role!=="ВРТ");if(!pool.length)return team.squad[0];const weights=pool.map(x=>Math.max(1,(x.e.SHO||60)*.65+(x.e.DRI||60)*.2+(x.e.ovr||60)*.15));let r=Math.random()*weights.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){r-=weights[i];if(r<=0)return pool[i]}return pool[0]}
 function liveAddEvent(minute,side,type,detail,goal=false){
  const t=side==="A"?liveMatchState.A:liveMatchState.B;
  liveMatchState.events.push({minute,side,type,detail,goal});
  if(type==="Удар"){t.stats.shots++;t.stats.onTarget++}
- if(type==="Мимо"){t.stats.shots++}
+ if(type==="Мимо")t.stats.shots++;
+ if(type==="ГОЛ"){t.stats.shots++;t.stats.onTarget++}
  if(type==="Угловой")t.stats.corners++;
  if(goal){const scorer=livePickScorer(t),assistPool=t.squad.filter(x=>x.id!==scorer.id&&x.role!=="ВРТ"),assist=Math.random()<.72&&assistPool.length?assistPool[Math.floor(Math.random()*assistPool.length)]:null;t.goals++;liveMatchState.players[scorer.id]??={goals:0,assists:0,apps:1};liveMatchState.players[scorer.id].goals++;if(assist){liveMatchState.players[assist.id]??={goals:0,assists:0,apps:1};liveMatchState.players[assist.id].assists++}liveMatchState.events[liveMatchState.events.length-1].detail=scorer.p.name+(assist?" (ассист: "+assist.p.name+")":"");}
 }
 function livePrepareEvents(){
  const st=liveMatchState,A=st.A,B=st.B;
- const rawDiff=(A.power-B.power)*.48+(A.attack-B.defence-B.attack+A.defence)*.13+(A.mid-B.mid)*.09+(A.keeper-B.keeper)*.06;
- const diff=liveClamp(rawDiff+.35,-12,12),variance=st.variance==="high"?1.08:1;
- const lambdaA=liveClamp(1.30*Math.exp(diff*.032)*variance,.45,2.55),lambdaB=liveClamp(1.30*Math.exp(-diff*.032)*variance,.45,2.55);
- const factorial=n=>n<2?1:n*factorial(n-1),poisson=(k,l)=>Math.exp(-l)*Math.pow(l,k)/factorial(k);
+ // Рейтинги стартовых XI влияют на результат, но не превращают сильный клуб в непобедимого.
+ const rawDiff=(A.power-B.power)*.35+(A.attack-B.defence-B.attack+A.defence)*.08+(A.mid-B.mid)*.06+(A.keeper-B.keeper)*.04;
+ const diff=liveClamp(rawDiff+.20,-8,8),variance=st.variance==="high"?1.10:1;
+ const lambdaA=liveClamp(1.25*Math.exp(diff*.025)*variance,.65,2.05);
+ const lambdaB=liveClamp(1.25*Math.exp(-diff*.025)*variance,.65,2.05);
+ const poisson=(k,l)=>Math.exp(-l)*Math.pow(l,k)/([1,1,2,6,24,120,720,5040,40320][k]||362880);
  let winA=0,draw=0,winB=0;
  for(let x=0;x<=8;x++)for(let y=0;y<=8;y++){const p=poisson(x,lambdaA)*poisson(y,lambdaB);if(x>y)winA+=p;else if(x===y)draw+=p;else winB+=p}
  const total=winA+draw+winB;
  st.odds={home:Math.round(winA/total*100),draw:Math.round(draw/total*100),away:0};st.odds.away=100-st.odds.home-st.odds.draw;
  st.expectedGoals={A:lambdaA,B:lambdaB};
  st.players={};[A,B].forEach(t=>t.squad.forEach(x=>{st.players[x.id]??={goals:0,assists:0,apps:1}}));
- const possession=liveClamp(Math.round(50+(A.mid-B.mid)*.32+(Math.random()-.5)*6),35,65);A.stats.possession=possession;B.stats.possession=100-possession;
+ const possession=liveClamp(Math.round(50+(A.mid-B.mid)*.25+(Math.random()-.5)*5),40,60);
+ A.stats.possession=possession;B.stats.possession=100-possession;
 }
 function liveAdvanceMinute(){
  const st=liveMatchState;if(!st||st.finished)return;const m=st.minute;
  for(const [team,opp,lambda] of [[st.A,st.B,st.expectedGoals.A],[st.B,st.A,st.expectedGoals.B]]){
-  const edge=liveClamp(1+(team.attack-opp.defence)*.004+(team.mid-opp.mid)*.001,.82,1.18);
-  if(Math.random()<.14*edge){
-   team.stats.xg+=.10;
-   if(Math.random()<.35){
-    if(Math.random()<liveClamp((lambda/1.30)*.25*edge,.12,.34)){team.stats.shots++;team.stats.onTarget++;team.stats.xg+=.12;liveAddEvent(m,team.side,"ГОЛ","",true)}
-    else liveAddEvent(m,team.side,"Удар","Удар в створ — вратарь отражает мяч.");
-   }else liveAddEvent(m,team.side,"Мимо","Удар прошёл мимо ворот.");
+  // Около 10–13 ударов за матч на команду, а не постоянный поток событий.
+  if(Math.random()<.13){
+   const quality=liveClamp((.65+Math.random()*.70)*(lambda/11.7),.035,.22);
+   const keeperFactor=liveClamp(1+(team.attack-opp.keeper)*.004,.86,1.14);
+   const goalChance=liveClamp(quality*keeperFactor,.025,.24);
+   team.stats.xg+=quality;
+   if(Math.random()<goalChance){
+    liveAddEvent(m,team.side,"ГОЛ","",true);
+   }else if(Math.random()<.30){
+    liveAddEvent(m,team.side,"Удар","Удар в створ — вратарь отражает мяч.");
+   }else{
+    liveAddEvent(m,team.side,"Мимо","Удар прошёл мимо ворот.");
+   }
   }
-  if(Math.random()<.052){team.stats.corners++;liveAddEvent(m,team.side,"Угловой","Подача с углового.")}
-  if(Math.random()<.010)liveAddEvent(m,team.side,"Карточка","Жёлтая карточка за фол.");
+  if(Math.random()<.055)liveAddEvent(m,team.side,"Угловой","Подача с углового.");
+  if(Math.random()<.012)liveAddEvent(m,team.side,"Карточка","Жёлтая карточка за фол.");
  }
  st.A.stats.xg=+st.A.stats.xg.toFixed(2);st.B.stats.xg=+st.B.stats.xg.toFixed(2);
 }
@@ -629,7 +639,7 @@ function startLiveMatch(a,b,variance,target){
  $("liveOdds").innerHTML='<div><b>'+liveMatchState.odds.home+'%</b><span>Победа '+A.name+'</span></div><div><b>'+liveMatchState.odds.draw+'%</b><span>Ничья</span></div><div><b>'+liveMatchState.odds.away+'%</b><span>Победа '+B.name+'</span></div>';
  $("liveScore").textContent="0 : 0";$("liveFeed").innerHTML="";$("liveFinal").style.display="none";$("liveCloseRow").style.display="none";$("skipMatchBtn").style.display="inline-block";
  $("liveMatchModal").classList.add("show");livePaint();
- liveMatchTimer=setInterval(()=>{if(!liveMatchState||liveMatchState.finished)return;liveMatchState.minute++;liveAdvanceMinute();livePaint();if(liveMatchState.minute>=90)finishLiveMatch()},1200);
+ liveMatchTimer=setInterval(()=>{if(!liveMatchState||liveMatchState.finished)return;liveMatchState.minute++;liveAdvanceMinute();livePaint();if(liveMatchState.minute>=90)finishLiveMatch()},1500);
 }
 function finishLiveMatch(){
  const st=liveMatchState;if(!st||st.finished)return;st.finished=true;if(liveMatchTimer){clearInterval(liveMatchTimer);liveMatchTimer=null}
@@ -642,7 +652,7 @@ function finishLiveMatch(){
  if(st.target&&$(st.target))$(st.target).innerHTML=$("result").innerHTML;
 }
 function skipLiveMatch(){const st=liveMatchState;if(!st||st.finished)return;while(st.minute<90){st.minute++;liveAdvanceMinute()}finishLiveMatch()}
-function closeLiveMatch(){if(liveMatchState&&!liveMatchState.finished){if(!confirm("Матч ещё идёт. Пропустить оставшееся время и завершить?"))return;skipLiveMatch()}$("liveMatchModal").classList.remove("show")}
+function closeLiveMatch(){if(liveMatchState&&!liveMatchState.finished){if(!confirm("Матч ещё идёт. Закрыть и отменить его без сохранения результата?"))return;if(liveMatchTimer){clearInterval(liveMatchTimer);liveMatchTimer=null}liveMatchState=null}$("liveMatchModal").classList.remove("show")}
 
 bootStorage().catch(e=>{console.error(e);alert("Не удалось открыть хранилище браузера: "+e.message)});
 </script></body></html>
