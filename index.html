@@ -594,7 +594,7 @@ function seasonSimFixture(fx){
  // Быстрая симуляция использует те же качества основы, атаки, защиты, центра поля и вратаря, что и живая.
  const rawDiff=(A.power-B.power)*.78+(A.attack-B.defence-B.attack+A.defence)*.13+(A.mid-B.mid)*.10+(A.keeper-B.keeper)*.10;
  const diff=liveClamp(rawDiff+.20,-14,14);
- const lambdaH=liveClamp(1.68*Math.exp(diff*.065),.42,3.55),lambdaA=liveClamp(1.48*Math.exp(-diff*.065),.38,3.20);
+ const lambdaH=liveClamp(1.62*Math.exp(diff*.065),.48,3.45),lambdaA=liveClamp(1.42*Math.exp(-diff*.065),.42,3.10);
  let hg=seasonPoisson(lambdaH),ag=seasonPoisson(lambdaA);
  const events=[],stats={},rolesH=formations[A.formation]||formations["4-3-3"],rolesA=formations[B.formation]||formations["4-3-3"];
  [...ha,...aa].forEach(p=>stats[p.id]={goals:0,assists:0,apps:1,cleanSheets:0});
