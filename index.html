@@ -575,7 +575,7 @@ parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarse
    };
    const clubMap=new Map();clubs.forEach(c=>clubMap.set(norm(c.name),c));
    Object.entries(aliases).forEach(([a,b])=>{const t=clubMap.get(norm(b));if(t)clubMap.set(norm(a),t)});
-   const resolveClub=raw=>{const k=norm(raw);if(clubMap.has(k))return clubMap.get(k);const t=aliases[k];if(t&&clubMap.has(norm(t)))return clubMap.get(norm(t));const matches=[...clubMap.entries()].filter(([n])=>n.length>=5&&(k.includes(n)||n.includes(k)));matches.sort((x,y)=>Math.abs(x[0].length-k.length)-Math.abs(y[0].length-k.length));return matches.length&&Math.abs(matches[0][0].length-k.length)<=5?matches[0][1]:null;};
+   const resolveClub=raw=>{const k=norm(raw);if(k.includes("atalanta")||k.includes("bergamasca"))return clubMap.get("atalanta");if(clubMap.has(k))return clubMap.get(k);const t=aliases[k];if(t&&clubMap.has(norm(t)))return clubMap.get(norm(t));const matches=[...clubMap.entries()].filter(([n])=>n.length>=5&&(k.includes(n)||n.includes(k)));matches.sort((x,y)=>Math.abs(x[0].length-k.length)-Math.abs(y[0].length-k.length));return matches.length&&Math.abs(matches[0][0].length-k.length)<=5?matches[0][1]:null;};
    const parseAge=d=>{if(!d)return 24;let m=d.match(/^(\d{2})-(\d{2})-(\d{4})$/);if(!m)return 24;let born=new Date(+m[3],+m[2]-1,+m[1]),now=new Date();let age=now.getFullYear()-born.getFullYear();if(now<new Date(now.getFullYear(),born.getMonth(),born.getDate()))age--;return Math.max(15,Math.min(50,age));};
    const num=(v,def=50)=>Math.max(1,Math.min(99,Math.round(Number(v)||def)));
    const mapped=[];
@@ -584,8 +584,8 @@ parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarse
     if(!/men'?s football/i.test(r.gender||"") || /women'?s football/i.test(r.gender||""))continue;
     const name=(r.common_name||[r.first_name,r.last_name].filter(Boolean).join(" ")).trim();if(!name)continue;
     const p0=(r.position||"").toUpperCase(),pos=p0==="GK"?"Вратарь":["CB","LB","RB","LWB","RWB"].includes(p0)?"Защитник":["CDM","CM","CAM","LM","RM"].includes(p0)?"Полузащитник":"Нападающий";
-    const mappedClub=resolveClub(r.club||"");let c=mappedClub?mappedClub.id:0;
-    const alt=(r.alternate_positions||"").split(/[;,/|]/).map(x=>x.trim().toUpperCase()).filter(Boolean);mapped.push({id:"fc27-"+(r.player_id||r.base_id||mapped.length),name,pos,primaryPosition:p0,altPositions:alt,ovr:num(r.overall_rating||r.rating),age:parseAge(r.birthdate),club:c,PAC:num(r.pace||r.pac),SHO:num(r.shooting||r.sho),PAS:num(r.passing||r.pas),DRI:num(r.dribbling||r.dri),DEF:num(r.defending||r.def),PHY:num(r.physicality||r.phy),source:"EA FC 27",realClub:r.club||""});
+    const sourceClub=r.club||r.club_name||r.team||r.team_name||"";const mappedClub=resolveClub(sourceClub);let c=mappedClub?mappedClub.id:0;
+    const alt=(r.alternate_positions||"").split(/[;,/|]/).map(x=>x.trim().toUpperCase()).filter(Boolean);mapped.push({id:"fc27-"+(r.player_id||r.base_id||mapped.length),name,pos,primaryPosition:p0,altPositions:alt,ovr:num(r.overall_rating||r.rating),age:parseAge(r.birthdate),club:c,PAC:num(r.pace||r.pac),SHO:num(r.shooting||r.sho),PAS:num(r.passing||r.pas),DRI:num(r.dribbling||r.dri),DEF:num(r.defending||r.def),PHY:num(r.physicality||r.phy),source:"EA FC 27",realClub:sourceClub});
    }
    if(!mapped.length)throw new Error("Не найдено мужских футболистов. Проверь файл базы.");
    // Full replacement: remove stale/duplicate records from previous imports.
@@ -601,7 +601,7 @@ parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarse
    const agents=players.filter(p=>!p.club||p.club===0).length;
    const byClub=clubs.map(c=>({name:c.name,count:players.filter(p=>p.club===c.id).length})); 
    const empty=byClub.filter(x=>!x.count).map(x=>x.name);
-   status.textContent=`База полностью заменена. Игроков: ${players.length.toLocaleString("ru-RU")}. Свободные агенты: ${agents.toLocaleString("ru-RU")}. Клубов с игроками: ${byClub.filter(x=>x.count).length}/40.${empty.length?` Пустые клубы: ${empty.join(", ")}.`:""} История матчей и настройки сохранены.`;
+   status.textContent=`База заменена. Игроков: ${players.length.toLocaleString("ru-RU")}. Свободные агенты: ${agents.toLocaleString("ru-RU")}. Аталанта: ${byClub.find(x=>x.name==="Atalanta")?.count||0} игроков. Клубов с игроками: ${byClub.filter(x=>x.count).length}/40.${empty.length?` Пустые клубы: ${empty.join(", ")}.`:""} История матчей и настройки сохранены.`;
   }catch(e){status.textContent="Ошибка импорта: "+e.message;alert("Не удалось импортировать базу: "+e.message);}
   finally{btn.disabled=false;}
  };
