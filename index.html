@@ -15,7 +15,7 @@
 <section id="clubs" class="tab"><div class="row between"><div><h1>Клубы</h1><div class="muted">40 клубов в пяти лигах</div></div><select id="leagueFilter" style="max-width:240px" onchange="renderClubs()"><option value="">Все лиги</option></select></div><div id="clubList" class="grid" style="margin-top:13px"></div></section>
 <section id="players" class="tab"><div class="row between"><div><h1>База футболистов</h1><div class="muted">Рейтинг 1–99, характеристики и клуб игрока.</div></div><button class="primary" onclick="editPlayer()">＋ Добавить игрока</button></div><div class="row" style="margin:13px 0"><input id="search" placeholder="Поиск игрока или клуба" oninput="playerPage=0;renderPlayers()"><select id="pLeague" style="max-width:220px" onchange="playerPage=0;renderPlayers()"><option value="">Все лиги</option></select></div><div class="card" style="margin-bottom:12px"><div class="row between"><div><b>Импорт полной мужской базы EA FC 27</b><div class="tiny">Загрузи CSV-файл базы FC 27. Игроки из 40 клубов распределятся автоматически, остальные станут свободными агентами.</div></div><a class="primary" style="display:inline-block;text-decoration:none" href="https://raw.githubusercontent.com/LakshmiKanth11/EA_FC_ANALYSIS/main/EA_FC_PLAYERS_DATASET_AND_%20DASHBOARD/data/players.csv" target="_blank" rel="noopener">Скачать базу FC 27</a></div><input id="fc27File" type="file" accept=".csv,text/csv" style="margin-top:12px"><button class="primary" style="margin-top:10px" onclick="importFC27CSV()">Импортировать мужскую базу FC 27</button><div class="tiny" id="fcStatus" style="margin-top:8px">Источник: снимок базы от 12.09.2026. Импорт выполняется с устройства, без API-запроса.</div></div><div class="card scroll"><table><thead><tr><th>Игрок</th><th>Поз.</th><th>Клуб</th><th>OVR</th><th>PAC</th><th>SHO</th><th>PAS</th><th>DRI</th><th>DEF</th><th>PHY</th><th></th></tr></thead><tbody id="playersBody"></tbody></table></div><div class="row between" style="margin-top:10px"><span class="tiny" id="playerPageInfo">—</span><div class="row"><button id="playersPrev" onclick="changePlayerPage(-1)">← Назад</button><button id="playersNext" onclick="changePlayerPage(1)">Дальше →</button></div></div></section>
 <section id="match" class="tab"><h1>Матч и стартовые составы</h1><div class="muted">Выбери клубы, расстановку и вручную назначь 11 игроков каждой команды.</div>
-<div class="grid" style="margin-top:13px"><div class="card"><label>Домашняя команда</label><select id="teamA" onchange="resetLineups()"></select><label>Гостевая команда</label><select id="teamB" onchange="resetLineups()"></select><label>Схема</label><select id="formation" onchange="buildPitch()"><option>4-3-3</option><option>4-2-3-1</option><option>4-4-2</option><option>3-5-2</option><option>4-1-4-1</option></select><label>Случайность матча</label><select id="variance"><option value="normal">Обычная</option><option value="high">Больше неожиданностей</option></select><div class="notice">Нажми на слот на поле, затем выбери футболиста из списка справа. Можно назначить игрока на любую позицию, но профиль позиции влияет на эффективность.</div><div class="row"><button onclick="clearLineup('A')">Очистить A</button><button onclick="clearLineup('B')">Очистить B</button></div></div>
+<div class="grid" style="margin-top:13px"><div class="card"><label>Домашняя команда</label><select id="teamA" onchange="resetLineups()"></select><label>Гостевая команда</label><select id="teamB" onchange="resetLineups()"></select><label>Схема домашнего клуба</label><select id="formationA" onchange="setClubFormation('A',this.value)"></select><label>Схема гостевого клуба</label><select id="formationB" onchange="setClubFormation('B',this.value)"></select><label>Случайность матча</label><select id="variance"><option value="normal">Обычная</option><option value="high">Больше неожиданностей</option></select><div class="notice">Нажми на слот на поле, затем выбери футболиста из списка справа. Можно назначить игрока на любую позицию, но профиль позиции влияет на эффективность.</div><div class="row"><button onclick="clearLineup('A')">Очистить A</button><button onclick="clearLineup('B')">Очистить B</button></div></div>
 <div class="card"><div class="row between"><h2>Состав: <span id="activeTeamLabel">Домашняя</span></h2><select id="editingTeam" onchange="setEditing(this.value)" style="max-width:145px"><option value="A">Домашняя</option><option value="B">Гостевая</option></select></div><div id="pitch" class="pitch"></div><div class="tiny" style="margin-top:7px">Пустые слоты не участвуют в симуляции. Для реалистичного матча назначь все 11 позиций.</div></div></div>
 <div class="card" style="margin-top:12px"><div class="row between"><h2 style="margin:0">Выбор футболиста</h2><span class="pill" id="slotLabel">Выбери слот на поле</span></div><input id="pickSearch" placeholder="Найти игрока..." oninput="renderPicker()" style="margin:10px 0"><div id="picker" class="muted">Сначала выбери слот на поле.</div><div class="row" style="margin-top:14px"><button class="primary" onclick="simulate()">⚽ Симулировать матч</button><button onclick="copyLast()">Скопировать протокол</button></div></div>
 <div id="result" class="card" style="margin-top:12px"><div class="muted">Здесь появится результат и протокол матча.</div></div>
@@ -39,7 +39,7 @@ const leagueData=[["Premier League",["Arsenal","Manchester City","Liverpool","Ch
 const clubs=leagueData.flatMap((x,i)=>x[1].map((name,j)=>({id:i*8+j+1,name,league:x[0],base:76+(7-j)%4})));
 const attrKeys=["PAC","SHO","PAS","DRI","DEF","PHY"], attrNames={PAC:"Скорость",SHO:"Удар",PAS:"Пас",DRI:"Дриблинг",DEF:"Защита",PHY:"Физика"};
 let players=[],matches=[],lineups={A:{},B:{}},editing="A",selectedSlot=null,lastMatch=null;
-let playerPage=0;const PLAYERS_PER_PAGE=100;let activeCareerSlot=0;let seasonData=null;
+let playerPage=0;const PLAYERS_PER_PAGE=100;let activeCareerSlot=0;let seasonData=null;let clubFormations={};
 let careerSlots=JSON.parse(localStorage.getItem("frp2_slots")||"null");
 if(!Array.isArray(careerSlots)||careerSlots.length!==5)careerSlots=Array.from({length:5},(_,i)=>({name:i===0?"Моя карьера":`Карьера ${i+1}`,playerCount:0,matchCount:0,updated:null,season:null}));
 function dbOpen(){return new Promise((resolve,reject)=>{const req=indexedDB.open("FootballRPSimulator",1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains("kv"))db.createObjectStore("kv")};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
@@ -49,8 +49,8 @@ async function dbDelete(key){const db=await dbOpen();return new Promise((resolve
 async function bootStorage(){
  const legacyPlayers=JSON.parse(localStorage.getItem("frp2_players")||"[]"),legacyMatches=JSON.parse(localStorage.getItem("frp2_matches")||"[]");
  const active=await dbGet("slot_"+activeCareerSlot);
- players=active?.players||legacyPlayers;matches=active?.matches||legacyMatches;seasonData=active?.season||careerSlots[activeCareerSlot]?.season||null;
- if(!active)await dbSet("slot_"+activeCareerSlot,{players,matches,season:seasonData});
+ players=active?.players||legacyPlayers;matches=active?.matches||legacyMatches;seasonData=active?.season||careerSlots[activeCareerSlot]?.season||null;clubFormations=active?.clubFormations||{};
+ if(!active)await dbSet("slot_"+activeCareerSlot,{players,matches,season:seasonData,clubFormations});
  localStorage.removeItem("frp2_players");localStorage.removeItem("frp2_matches");
  for(let i=0;i<5;i++){const old=localStorage.getItem("frp2_slotdata_"+i);if(old){try{const d=JSON.parse(old);if(!(i===activeCareerSlot&&active))await dbSet("slot_"+i,d);if(i===activeCareerSlot&&!active){players=d.players||players;matches=d.matches||matches;seasonData=d.season||seasonData;await dbSet("slot_"+i,{players,matches,season:seasonData})}}catch(e){}localStorage.removeItem("frp2_slotdata_"+i)}}
  // Keep only small career metadata in localStorage; player and match arrays live in IndexedDB.
@@ -61,7 +61,7 @@ async function bootStorage(){
 }
 const $=id=>document.getElementById(id), club=id=>clubs.find(c=>c.id==id)||({id:0,name:"Свободные агенты",league:"Свободные агенты",base:0}), player=id=>players.find(p=>String(p.id)===String(id));
 function save(){
- const payload={players,matches,season:seasonData};
+ const payload={players,matches,season:seasonData,clubFormations};
  dbSet("slot_"+activeCareerSlot,payload).catch(e=>{console.error(e);alert("Не удалось сохранить карьеру в IndexedDB: "+e.message)});
  // Keep only tiny metadata in localStorage. Full season data belongs in IndexedDB.
  careerSlots[activeCareerSlot]={name:careerSlots[activeCareerSlot]?.name||("Карьера "+(activeCareerSlot+1)),playerCount:players.length,matchCount:matches.length,updated:new Date().toISOString()};
@@ -87,16 +87,44 @@ function editPlayer(id){let p=player(id);$("modalHeading").textContent=p?"Ред
 function closeModal(){$("playerModal").classList.remove("show")}
 function savePlayer(){let name=$("fName").value.trim();if(!name){alert("Введи имя игрока");return}let id=$("editId").value,p={id:id||Date.now(),name,pos:$("fPos").value,ovr:clamp(+$("fOvr").value),age:Math.max(15,Math.min(50,+$("fAge").value||24)),club:+$("fClub").value};attrKeys.forEach(k=>p[k]=clamp(+$("attr"+k).value));if(id)players=players.map(x=>String(x.id)===String(id)?p:x);else players.push(p);save();closeModal();renderPlayers();renderClubs();renderPicker()}
 function clamp(v){return Math.max(1,Math.min(99,v||1))}
-const formations={"4-3-3":["ВРТ","ЛЗ","ЦЗ","ЦЗ","ПЗ","ЦП","ЦП","ЦП","ЛВ","ФРВ","ПВ"],"4-2-3-1":["ВРТ","ЛЗ","ЦЗ","ЦЗ","ПЗ","ЦОП","ЦОП","ЛВ","ЦАП","ПВ","ФРВ"],"4-4-2":["ВРТ","ЛЗ","ЦЗ","ЦЗ","ПЗ","ЛП","ЦП","ЦП","ПП","ФРВ","ФРВ"],"3-5-2":["ВРТ","ЦЗ","ЦЗ","ЦЗ","ЛП","ЦП","ЦОП","ЦП","ПП","ФРВ","ФРВ"],"4-1-4-1":["ВРТ","ЛЗ","ЦЗ","ЦЗ","ПЗ","ЦОП","ЛП","ЦП","ЦП","ПП","ФРВ"]};
-function resetLineups(){lineups={A:{},B:{}};selectedSlot=null;buildPitch();renderPicker()}
+const shape=(d,m,a)=>["ВРТ",...d,...m,...a];
+const formations={
+ "4-3-3":shape(["ЛЗ","ЦЗ","ЦЗ","ПЗ"],["ЦОП","ЦП","ЦП"],["ЛВ","ФРВ","ПВ"]),
+ "4-3-3 атакующая":shape(["ЛЗ","ЦЗ","ЦЗ","ПЗ"],["ЦП","ЦП","ЦАП"],["ЛВ","ФРВ","ПВ"]),
+ "4-3-3 с двумя опорниками":shape(["ЛЗ","ЦЗ","ЦЗ","ПЗ"],["ЦОП","ЦОП","ЦП"],["ЛВ","ФРВ","ПВ"]),
+ "4-2-3-1":shape(["ЛЗ","ЦЗ","ЦЗ","ПЗ"],["ЦОП","ЦОП","ЛВ","ЦАП","ПВ"],["ФРВ"]),
+ "4-4-2":shape(["ЛЗ","ЦЗ","ЦЗ","ПЗ"],["ЛП","ЦП","ЦП","ПП"],["ФРВ","ФРВ"]),
+ "4-4-2 ромб":shape(["ЛЗ","ЦЗ","ЦЗ","ПЗ"],["ЦОП","ЛП","ПП","ЦАП"],["ФРВ","ФРВ"]),
+ "4-1-4-1":shape(["ЛЗ","ЦЗ","ЦЗ","ПЗ"],["ЦОП","ЛП","ЦП","ЦП","ПП"],["ФРВ"]),
+ "4-5-1":shape(["ЛЗ","ЦЗ","ЦЗ","ПЗ"],["ЛП","ЦП","ЦОП","ЦП","ПП"],["ФРВ"]),
+ "4-2-2-2":shape(["ЛЗ","ЦЗ","ЦЗ","ПЗ"],["ЦОП","ЦОП","ЦАП","ЦАП"],["ФРВ","ФРВ"]),
+ "4-3-1-2":shape(["ЛЗ","ЦЗ","ЦЗ","ПЗ"],["ЦОП","ЦП","ЦП","ЦАП"],["ФРВ","ФРВ"]),
+ "4-3-2-1 (ёлка)":shape(["ЛЗ","ЦЗ","ЦЗ","ПЗ"],["ЦОП","ЦП","ЦП","ЦАП","ЦАП"],["ФРВ"]),
+ "4-2-4":shape(["ЛЗ","ЦЗ","ЦЗ","ПЗ"],["ЦОП","ЦОП"],["ЛВ","ФРВ","ФРВ","ПВ"]),
+ "4-1-3-2":shape(["ЛЗ","ЦЗ","ЦЗ","ПЗ"],["ЦОП","ЛП","ЦП","ПП"],["ФРВ","ФРВ"]),
+ "5-3-2":shape(["ЛЗ","ЦЗ","ЦЗ","ЦЗ","ПЗ"],["ЦП","ЦОП","ЦП"],["ФРВ","ФРВ"]),
+ "5-4-1":shape(["ЛЗ","ЦЗ","ЦЗ","ЦЗ","ПЗ"],["ЛП","ЦП","ЦП","ПП"],["ФРВ"]),
+ "5-2-3":shape(["ЛЗ","ЦЗ","ЦЗ","ЦЗ","ПЗ"],["ЦОП","ЦП"],["ЛВ","ФРВ","ПВ"]),
+ "3-5-2":shape(["ЦЗ","ЦЗ","ЦЗ"],["ЛП","ЦП","ЦОП","ЦП","ПП"],["ФРВ","ФРВ"]),
+ "3-4-3":shape(["ЦЗ","ЦЗ","ЦЗ"],["ЛП","ЦП","ЦП","ПП"],["ЛВ","ФРВ","ПВ"]),
+ "3-4-2-1":shape(["ЦЗ","ЦЗ","ЦЗ"],["ЛП","ЦП","ЦП","ПП","ЦАП","ЦАП"],["ФРВ"]),
+ "3-4-1-2":shape(["ЦЗ","ЦЗ","ЦЗ"],["ЛП","ЦП","ЦП","ПП","ЦАП"],["ФРВ","ФРВ"]),
+ "3-1-4-2":shape(["ЦЗ","ЦЗ","ЦЗ"],["ЦОП","ЛП","ЦП","ЦП","ПП"],["ФРВ","ФРВ"])
+};
+const formationNames=Object.keys(formations);
+function formationFor(t){const id=+(t==="A"?$("teamA").value:$("teamB").value);return clubFormations[id]||"4-3-3";}
+function syncFormationControls(){["A","B"].forEach(t=>{const el=$("formation"+t);if(el){if(!el.options.length)el.innerHTML=formationNames.map(n=>'<option value="'+n+'">'+n+'</option>').join("");el.value=formationFor(t);}});}
+function setClubFormation(t,name){const id=+(t==="A"?$("teamA").value:$("teamB").value);if(!id)return;clubFormations[id]=name;save();if(editing===t){selectedSlot=null;buildPitch();renderPicker();}$("slotLabel").textContent="Схема клуба сохранена: "+name;}
+
+function resetLineups(){lineups={A:{},B:{}};selectedSlot=null;syncFormationControls();buildPitch();renderPicker()}
 function setEditing(v){editing=v;$("activeTeamLabel").textContent=v==="A"?"Домашняя":"Гостевая";buildPitch();renderPicker()}
-function buildPitch(){let names=formations[$("formation").value];$("pitch").innerHTML=names.map((pos,i)=>{let id=lineups[editing][i],p=player(id);return `<div class="slot ${selectedSlot===i?"selected":""} ${!p?"empty":""}" onclick="chooseSlot(${i})"><small>${pos}</small><b>${p?p.name:"＋ Выбрать"}</b><small>${p?"OVR "+p.ovr:"слот "+(i+1)}</small></div>`}).join("");}
-function chooseSlot(i){selectedSlot=i;$("slotLabel").textContent="Слот "+(i+1)+" • "+formations[$("formation").value][i];buildPitch();renderPicker()}
+function buildPitch(){syncFormationControls();let names=formations[formationFor(editing)];$("pitch").innerHTML=names.map((pos,i)=>{let id=lineups[editing][i],p=player(id);return `<div class="slot ${selectedSlot===i?"selected":""} ${!p?"empty":""}" onclick="chooseSlot(${i})"><small>${pos}</small><b>${p?p.name:"＋ Выбрать"}</b><small>${p?"OVR "+p.ovr:"слот "+(i+1)}</small></div>`}).join("");}
+function chooseSlot(i){selectedSlot=i;$("slotLabel").textContent="Слот "+(i+1)+" • "+formations[formationFor(editing)][i];buildPitch();renderPicker()}
 function clearLineup(t){lineups[t]={};if(editing===t)buildPitch();renderPicker()}
 function renderPicker(){if(selectedSlot===null){$("picker").innerHTML='<span class="muted">Сначала выбери слот на поле.</span>';return}let tid=editing==="A"?+$("teamA").value:+$("teamB").value,other=editing==="A"?+$("teamB").value:+$("teamA").value,q=$("pickSearch").value.toLowerCase();let assigned=Object.values(lineups[editing]);let arr=players.filter(p=>p.club===tid&&!assigned.includes(p.id)&&p.name.toLowerCase().includes(q));$("picker").innerHTML=arr.map(p=>`<div class="playerpick"><span><b>${p.name}</b><div class="tiny">${p.pos} • OVR ${p.ovr} • ${p.PAC}/${p.SHO}/${p.PAS}/${p.DRI}/${p.DEF}/${p.PHY}</div></span><button class="small primary" onclick="assign(${p.id})">В состав</button></div>`).join("")||'<div class="notice">В этом клубе нет свободных игроков. Добавь игроков или проверь выбранную команду.</div>'}
 function assign(id){lineups[editing][selectedSlot]=id;buildPitch();renderPicker()}
-function roleFit(p,slot){let role=formations[$("formation").value][slot],pos=p.pos;if(role==="ВРТ")return pos==="Вратарь"?1.08:.62;if(["ЛЗ","ПЗ","ЦЗ","ЦОП"].includes(role))return pos==="Защитник"?1.04:pos==="Полузащитник"?.96:.78;if(["ЛВ","ПВ","ФРВ"].includes(role))return pos==="Нападающий"?1.05:pos==="Полузащитник"?.98:.72;return pos==="Полузащитник"?1.05:pos==="Нападающий"?.96:.85}
-function lineupPower(t){let ids=Object.values(lineups[t]),sum=0;ids.forEach((id,i)=>{let p=player(id);if(p)sum+=p.ovr*roleFit(p,i)});return ids.length?sum/ids.length:0}
+function roleFit(p,slot,t){let role=formations[formationFor(t)][slot],pos=p.pos;if(role==="ВРТ")return pos==="Вратарь"?1.08:.62;if(["ЛЗ","ПЗ","ЦЗ","ЦОП"].includes(role))return pos==="Защитник"?1.04:pos==="Полузащитник"?.96:.78;if(["ЛВ","ПВ","ФРВ"].includes(role))return pos==="Нападающий"?1.05:pos==="Полузащитник"?.98:.72;return pos==="Полузащитник"?1.05:pos==="Нападающий"?.96:.85}
+function lineupPower(t){let ids=Object.values(lineups[t]),sum=0;ids.forEach((id,i)=>{let p=player(id);if(p)sum+=p.ovr*roleFit(p,i,t)});return ids.length?sum/ids.length:0}
 function poisson(l){let L=Math.exp(-l),k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1}
 function simulate(){let a=club(+$("teamA").value),b=club(+$("teamB").value);if(a.id===b.id){alert("Выбери разные клубы");return}let aa=Object.values(lineups.A).filter(Boolean),bb=Object.values(lineups.B).filter(Boolean);if(aa.length!==11||bb.length!==11){alert("Для симуляции назначь ровно 11 игроков каждой команды. Сейчас: "+aa.length+" и "+bb.length);return}let pa=lineupPower("A"),pb=lineupPower("B"),homeAdv=2,diff=pa-pb+homeAdv,noise=$("variance").value==="high"?.10:.055;let ga=poisson(Math.max(.25,1.35+diff*.045+(Math.random()-.5)*noise*10)),gb=poisson(Math.max(.25,1.15-diff*.045+(Math.random()-.5)*noise*10));let events=[],stat={};function inc(id,k){stat[id]??={goals:0,assists:0,apps:0};stat[id][k]++}aa.concat(bb).forEach(id=>inc(id,"apps"));function scoreSide(ids,g,side){for(let z=0;z<g;z++){let pool=ids.map(id=>player(id)).filter(p=>p&&p.pos!=="Вратарь");if(!pool.length)pool=ids.map(id=>player(id));let weights=pool.map(p=>Math.max(1,(p.SHO*.65+p.DRI*.15+p.PAC*.1+p.ovr*.1)));let total=weights.reduce((x,y)=>x+y,0),r=Math.random()*total,sc=pool[0];for(let i=0;i<pool.length;i++){r-=weights[i];if(r<=0){sc=pool[i];break}}inc(sc.id,"goals");let ass=null;if(Math.random()<.78&&pool.length>1){let candidates=pool.filter(p=>p.id!==sc.id),ap=candidates[Math.floor(Math.random()*candidates.length)];ass=ap;inc(ap.id,"assists")}events.push({side,minute:Math.floor(Math.random()*90)+1,scorer:sc.name,assist:ass?.name||null})}}scoreSide(aa,ga,"A");scoreSide(bb,gb,"B");events.sort((x,y)=>x.minute-y.minute);let match={id:Date.now(),a:a.name,b:b.name,ga,gb,date:new Date().toLocaleString("ru-RU"),events,pa:Math.round(pa),pb:Math.round(pb),players:stat};matches.unshift(match);lastMatch=match;save();renderResult(match)}
 function renderResult(m){$("result").innerHTML=`<div class="row between"><span class="pill">МАТЧ ЗАВЕРШЁН</span><span class="tiny">${m.date}</span></div><div class="row between" style="margin-top:13px"><b>${m.a}</b><b>${m.b}</b></div><div class="score">${m.ga} : ${m.gb}</div><div class="tiny" style="text-align:center">Сила стартовых составов: ${m.pa} — ${m.pb}</div><h2 style="margin-top:15px">Протокол матча</h2>${m.events.length?m.events.map(e=>`<div class="event">${e.minute}' ⚽ <b>${e.scorer}</b> (${e.side==="A"?m.a:m.b})${e.assist?" · ассист: "+e.assist:""}</div>`).join(""):'<div class="muted">Голов не было.</div>'}<div class="notice">Голы и ассисты распределены среди выбранных футболистов с учётом атакующих характеристик. Это игровая модель, а не официальный матчевый прогноз.</div>`}
@@ -112,7 +140,7 @@ async function loadCareerSlot(i){
  await dbSet("slot_"+activeCareerSlot,{players,matches,season:seasonData});
  careerSlots[activeCareerSlot]={name:careerSlots[activeCareerSlot]?.name||("Карьера "+(activeCareerSlot+1)),playerCount:players.length,matchCount:matches.length,updated:new Date().toISOString()};
  const stored=await dbGet("slot_"+i);const slot=careerSlots[i];
- players=stored?.players||[];matches=stored?.matches||[];seasonData=stored?.season||null;activeCareerSlot=i;
+ players=stored?.players||[];matches=stored?.matches||[];seasonData=stored?.season||null;clubFormations=stored?.clubFormations||{};activeCareerSlot=i;
  careerSlots[i]={name:slot.name||("Карьера "+(i+1)),playerCount:players.length,matchCount:matches.length,updated:slot.updated||null};
  localStorage.setItem("frp2_slots",JSON.stringify(careerSlots));
  lineups={A:{},B:{}};selectedSlot=null;lastMatch=matches[0]||null;playerPage=0;renderPlayers();renderClubs();renderPicker();updateAll();renderCareerSlots();buildPitch();
@@ -121,15 +149,15 @@ async function newCareerInSlot(i){
  if(!confirm("Создать новую пустую карьеру в этом слоте? Старое сохранение в выбранном слоте будет заменено."))return;
  await dbSet("slot_"+activeCareerSlot,{players,matches,season:seasonData});
  careerSlots[activeCareerSlot]={...careerSlots[activeCareerSlot],playerCount:players.length,matchCount:matches.length,updated:new Date().toISOString()};
- await dbSet("slot_"+i,{players:[],matches:[],season:null});
+ await dbSet("slot_"+i,{players:[],matches:[],season:null,clubFormations:{}});
  careerSlots[i]={name:careerSlots[i].name||`Карьера ${i+1}`,playerCount:0,matchCount:0,updated:new Date().toISOString()};
- activeCareerSlot=i;players=[];matches=[];seasonData=null;lineups={A:{},B:{}};selectedSlot=null;lastMatch=null;playerPage=0;
+ activeCareerSlot=i;players=[];matches=[];seasonData=null;clubFormations={};lineups={A:{},B:{}};selectedSlot=null;lastMatch=null;playerPage=0;
  localStorage.setItem("frp2_slots",JSON.stringify(careerSlots));
  renderPlayers();renderClubs();renderPicker();updateAll();renderCareerSlots();buildPitch();alert("Новая карьера создана.");
 }
 function renameCareerSlot(i){const name=prompt("Название сохранения:",careerSlots[i].name||`Карьера ${i+1}`);if(name&&name.trim()){careerSlots[i].name=name.trim().slice(0,32);localStorage.setItem("frp2_slots",JSON.stringify(careerSlots));renderCareerSlots();}}
-function exportData(){let data={version:2,players,matches,clubs,exportedAt:new Date().toISOString()},blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="football-rp-backup.json";a.click();URL.revokeObjectURL(url)}
-function importData(){let f=$("importFile").files[0];if(!f){alert("Выбери JSON-файл");return}let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.players)||!Array.isArray(d.matches))throw Error();players=d.players;matches=d.matches;save();renderPlayers();renderClubs();alert("Данные импортированы")}catch(e){alert("Не удалось прочитать файл резервной копии")}};r.readAsText(f)}
+function exportData(){let data={version:3,players,matches,clubs,clubFormations,exportedAt:new Date().toISOString()},blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="football-rp-backup.json";a.click();URL.revokeObjectURL(url)}
+function importData(){let f=$("importFile").files[0];if(!f){alert("Выбери JSON-файл");return}let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.players)||!Array.isArray(d.matches))throw Error();players=d.players;matches=d.matches;clubFormations=d.clubFormations||{};save();syncFormationControls();renderPlayers();renderClubs();alert("Данные импортированы")}catch(e){alert("Не удалось прочитать файл резервной копии")}};r.readAsText(f)}
 function resetAll(){if(confirm("Точно удалить всех игроков и историю матчей? Сначала скачай резервную копию.")){players=[];matches=[];save();renderPlayers();renderClubs();lineups={A:{},B:{}};buildPitch()}}
 
 
@@ -247,12 +275,9 @@ function startSeason(){
 }
 function seasonRoster(cid){
  const pool=players.filter(p=>Number(p.club)===Number(cid)).sort((a,b)=>(Number(b.ovr)||0)-(Number(a.ovr)||0));
- const chosen=[],used=new Set();
- const take=(pos,count)=>{pool.filter(p=>p.pos===pos&&!used.has(String(p.id))).slice(0,count).forEach(p=>{chosen.push(p);used.add(String(p.id));});};
- // Автоматический состав 4-3-3: вратарь, четыре защитника,
- // три полузащитника и три нападающих. Если игроков не хватает,
- // свободные места заполняются лучшими оставшимися футболистами.
- take("Вратарь",1);take("Защитник",4);take("Полузащитник",3);take("Нападающий",3);
+ const chosen=[],used=new Set(),shapeRoles=formations[clubFormations[cid]||"4-3-3"]||formations["4-3-3"];
+ const category=role=>role==="ВРТ"?"Вратарь":["ЛЗ","ЦЗ","ПЗ"].includes(role)?"Защитник":["ЛВ","ПВ","ФРВ"].includes(role)?"Нападающий":"Полузащитник";
+ for(const role of shapeRoles){const pos=category(role),p=pool.find(x=>x.pos===pos&&!used.has(String(x.id)));if(p){chosen.push(p);used.add(String(p.id));}}
  pool.filter(p=>!used.has(String(p.id))).slice(0,Math.max(0,11-chosen.length)).forEach(p=>chosen.push(p));
  return chosen.slice(0,11);
 }
