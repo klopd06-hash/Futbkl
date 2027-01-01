@@ -641,7 +641,7 @@ function finishLiveMatch(){
  $("liveCloseRow").style.display="flex";
  if(st.target&&$(st.target))$(st.target).innerHTML=$("result").innerHTML;
 }
-function skipLiveMatch(){if(!liveMatchState||liveMatchState.finished)return;liveMatchState.minute=90;finishLiveMatch()}
+function skipLiveMatch(){const st=liveMatchState;if(!st||st.finished)return;while(st.minute<90){st.minute++;liveAdvanceMinute()}finishLiveMatch()}
 function closeLiveMatch(){if(liveMatchState&&!liveMatchState.finished){if(!confirm("Матч ещё идёт. Пропустить оставшееся время и завершить?"))return;skipLiveMatch()}$("liveMatchModal").classList.remove("show")}
 
 bootStorage().catch(e=>{console.error(e);alert("Не удалось открыть хранилище браузера: "+e.message)});
