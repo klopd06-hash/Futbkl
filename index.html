@@ -219,7 +219,7 @@ function renderMarket(){
  const q=($("marketSearch").value||"").toLowerCase().trim(),f=$("marketFilter").value||"";
  let arr=players.filter(p=>(!q||(String(p.name||"").toLowerCase().includes(q)||club(p.club).name.toLowerCase().includes(q)))&&(!f||(f==="free"?(!p.club||+p.club===0):true)));
  arr=arr.slice(0,300);
- $("marketBody").innerHTML=arr.map(p=>"<tr><td><input class=\"market-check\" type=\"checkbox\" value=\""+String(p.id)+"\" onchange=\"updateMarketCount()\"></td><td><b>"+p.name+"</b><div class=\"tiny\"><button class=\"small\" onclick=\"editPlayer(\u0027"+String(p.id)+"\u0027)\">Изменить игрока</button></div></td><td>"+(p.primaryPosition||p.positionCode||p.pos||"—")+"</td><td class=\"rating\">"+(p.ovr||"—")+"</td><td>"+club(p.club).name+"</td></tr>").join("")||"<tr><td colspan=\"5\">Игроки не найдены.</td></tr>";
+ $("marketBody").innerHTML=arr.map(p=>"<tr><td><input class=\"market-check\" type=\"checkbox\" value=\""+String(p.id)+"\" onchange=\"updateMarketCount()\"></td><td><b>"+p.name+"</b></td><td>"+(p.primaryPosition||p.positionCode||p.pos||"—")+"</td><td class=\"rating\">"+(p.ovr||"—")+"</td><td>"+club(p.club).name+"</td></tr>").join("")||"<tr><td colspan=\"5\">Игроки не найдены.</td></tr>";
  updateMarketCount();
  $("marketHistory").innerHTML=transferHistory.slice().reverse().slice(0,60).map(t=>"<tr><td>"+t.date+"</td><td>"+t.name+"</td><td>"+t.from+"</td><td>"+t.to+"</td></tr>").join("")||"<tr><td colspan=\"4\">Переходов пока нет.</td></tr>";
 }
@@ -239,7 +239,7 @@ function renderPlayers(){
  let arr=players.filter(p=>(p.name.toLowerCase().includes(q)||club(p.club).name.toLowerCase().includes(q))&&(!l||club(p.club).league===l));
  const pages=Math.max(1,Math.ceil(arr.length/PLAYERS_PER_PAGE));playerPage=Math.min(playerPage,pages-1);
  const shown=arr.slice(playerPage*PLAYERS_PER_PAGE,(playerPage+1)*PLAYERS_PER_PAGE);
- $("playersBody").innerHTML=shown.map(p=>`<tr><td><b>${p.name}</b><div class="tiny">${p.age} лет</div></td><td>${p.pos}</td><td>${club(p.club).name}</td><td class="rating">${p.ovr}</td>${attrKeys.map(k=>`<td>${p[k]}</td>`).join("")}<td><button class="small" onclick="editPlayer('${p.id}')">Изменить</button></td></tr>`).join("")||`<tr><td colspan="11" class="muted">Игроки не найдены.</td></tr>`;
+ $("playersBody").innerHTML=shown.map(p=>`<tr><td onclick="editPlayer('${p.id}')" style="cursor:pointer"><b>${p.name}</b><div class="tiny">${p.age} лет • нажми, чтобы изменить</div></td><td>${p.primaryPosition||p.positionCode||p.pos}</td><td>${club(p.club).name}</td><td class="rating">${p.ovr}</td>${attrKeys.map(k=>`<td>${p[k]}</td>`).join("")}<td></td></tr>`).join("")||`<tr><td colspan="11" class="muted">Игроки не найдены.</td></tr>`;
  $("playerPageInfo").textContent=`Показано ${arr.length?playerPage*PLAYERS_PER_PAGE+1:0}–${Math.min((playerPage+1)*PLAYERS_PER_PAGE,arr.length)} из ${arr.length.toLocaleString("ru-RU")} игроков • страница ${playerPage+1}/${pages}`;
  $("playersPrev").disabled=playerPage===0;$("playersNext").disabled=playerPage>=pages-1;
 }
