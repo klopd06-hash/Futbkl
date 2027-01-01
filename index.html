@@ -114,8 +114,8 @@ const formations={
 const formationNames=Object.keys(formations);
 function formationFor(t){const id=+(t==="A"?$("teamA").value:$("teamB").value);return clubFormations[id]||"4-3-3";}
 function syncFormationControls(){["A","B"].forEach(t=>{const el=$("formation"+t);if(el){if(!el.options.length)el.innerHTML=formationNames.map(n=>'<option value="'+n+'">'+n+'</option>').join("");el.value=formationFor(t);}});}
-function setClubFormation(t,name){const id=+(t==="A"?$("teamA").value:$("teamB").value);if(!id)return;clubFormations[id]=name;save();if(editing===t){selectedSlot=null;buildPitch();renderPicker();}$("slotLabel").textContent="Схема клуба сохранена: "+name;}
-function setClubFormationById(id,name){clubFormations[id]=name;save();syncFormationControls();}
+function setClubFormation(t,name){const id=+(t==="A"?$("teamA").value:$("teamB").value);if(!id)return;clubFormations[id]=name;lineups[t]={};save();if(editing===t){selectedSlot=null;buildPitch();renderPicker();}$("slotLabel").textContent="Схема клуба сохранена: "+name;}
+function setClubFormationById(id,name){clubFormations[id]=name;if(+$("teamA").value===+id)lineups.A={};if(+$("teamB").value===+id)lineups.B={};save();syncFormationControls();if(+$("teamA").value===+id||+$("teamB").value===+id){selectedSlot=null;buildPitch();renderPicker();}}
 
 function resetLineups(){lineups={A:{},B:{}};selectedSlot=null;syncFormationControls();buildPitch();renderPicker()}
 function setEditing(v){editing=v;$("activeTeamLabel").textContent=v==="A"?"Домашняя":"Гостевая";buildPitch();renderPicker()}
