@@ -516,14 +516,23 @@ function startSeason(){
  });
  const remaining=clubs.filter(c=>!qualified.includes(c.id)).map(c=>({id:c.id,power:seasonTeamPower(c.id)})).sort((a,b)=>b.power-a.power);
  qualified.push(remaining[0].id);
- let rotation=qualified.slice(),homeCount=Object.fromEntries(qualified.map(id=>[id,0]));
+ let rotation=qualified.slice();
  for(let r=0;r<8;r++){
-  for(let j=0;j<18;j++){
-   const x=rotation[j],y=rotation[35-j];let h=x,a=y;
-   if(homeCount[x]>=4){h=y;a=x;}else if(homeCount[y]>=4){h=x;a=y;}else if(homeCount[x]>homeCount[y]){h=y;a=x;}
-   homeCount[h]++;fixtures.push({id:"ucl-"+(r+1)+"-"+j,league:"Лига чемпионов",round:r+1,home:h,away:a,played:false});
-  }
+  for(let j=0;j<18;j++)fixtures.push({id:"ucl-"+(r+1)+"-"+j,league:"Лига чемпионов",round:r+1,home:rotation[j],away:rotation[35-j],played:false});
   rotation=[rotation[0],rotation[35],...rotation.slice(1,35)];
+ }
+ // Orient the 8-regular fixture graph as Euler circuits: every club gets exactly four home and four away matches.
+ const uclFixtures=fixtures.filter(f=>f.league==="Лига чемпионов"),adj=new Map(qualified.map(id=>[id,[]]));
+ uclFixtures.forEach((f,i)=>{adj.get(f.home).push(i);adj.get(f.away).push(i);});
+ const usedEdges=new Set();
+ for(const start of qualified){
+  const stack=[start];
+  while(stack.length){
+   const v=stack[stack.length-1],edge=(adj.get(v)||[]).find(i=>!usedEdges.has(i));
+   if(edge===undefined){stack.pop();continue;}
+   usedEdges.add(edge);const f=uclFixtures[edge],next=f.home===v?f.away:f.home;
+   f.home=v;f.away=next;stack.push(next);
+  }
  }
  seasonData={created:new Date().toISOString(),fixtures,results:[],currentRound:1,uclTeams:qualified};
  save();renderSeason();renderChampions();alert("Сезон создан: 5 лиг (280 матчей) и Лига чемпионов (36 клубов, 8 туров, 144 матча).");
