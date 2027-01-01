@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>Football RP Simulator</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--panel2:#1a2940;--line:#263750;--text:#eef4ff;--muted:#91a2ba;--green:#42d392;--blue:#6da8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#1d3b51 0,transparent 36%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:18px max(18px,calc((100% - 1120px)/2));border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:#0b1220dd;position:sticky;top:0;z-index:2;backdrop-filter:blur(12px)}
+.brand{font-weight:850;letter-spacing:.3px;font-size:18px}.brand span{color:var(--green)}.status{font-size:12px;color:var(--muted)}
+main{max-width:1120px;margin:26px auto;padding:0 18px}.hero{padding:25px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(120deg,#172b3b,#142137 65%,#182b42);display:flex;gap:20px;align-items:center;justify-content:space-between}.hero h1{font-size:clamp(25px,5vw,38px);margin:0 0 8px}.hero p{margin:0;color:#b1c0d3;max-width:560px;line-height:1.5}.ball{font-size:54px}.tabs{display:flex;gap:8px;overflow:auto;margin:22px 0 16px;padding-bottom:4px}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:11px 15px;border-radius:12px;white-space:nowrap;font-weight:650;cursor:pointer}.tab.active{background:#1b3c39;border-color:#2b8066;color:#9af0c8}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;min-height:132px}.card h3{margin:0 0 8px;font-size:16px}.card p{margin:0;color:var(--muted);line-height:1.45;font-size:13px}.big{font-size:28px;font-weight:800;margin:8px 0}.notice{margin-top:16px;padding:14px 16px;border:1px dashed #46617f;border-radius:14px;color:#b5c5d8;background:#101b2c;line-height:1.5}.section{display:none}.section.active{display:block}.btn{border:0;background:var(--green);color:#082116;font-weight:800;border-radius:11px;padding:11px 15px;cursor:pointer}.muted{color:var(--muted)}footer{text-align:center;padding:30px;color:#71849e;font-size:12px}
+@media(max-width:720px){.grid{grid-template-columns:1fr 1fr}.hero{align-items:flex-start}.ball{font-size:40px}}@media(max-width:440px){.grid{grid-template-columns:1fr}.status{display:none}}
+</style></head>
+<body>
+<header><div class="brand">⚽ FOOTBALL <span>RP</span></div><div class="status">Веб-версия · проект на GitHub</div></header>
+<main>
+<section class="hero"><div><h1>Football RP Simulator</h1><p>Твоя футбольная RP-вселенная: клубы, игроки, трансферы, составы и матчи. Открывай сайт в браузере — установка APK не нужна.</p></div><div class="ball">⚽</div></section>
+<nav class="tabs" aria-label="Разделы"><button class="tab active" data-tab="home">Главная</button><button class="tab" data-tab="clubs">Клубы</button><button class="tab" data-tab="players">Футболисты</button><button class="tab" data-tab="matches">Матчи</button><button class="tab" data-tab="season">Чемпионат</button></nav>
+<section id="home" class="section active"><div class="grid">
+<div class="card"><h3>🏟️ Клубы</h3><div class="big">40</div><p>Пять европейских лиг, по восемь клубов.</p></div>
+<div class="card"><h3>👥 Игроки</h3><div class="big">FC-style</div><p>Мужская база игроков, рейтинги и свободные агенты.</p></div>
+<div class="card"><h3>🏆 Сезон</h3><div class="big">14 туров</div><p>Планируемый формат чемпионата для каждой лиги.</p></div>
+</div><div class="notice"><b>Стартовая веб-оболочка создана.</b> Следующий шаг — перенести в неё рабочую логику симулятора из версии v7, чтобы сохранились импорт игроков, трансферы, составы и симуляция матчей.</div></section>
+<section id="clubs" class="section"><div class="card"><h3>Клубы</h3><p>Будут добавлены пять лиг и все 40 выбранных клубов из текущей конфигурации симулятора.</p></div></section>
+<section id="players" class="section"><div class="card"><h3>Футболисты</h3><p>Планируется импорт CSV, свободные агенты, редактирование OVR и характеристик.</p></div></section>
+<section id="matches" class="section"><div class="card"><h3>Матчи</h3><p>Планируются стартовые составы, схемы, события матча и протокол.</p></div></section>
+<section id="season" class="section"><div class="card"><h3>Чемпионат</h3><p>Планируются календарь, таблицы лиг, бомбардиры и ассистенты.</p></div></section>
+</main><footer>Football RP Simulator · Web project</footer>
+<script>
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));}));
+</script></body></html>
