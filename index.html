@@ -588,10 +588,10 @@ function simulateSeasonRound(){
 }
 function simulateSeasonAll(){
  if(!seasonData){alert("Сначала создай новый сезон.");return;}
- const todo=seasonData.fixtures.filter(f=>!f.played);
- if(!todo.length){alert("Все матчи сезона уже сыграны.");return;}
- if(!confirm("Симулировать все оставшиеся "+todo.length+" матчей?"))return;
- todo.forEach(seasonSimFixture);seasonData.currentRound=14;save();renderSeason();alert("Сезон завершён!");
+ const todo=seasonData.fixtures.filter(f=>f.league!=="Лига чемпионов"&&!f.played);
+ if(!todo.length){alert("Все матчи пяти национальных лиг уже сыграны.");return;}
+ if(!confirm("Симулировать все оставшиеся "+todo.length+" матчей пяти национальных лиг?"))return;
+ todo.forEach(seasonSimFixture);seasonData.currentRound=14;save();renderSeason();alert("Национальные чемпионаты завершены!");
 }
 function renderSeason(){
  const ls=$("seasonLeague");if(!ls)return;
