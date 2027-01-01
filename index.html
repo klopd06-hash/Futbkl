@@ -598,10 +598,9 @@ function liveAdvanceMinute(){
  for(const [team,opp,lambda] of [[st.A,st.B,st.expectedGoals.A],[st.B,st.A,st.expectedGoals.B]]){
   const edge=liveClamp(1+(team.attack-opp.defence)*.004+(team.mid-opp.mid)*.001,.82,1.18);
   if(Math.random()<.14*edge){
-   team.stats.shots++;team.stats.xg+=.10;
+   team.stats.xg+=.10;
    if(Math.random()<.35){
-    team.stats.onTarget++;
-    if(Math.random()<liveClamp((lambda/1.30)*.25*edge,.12,.34)){team.stats.xg+=.12;liveAddEvent(m,team.side,"ГОЛ","",true)}
+    if(Math.random()<liveClamp((lambda/1.30)*.25*edge,.12,.34)){team.stats.shots++;team.stats.onTarget++;team.stats.xg+=.12;liveAddEvent(m,team.side,"ГОЛ","",true)}
     else liveAddEvent(m,team.side,"Удар","Удар в створ — вратарь отражает мяч.");
    }else liveAddEvent(m,team.side,"Мимо","Удар прошёл мимо ворот.");
   }
