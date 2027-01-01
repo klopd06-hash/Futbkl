@@ -587,6 +587,23 @@ parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarse
     const sourceClub=r.club||r.club_name||r.team||r.team_name||"";const mappedClub=resolveClub(sourceClub);let c=mappedClub?mappedClub.id:0;
     const alt=(r.alternate_positions||"").split(/[;,/|]/).map(x=>x.trim().toUpperCase()).filter(Boolean);mapped.push({id:"fc27-"+(r.player_id||r.base_id||mapped.length),name,pos,primaryPosition:p0,altPositions:alt,ovr:num(r.overall_rating||r.rating),age:parseAge(r.birthdate),club:c,PAC:num(r.pace||r.pac),SHO:num(r.shooting||r.sho),PAS:num(r.passing||r.pas),DRI:num(r.dribbling||r.dri),DEF:num(r.defending||r.def),PHY:num(r.physicality||r.phy),source:"EA FC 27",realClub:sourceClub});
    }
+   // The public FC27 CSV snapshot contains no Atalanta records at all.
+   // Add the confirmed 2026/27 first-team squad separately so the club is not left empty.
+   const atalantaId=clubs.find(c=>norm(c.name)==="atalanta")?.id||22;
+   const atalantaSquad=[
+    ["Marco Carnesecchi","GK",83,26],["Marco Sportiello","GK",75,34],["Thomas Pompei","GK",63,20],
+    ["Odilon Kossounou","CB",78,25],["Isak Hien","CB",78,27],["Sead Kolasinac","CB",77,33],["Thomas Kristensen","CB",75,24],["Relja Obric","CB",62,20],["Giorgio Scalvini","CB",80,23],
+    ["Mario Pasalic","CM",79,31],["Lazar Samardzic","CAM",79,25],["Ederson","CM",83,27],["Raoul Bellanova","RB",79,26],["Charles De Ketelaere","CAM",82,25],["Franck Kessie","CDM",80,30],["Nicola Zalewski","LM",77,25],["Gianluca Gaetano","CM",75,26],["Eljif Elmas","CAM",78,27],["Davide Zappacosta","RB",78,34],["Lorenzo Bernasconi","LB",68,23],
+    ["Kamaldeen Sulemana","LW",77,25],["Gianluca Scamacca","ST",79,28],["Jonathan Rowe","LW",77,24],["Giacomo Raspadori","ST",79,26],["Nikola Krstovic","ST",78,26]
+   ];
+   const alreadyAtalanta=mapped.some(p=>Number(p.club)===Number(atalantaId));
+   if(!alreadyAtalanta){
+    atalantaSquad.forEach(([name,code,ovr,age],i)=>{
+     const pos=code==="GK"?"Вратарь":["CB","LB","RB"].includes(code)?"Защитник":["CDM","CM","CAM","LM","RM"].includes(code)?"Полузащитник":"Нападающий";
+     const base=Number(ovr),keeper=code==="GK";
+     mapped.push({id:"manual-atalanta-"+(i+1),name,pos,primaryPosition:code,altPositions:[],ovr,age,club:atalantaId,PAC:keeper?45:Math.min(96,base+(code==="LW"||code==="RB"?7:0)),SHO:keeper?25:base-2,PAS:keeper?35:base-1,DRI:keeper?35:base,DEF:keeper?base-3:Math.max(35,base-([ "ST","LW","CAM" ].includes(code)?20:code==="CB"?-4:8)),PHY:keeper?base-1:base+1,source:"Atalanta 2026/27 squad (rating estimated)",realClub:"Atalanta"});
+    });
+   }
    if(!mapped.length)throw new Error("Не найдено мужских футболистов. Проверь файл базы.");
    // Full replacement: remove stale/duplicate records from previous imports.
    // Preserve match history, transfer history, season and tactical settings.
