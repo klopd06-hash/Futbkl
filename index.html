@@ -79,7 +79,7 @@ function defaultClubFormations(){return {
 25:"4-2-3-1",26:"4-2-3-1",27:"3-4-2-1",28:"4-2-3-1",29:"3-4-2-1",30:"3-4-2-1",31:"4-2-3-1",32:"4-2-3-1",
 33:"4-3-3",34:"4-2-3-1",35:"4-2-3-1",36:"4-2-3-1",37:"4-3-3",38:"4-3-3",39:"4-3-3",40:"3-4-2-1"}}
 function ensureClubDefaults(){const d=defaultClubFormations();clubs.forEach(c=>{if(!clubFormations[c.id])clubFormations[c.id]=d[c.id]||"4-3-3";});}
-function bestClubXI(cid){const pool=players.filter(p=>Number(p.club)===Number(cid)).sort((a,b)=>(Number(b.ovr)||0)-(Number(a.ovr)||0)),roles=formations[clubFormations[cid]||"4-3-3"],used=new Set(),out=[];const cat=r=>r==="ВРТ"?"Вратарь":["ЛЗ","ПЗ","ЦЗ"].includes(r)?"Защитник":["ЛВ","ПВ","ФРВ"].includes(r)?"Нападающий":"Полузащитник";roles.forEach(r=>{let p=pool.find(x=>x.pos===cat(r)&&!used.has(String(x.id)));if(!p)p=pool.find(x=>!used.has(String(x.id)));if(p){out.push(p.id);used.add(String(p.id));}else out.push("");});return out;}
+function bestClubXI(cid){const pool=players.filter(p=>Number(p.club)===Number(cid)),roles=formations[clubFormations[cid]||"4-3-3"],used=new Set(),out=[];roles.forEach(role=>{const available=pool.filter(p=>!used.has(String(p.id)));available.sort((a,b)=>effectivePlayer(b,role).effectiveOvr-effectivePlayer(a,role).effectiveOvr);const p=available[0];if(p){out.push(p.id);used.add(String(p.id));}else out.push("");});return out;}
 function ensureClubXIs(){clubs.forEach(c=>{if(!Array.isArray(clubStartingXIs[c.id]))clubStartingXIs[c.id]=bestClubXI(c.id);});}
 function lineupObjectForClub(cid){let o={};(clubStartingXIs[cid]||[]).forEach((id,i)=>{if(id&&player(id))o[i]=id;});return o;}
 function renderClubXIEditor(){
