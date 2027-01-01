@@ -786,7 +786,9 @@ function startNextCompetitionMatch(){
 }
 function liveClamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function liveTeamData(cid,side){
- const formation=clubFormations[cid]||"4-3-3",roles=formations[formation]||formations["4-3-3"],xi=(clubStartingXIs[cid]||[]).slice(0,11);
+ const formation=clubFormations[cid]||"4-3-3",roles=formations[formation]||formations["4-3-3"];
+ const savedXI=(clubStartingXIs[cid]||[]).slice(0,11).map(id=>player(id)).filter(p=>p&&Number(p.club)===Number(cid));
+ const roster=savedXI.length===11?savedXI:seasonRoster(cid),xi=roster.slice(0,11).map(p=>p.id);
  const squad=xi.map((id,i)=>{const p=player(id);return p?{p,id,role:roles[i]||"ЦП",e:effectivePlayer(p,roles[i]||"ЦП")}:null}).filter(Boolean);
  const avg=k=>squad.length?squad.reduce((n,x)=>n+(Number(x.e[k])||0),0)/squad.length:60;
  const field=squad.filter(x=>x.role!=="ВРТ"),gk=squad.find(x=>x.role==="ВРТ");
