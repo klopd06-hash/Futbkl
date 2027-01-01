@@ -32,7 +32,7 @@
 #clubManager button:not(.primary){background:#342d3b!important;color:#f7f1f8!important;border:1px solid #5b4b62!important}
 #clubManager button.primary{background:linear-gradient(135deg,#d94b98,#a82e76)!important;color:#fff!important;border:1px solid #e66bab!important}
 #clubManager .card{background:#25202b!important;color:#f5eff8!important;border-color:#514258!important}
-\n/* v23 live match centre */\n.live-match-box{width:min(760px,100%);background:linear-gradient(150deg,#171d2d,#101725);border-color:#3a4964}.live-score-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;text-align:center;margin:14px 0 8px;font-weight:850;font-size:clamp(13px,3vw,19px)}.live-score-head .score{font-size:clamp(34px,8vw,52px);white-space:nowrap}.live-odds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.live-odds>div{background:#202b40;border:1px solid #34445f;border-radius:11px;padding:9px;text-align:center}.live-odds b{display:block;font-size:20px;color:#75dba9}.live-odds span{font-size:11px;color:#aab8cf}.live-progress{height:8px;border-radius:20px;background:#28354b;overflow:hidden;margin:12px 0}.live-progress i{display:block;width:0;height:100%;background:linear-gradient(90deg,#49cf91,#8ce5b5);transition:width .12s}.live-feed{max-height:42vh;overflow:auto;background:#0d1421;border:1px solid #2d3b52;border-radius:12px;padding:10px}.live-event{padding:9px 5px;border-bottom:1px solid #263349;font-size:13px}.live-event:last-child{border:0}.live-event b{color:#8ce5b5}.live-event.goal{background:#173c31;border-radius:8px;padding:11px;margin:4px 0}.live-final-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.live-final-stats>div{background:#202b40;border-radius:8px;padding:8px;text-align:center;font-size:12px}.live-final-stats b{display:block;font-size:17px}@media(max-width:500px){.live-match-box{padding:12px}.live-score-head{gap:4px}.live-odds>div{padding:7px 3px}.live-odds b{font-size:17px}.live-feed{max-height:38vh}}\n</style></head><body>
+\n/* v23 live match centre */\n.live-match-box{width:min(760px,100%);background:linear-gradient(150deg,#171d2d,#101725);border-color:#3a4964}.live-score-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;text-align:center;margin:14px 0 8px;font-weight:850;font-size:clamp(13px,3vw,19px)}.live-score-head .score{font-size:clamp(34px,8vw,52px);white-space:nowrap}.live-odds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.live-odds>div{background:#202b40;border:1px solid #34445f;border-radius:11px;padding:9px;text-align:center}.live-odds b{display:block;font-size:20px;color:#75dba9}.live-odds span{font-size:11px;color:#aab8cf}.live-progress{height:8px;border-radius:20px;background:#28354b;overflow:hidden;margin:12px 0}.live-progress i{display:block;width:0;height:100%;background:linear-gradient(90deg,#49cf91,#8ce5b5);transition:width .12s}.live-feed{max-height:42vh;overflow:auto;background:#0d1421;border:1px solid #2d3b52;border-radius:12px;padding:10px}.live-event{padding:9px 5px;border-bottom:1px solid #263349;font-size:13px}.live-event:last-child{border:0}.live-event b{color:#8ce5b5}.live-event.goal{background:#173c31;border-radius:8px;padding:11px;margin:4px 0}.live-final-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.live-final-stats>div{background:#202b40;border-radius:8px;padding:8px;text-align:center;font-size:12px}.live-final-stats b{display:block;font-size:17px}@media(max-width:500px){.live-match-box{padding:12px}.live-score-head{gap:4px}.live-odds>div{padding:7px 3px}.live-odds b{font-size:17px}.live-feed{max-height:38vh}}\n\n#clubManager .manager-line{width:100%;}\n#clubManager .manager-player{max-width:125px;}\n#pitch .manager-line{display:flex;justify-content:space-evenly;align-items:center;gap:5px;}\n#pitch .slot{width:100%;max-width:145px;}\n</style></head><body>
 <header><div><div class="logo">⚽ FOOTBALL <span>RP</span></div><div class="sub">MATCH ENGINE • v8 • 2026/27 workspace</div></div><div class="row"><span class="pill">Локальное сохранение</span></div></header>
 <nav><button class="active" data-tab="home">Обзор</button><button data-tab="clubs">Клубы</button><button data-tab="match">Матчи</button><button data-tab="players">Футболисты</button><button data-tab="stats">Статистика</button><button data-tab="championship">Чемпионат</button><button data-tab="data">Данные</button></nav>
 <main>
@@ -148,22 +148,8 @@ function renderClubXIEditor(){
  const cid=+$("tacticsClub").value;if(!cid)return;ensureClubXIs();
  const roles=formations[clubFormations[cid]||"4-3-3"],xi=clubStartingXIs[cid]||[];
  const pool=players.filter(p=>Number(p.club)===cid).sort((a,b)=>(Number(b.ovr)||0)-(Number(a.ovr)||0));
- const groups=[
-  roles.map((r,i)=>({r,i})).filter(x=>["ЛВ","ПВ","ФРВ"].includes(x.r)),
-  roles.map((r,i)=>({r,i})).filter(x=>["ЦОП","ЦП","ЦАП","ЛП","ПП"].includes(x.r)),
-  roles.map((r,i)=>({r,i})).filter(x=>["ЛЗ","ПЗ","ЦЗ"].includes(x.r)),
-  roles.map((r,i)=>({r,i})).filter(x=>x.r==="ВРТ")
- ];
- const slotHtml=({r,i})=>{
-  const selected=String(xi[i]||""),used=new Set(xi.map((v,j)=>j!==i?String(v):"").filter(Boolean));
-  const current=player(selected),ep=current?effectivePlayer(current,r):null;
-  const opts=pool.filter(p=>!used.has(String(p.id))||String(p.id)===selected).map(p=>{
-   const e=effectivePlayer(p,r),pen=e.mult<.999?(" ↓"+Math.round((1-e.mult)*100)+"%"):"";
-   return '<option value="'+p.id+'" '+(String(p.id)===selected?"selected":"")+'>'+p.name+' • '+e.effectiveOvr+' OVR (база '+p.ovr+')'+pen+'</option>';
-  }).join("");
-  return '<div class="manager-player" title="'+(current?attrKeys.map(k=>attrNames[k]+": "+ep[k]).join(" • "):"Выбери футболиста")+'"><div class="role">'+r+'</div><div class="ovr">'+(ep?ep.effectiveOvr:"—")+'</div><div class="tiny">'+(ep?("База "+current.ovr+" • "+(ep.mult<.999?"−"+Math.round((1-ep.mult)*100)+"%":"без штрафа")):"пустая позиция")+'</div><select aria-label="'+r+'" onchange="setClubXI('+i+',this.value)"><option value="">— выбрать —</option>'+opts+'</select></div>';
- };
- $("clubPitch").innerHTML=groups.map(g=>g.length?'<div class="manager-line">'+g.map(slotHtml).join("")+'</div>':"").join("");
+ const groups=formationRows(clubFormations[cid]||"4-3-3").map(row=>row.map(i=>({r:roles[i],i})));
+ $("clubPitch").innerHTML=groups.map(g=>`<div class="manager-line">${g.map(slotHtml).join("")}</div>`).join("");
  const reserve=pool.filter(p=>!xi.some(id=>String(id)===String(p.id)));
  $("clubBench").innerHTML=reserve.map(p=>'<div class="manager-bench-item"><b>'+p.name+'</b><div class="tiny">'+(p.primaryPosition||p.pos||"—")+' • OVR '+p.ovr+'</div></div>').join("")||'<div class="tiny">Нет игроков в запасе.</div>';
  $("clubXISaved").textContent=pool.length+" футболистов в клубе • "+xi.filter(Boolean).length+"/11 в основе • "+reserve.length+" в запасе.";
@@ -251,6 +237,16 @@ const formations={
  "3-1-4-2":shape(["ЦЗ","ЦЗ","ЦЗ"],["ЦОП","ЛП","ЦП","ЦП","ПП"],["ФРВ","ФРВ"])
 };
 const formationNames=Object.keys(formations);
+function formationRows(name){
+ const rows={
+ "4-3-3":[[8,9,10],[5,6,7],[1,2,3,4],[0]],"4-3-3 атакующая":[[8,9,10],[5,6,7],[1,2,3,4],[0]],"4-3-3 с двумя опорниками":[[8,9,10],[7],[5,6],[1,2,3,4],[0]],
+ "4-2-3-1":[[10],[7,8,9],[5,6],[1,2,3,4],[0]],"4-4-2":[[9,10],[5,6,7,8],[1,2,3,4],[0]],"4-4-2 ромб":[[9,10],[8,7],[5],[6],[1,2,3,4],[0]],
+ "4-1-4-1":[[10],[6,7,8,9],[5],[1,2,3,4],[0]],"4-5-1":[[10],[5,6,7,8,9],[1,2,3,4],[0]],"4-2-2-2":[[9,10],[7,8],[5,6],[1,2,3,4],[0]],
+ "4-3-1-2":[[9,10],[8],[6,7],[5],[1,2,3,4],[0]],"4-3-2-1 (ёлка)":[[10],[8,9],[6,7],[5],[1,2,3,4],[0]],"4-2-4":[[7,8,9,10],[5,6],[1,2,3,4],[0]],"4-1-3-2":[[9,10],[6,7,8],[5],[1,2,3,4],[0]],
+ "5-3-2":[[9,10],[6,7,8],[1,2,3,4,5],[0]],"5-4-1":[[10],[5,6,7,8],[1,2,3,4,5],[0]],"5-2-3":[[8,9,10],[6,7],[1,2,3,4,5],[0]],
+ "3-5-2":[[9,10],[4,5,6,7,8],[1,2,3],[0]],"3-4-3":[[7,8,9],[4,5,6,7],[1,2,3],[0]],"3-4-2-1":[[10],[8,9],[4,5,6,7],[1,2,3],[0]],"3-4-1-2":[[9,10],[8],[4,5,6,7],[1,2,3],[0]],"3-1-4-2":[[9,10],[5,6,7,8],[4],[1,2,3],[0]]
+ };return rows[name]||[[0]];
+}
 function formationFor(t){const id=+(t==="A"?$("teamA").value:$("teamB").value);return clubFormations[id]||"4-3-3";}
 function syncFormationControls(){["A","B"].forEach(t=>{const el=$("formation"+t);if(el){if(!el.options.length)el.innerHTML=formationNames.map(n=>'<option value="'+n+'">'+n+'</option>').join("");el.value=formationFor(t);}});}
 function setClubFormation(t,name){const id=+(t==="A"?$("teamA").value:$("teamB").value);if(!id)return;clubFormations[id]=name;clubStartingXIs[id]=bestClubXI(id);lineups[t]=lineupObjectForClub(id);save();renderClubXIEditor();if(editing===t){selectedSlot=null;buildPitch();renderPicker();}$("slotLabel").textContent="Схема клуба сохранена: "+name;}
@@ -258,7 +254,7 @@ function syncClubTacticsSelect(){let id=+$("tacticsClub").value;if($("tacticsFor
 
 function resetLineups(){lineups={A:lineupObjectForClub(+$("teamA").value),B:lineupObjectForClub(+$("teamB").value)};selectedSlot=null;syncFormationControls();buildPitch();renderPicker()}
 function setEditing(v){editing=v;$("activeTeamLabel").textContent=v==="A"?"Домашняя":"Гостевая";buildPitch();renderPicker()}
-function buildPitch(){syncFormationControls();let names=formations[formationFor(editing)];$("pitch").innerHTML=names.map((pos,i)=>{let id=lineups[editing][i],p=player(id);return `<div class="slot ${selectedSlot===i?"selected":""} ${!p?"empty":""}" onclick="chooseSlot(${i})"><small>${pos}</small><b>${p?p.name:"＋ Выбрать"}</b><small>${p?"OVR "+effectivePlayer(p,pos).effectiveOvr+" (база "+p.ovr+")":"слот "+(i+1)}</small></div>`}).join("");}
+function buildPitch(){syncFormationControls();let name=formationFor(editing),names=formations[name];$("pitch").innerHTML=formationRows(name).map(row=>'<div class="manager-line">'+row.map(i=>{let pos=names[i],id=lineups[editing][i],p=player(id);return '<div class="slot '+(selectedSlot===i?'selected':'')+' '+(!p?'empty':'')+'" onclick="chooseSlot('+i+')"><small>'+pos+'</small><b>'+(p?p.name:'＋ Выбрать')+'</b><small>'+(p?'OVR '+effectivePlayer(p,pos).effectiveOvr+' (база '+p.ovr+')':'слот '+(i+1))+'</small></div>'}).join("")+'</div>').join("");}
 function chooseSlot(i){selectedSlot=i;$("slotLabel").textContent="Слот "+(i+1)+" • "+formations[formationFor(editing)][i];buildPitch();renderPicker()}
 function clearLineup(t){lineups[t]={};if(editing===t)buildPitch();renderPicker()}
 function renderPicker(){if(selectedSlot===null){$("picker").innerHTML='<span class="muted">Сначала выбери слот на поле.</span>';return}let tid=editing==="A"?+$("teamA").value:+$("teamB").value,other=editing==="A"?+$("teamB").value:+$("teamA").value,q=$("pickSearch").value.toLowerCase();let assigned=Object.values(lineups[editing]);let arr=players.filter(p=>p.club===tid&&!assigned.includes(p.id)&&p.name.toLowerCase().includes(q));$("picker").innerHTML=arr.map(p=>`<div class="playerpick"><span><b>${p.name}</b><div class="tiny">${p.pos} • ${formations[formationFor(editing)][selectedSlot]}: OVR ${effectivePlayer(p,formations[formationFor(editing)][selectedSlot]).effectiveOvr} (база ${p.ovr}) • статы ${attrKeys.map(k=>effectivePlayer(p,formations[formationFor(editing)][selectedSlot])[k]).join("/")}</div></span><button class="small primary" onclick="assign(${p.id})">В состав</button></div>`).join("")||'<div class="notice">В этом клубе нет свободных игроков. Добавь игроков или проверь выбранную команду.</div>'}
