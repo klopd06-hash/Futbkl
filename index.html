@@ -210,19 +210,30 @@ const rolePositionCodes={
  "ВРТ":["GK"],"ЛЗ":["LB","LWB"],"ПЗ":["RB","RWB"],"ЦЗ":["CB"],"ЦОП":["CDM"],"ЦП":["CM"],"ЦАП":["CAM"],"ЛП":["LM","LW"],"ПП":["RM","RW"],"ЛВ":["LW","LM"],"ПВ":["RW","RM"],"ФРВ":["ST","CF"]
 };
 function positionMultiplier(p,role){
- const clean=x=>String(x||"").toUpperCase().replace(/[^A-Z]/g,"");
- const primary=clean(p.primaryPosition||p.positionCode||p.realPosition||"");
+ const clean=x=>String(x||"").toUpperCase().trim().replace(/[^A-Z]/g,"");
+ const code=clean(p.primaryPosition||p.positionCode||p.realPosition||p.position||"");
  const rawAlt=Array.isArray(p.altPositions)?p.altPositions:String(p.altPositions||"").split(/[;,/|]/);
  const alts=rawAlt.map(clean).filter(Boolean);
  const codes=rolePositionCodes[role]||[];
- if(primary&&codes.includes(primary))return 1;
- if(alts.some(x=>codes.includes(x)))return .96;
- const pos=p.pos;
- if(role==="ВРТ")return pos==="Вратарь"?.78:.58;
- if(["ЛЗ","ПЗ","ЦЗ"].includes(role))return pos==="Защитник"?.84:pos==="Полузащитник"?.76:.64;
- if(role==="ЦОП")return pos==="Полузащитник"?.88:pos==="Защитник"?.78:.68;
- if(["ЦП","ЦАП","ЛП","ПП"].includes(role))return pos==="Полузащитник"?.86:pos==="Нападающий"?.78:pos==="Защитник"?.70:.62;
- return pos==="Нападающий"?.86:pos==="Полузащитник"?.78:pos==="Защитник"?.65:.58;
+ if(code&&codes.includes(code))return 1;
+ if(alts.some(x=>codes.includes(x)))return 1;
+ const families={"ВРТ":["GK"],"ЛЗ":["LB","LWB"],"ПЗ":["RB","RWB"],"ЦЗ":["CB"],"ЦОП":["CDM"],"ЦП":["CM"],"ЦАП":["CAM"],"ЛП":["LM","LW"],"ПП":["RM","RW"],"ЛВ":["LW","LM"],"ПВ":["RW","RM"],"ФРВ":["ST","CF"]};
+ const groups={GK:["GK"],DEF:["CB","LB","RB","LWB","RWB"],MID:["CDM","CM","CAM","LM","RM"],ATT:["LW","RW","ST","CF"]};
+ const groupOf=x=>Object.keys(groups).find(g=>groups[g].includes(x));
+ const roleGroup=groupOf((families[role]||[])[0]||"");
+ const playerGroup=groupOf(code);
+ if(!code){
+  const broad=p.pos||"";
+  if(role==="ВРТ"&&broad==="Вратарь")return 1;
+  if(["ЛЗ","ПЗ","ЦЗ"].includes(role)&&broad==="Защитник")return 1;
+  if(["ЦОП","ЦП","ЦАП","ЛП","ПП"].includes(role)&&broad==="Полузащитник")return 1;
+  if(["ЛВ","ПВ","ФРВ"].includes(role)&&broad==="Нападающий")return 1;
+  if(["ЛВ","ПВ"].includes(role)&&broad==="Полузащитник")return .96;
+ }
+ if(roleGroup&&playerGroup===roleGroup)return .96;
+ if(["ЛЗ","ПЗ","ЦЗ"].includes(role))return playerGroup==="MID" ? .72 : playerGroup==="ATT" ? .62 : .55;
+ if(["ЦОП","ЦП","ЦАП","ЛП","ПП"].includes(role))return playerGroup==="DEF" ? .72 : playerGroup==="ATT" ? .78 : .62;
+ return playerGroup==="MID" ? .78 : playerGroup==="DEF" ? .62 : .55;
 }
 function effectivePlayer(p,role){const mult=positionMultiplier(p,role);const out={...p,mult,effectiveOvr:Math.max(1,Math.round((Number(p.ovr)||1)*mult))};attrKeys.forEach(k=>out[k]=Math.max(1,Math.round((Number(p[k])||1)*mult)));return out;}
 function roleFit(p,slot,t){return positionMultiplier(p,formations[formationFor(t)][slot]);}
