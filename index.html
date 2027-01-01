@@ -569,7 +569,7 @@ function importFC27CSV(){
    const aliases={
 arsenalfc:"arsenal",mancity:"manchestercity",manchestercityfc:"manchestercity",liverpoolfc:"liverpool",chelseafc:"chelsea",manchesterunitedfc:"manchesterunited",manchesterutd:"manchesterunited",manutd:"manchesterunited",manunited:"manchesterunited",tottenhamhotspur:"tottenham",tottenhamhotspurfc:"tottenham",spurs:"tottenham",newcastle:"newcastleunited",newcastleutd:"newcastleunited",newcastleunitedfc:"newcastleunited",astonvillafc:"astonvilla",
 realmadridcf:"realmadrid",fcbarcelona:"barcelona",atleticodemadrid:"atleticomadrid",athleticbilbao:"athleticclub",athleticclubbilbao:"athleticclub",realsociedadfutbol:"realsociedad",villarrealcf:"villarreal",realbetisbalompie:"realbetis",sevillafc:"sevilla",
-internazionale:"inter",fcinternazionale:"inter",fcinternazionalemilano:"inter",internazionalemilano:"inter",intermilan:"inter",lombardiafc:"inter",acmilan:"acmilan",milanofc:"acmilan",associazionecalciomilan:"acmilan",juventusfc:"juventus",sscnapoli:"napoli",asroma:"roma",atalantabc:"atalanta",atalantabergamasca:"atalanta",sslazio:"lazio",acffiorentina:"fiorentina",
+internazionale:"inter",fcinternazionale:"inter",fcinternazionalemilano:"inter",internazionalemilano:"inter",intermilan:"inter",lombardiafc:"inter",acmilan:"acmilan",milanofc:"acmilan",associazionecalciomilan:"acmilan",juventusfc:"juventus",sscnapoli:"napoli",asroma:"roma",atalantabc:"atalanta",atalantabergamasca:"atalanta",atalantabergamascacalcio:"atalanta",atalantabergamo:"atalanta",atalantabergamo1907:"atalanta",atalanta1907:"atalanta",atalantabc1907:"atalanta",sslazio:"lazio",acffiorentina:"fiorentina",
 fcbayern:"bayernmunich",fcbayernmunchen:"bayernmunich",bayernmunchen:"bayernmunich",bvb:"borussiadortmund",bayer04leverkusen:"bayerleverkusen",leverkusen:"bayerleverkusen",redbullleipzig:"rbleipzig",vfbstuttgart:"stuttgart",frankfurt:"eintrachtfrankfurt",scfreiburg:"freiburg",vflwolfsburg:"wolfsburg",
 parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarseille:"marseille",olympiquemarseille:"marseille",om:"marseille",asmonaco:"monaco",losclille:"lille",olympiquelyon:"lyon",olympiquelyonnais:"lyon",ol:"lyon",ogcnice:"nice",staderennais:"rennes",staderennaisfc:"rennes",rennesfc:"rennes",rclens:"lens"
    };
@@ -594,7 +594,7 @@ parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarse
    for(const p of mapped)unique.set(String(p.id),p);
    players=[...unique.values()];
    // Resolve any remaining source-club aliases before rebuilding starting XIs.
-   for(const p of players){if((!p.club||p.club===0)&&p.realClub){const target=clubMap.get(norm(p.realClub));if(target)p.club=target.id;}}
+   for(const p of players){if((!p.club||p.club===0)&&p.realClub){const target=resolveClub(p.realClub);if(target)p.club=target.id;}}
    clubStartingXIs={};
    clubs.forEach(c=>{clubStartingXIs[c.id]=bestClubXI(c.id)});
    save();renderPlayers();renderClubs();renderClubXIEditor();renderPicker();
