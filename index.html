@@ -408,20 +408,15 @@ function importFC27CSV(){
    if(!rows.length||!rows[0].gender)throw new Error("В CSV не найдена колонка gender. Скачай исходный players.csv из указанного источника.");
    const norm=s=>(s||"").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
    const aliases={
-    manchestercity:"manchestercity",manchesterunited:"manchesterunited",manchesterunitedfc:"manchesterunited",manchesterutd:"manchesterunited",manutd:"manchesterunited",manunited:"manchesterunited",tottenhamhotspur:"tottenham",tottenhamhotspurfc:"tottenham",tottenham:"tottenham",spurs:"tottenham",newcastleutd:"newcastleunited",newcastleunitedfc:"newcastleunited",newcastleunited:"newcastleunited",
-lombardiafc:"inter",fcinternazionalemilano:"inter",internazionalemilano:"inter",intermilan:"inter",inter:"inter",milanofc:"acmilan",fcbayernmunchen:"bayernmunich",parissg:"psg",sscnapoli:"napoli",asroma:"roma",vfbstuttgart:"stuttgart",scfreiburg:"freiburg",leverkusen:"bayerleverkusen",frankfurt:"eintrachtfrankfurt",villarrealcf:"villarreal",rclens:"lens",asmonaco:"monaco",losclille:"lille",sevillafc:"sevilla",ogcnice:"nice",
-    athleticbilbao:"athleticclub",atleticodemadrid:"atleticomadrid",bergamocalcio:"atalanta",newcastleutd:"newcastleunited",staderennaisfc:"rennes",staderennais:"rennes",internazionale:"inter",fcinternazionale:"inter",
-    parissaintgermain:"psg",parissaintgermainfc:"psg",bayernmunchen:"bayernmunich",bayer04leverkusen:"bayerleverkusen",
-    rbleipzig:"rbleipzig",vfbstuttgart:"stuttgart",fcbayernmunchen:"bayernmunich","fc bayern":"bayernmunich",leverkusen:"bayerleverkusen",frankfurt:"eintrachtfrankfurt",vflwolfsburg:"wolfsburg",parissg:"psg",
-milan:"acmilan",acmilan:"acmilan",associazione_calcio_milan:"acmilan",losclille:"lille",ogcnice:"nice",rclens:"lens",sevillafc:"sevilla",villarrealcf:"villarreal",asmonaco:"monaco",asroma:"roma",sscnapoli:"napoli","milano fc":"acmilan",realbetisbalompie:"realbetis",olympiquedemarseille:"marseille",
-    olympiquelyonnais:"lyon",olympiquelyon:"lyon",ol:"lyon",asmonaco:"monaco",losclille:"lille",ogcnice:"nice",staderennais:"rennes",staderennaisfc:"rennes",rennesfc:"rennes",
-    rclens:"lens",asroma:"roma","ss lazio":"lazio",sslazio:"lazio",laziospa:"lazio",atalantabc:"atalanta",atalantabc1907:"atalanta",atalantabergamasca:"atalanta",olympiquemarseille:"marseille",om:"marseille",acffiorentina:"fiorentina",sscnapoli:"napoli",
-    juventusfc:"juventus",chelseafc:"chelsea",arsenalfc:"arsenal",liverpoolfc:"liverpool",
-    realmadridcf:"realmadrid",fcbarcelona:"barcelona",sevillafc:"sevilla",villarrealcf:"villarreal",
-    scfreiburg:"freiburg",borussiadortmund:"borussiadortmund"
+arsenalfc:"arsenal",mancity:"manchestercity",manchestercityfc:"manchestercity",liverpoolfc:"liverpool",chelseafc:"chelsea",manchesterunitedfc:"manchesterunited",manchesterutd:"manchesterunited",manutd:"manchesterunited",manunited:"manchesterunited",tottenhamhotspur:"tottenham",tottenhamhotspurfc:"tottenham",spurs:"tottenham",newcastle:"newcastleunited",newcastleutd:"newcastleunited",newcastleunitedfc:"newcastleunited",astonvillafc:"astonvilla",
+realmadridcf:"realmadrid",fcbarcelona:"barcelona",atleticodemadrid:"atleticomadrid",athleticbilbao:"athleticclub",athleticclubbilbao:"athleticclub",realsociedadfutbol:"realsociedad",villarrealcf:"villarreal",realbetisbalompie:"realbetis",sevillafc:"sevilla",
+internazionale:"inter",fcinternazionale:"inter",fcinternazionalemilano:"inter",internazionalemilano:"inter",intermilan:"inter",lombardiafc:"inter",acmilan:"acmilan",milanofc:"acmilan",associazionecalciomilan:"acmilan",juventusfc:"juventus",sscnapoli:"napoli",asroma:"roma",atalantabc:"atalanta",atalantabergamasca:"atalanta",sslazio:"lazio",acffiorentina:"fiorentina",
+fcbayern:"bayernmunich",fcbayernmunchen:"bayernmunich",bayernmunchen:"bayernmunich",bvb:"borussiadortmund",bayer04leverkusen:"bayerleverkusen",leverkusen:"bayerleverkusen",redbullleipzig:"rbleipzig",vfbstuttgart:"stuttgart",frankfurt:"eintrachtfrankfurt",scfreiburg:"freiburg",vflwolfsburg:"wolfsburg",
+parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarseille:"marseille",olympiquemarseille:"marseille",om:"marseille",asmonaco:"monaco",losclille:"lille",olympiquelyon:"lyon",olympiquelyonnais:"lyon",ol:"lyon",ogcnice:"nice",staderennais:"rennes",staderennaisfc:"rennes",rennesfc:"rennes",rclens:"lens"
    };
    const clubMap=new Map();clubs.forEach(c=>clubMap.set(norm(c.name),c));
-   Object.entries(aliases).forEach(([a,b])=>{const target=clubMap.get(norm(b));if(target)clubMap.set(norm(a),target)});
+   Object.entries(aliases).forEach(([a,b])=>{const t=clubMap.get(norm(b));if(t)clubMap.set(norm(a),t)});
+   const resolveClub=raw=>{const k=norm(raw);if(clubMap.has(k))return clubMap.get(k);const t=aliases[k];if(t&&clubMap.has(norm(t)))return clubMap.get(norm(t));const matches=[...clubMap.entries()].filter(([n])=>n.length>=5&&(k.includes(n)||n.includes(k)));matches.sort((x,y)=>Math.abs(x[0].length-k.length)-Math.abs(y[0].length-k.length));return matches.length&&Math.abs(matches[0][0].length-k.length)<=5?matches[0][1]:null;};
    const parseAge=d=>{if(!d)return 24;let m=d.match(/^(\d{2})-(\d{2})-(\d{4})$/);if(!m)return 24;let born=new Date(+m[3],+m[2]-1,+m[1]),now=new Date();let age=now.getFullYear()-born.getFullYear();if(now<new Date(now.getFullYear(),born.getMonth(),born.getDate()))age--;return Math.max(15,Math.min(50,age));};
    const num=(v,def=50)=>Math.max(1,Math.min(99,Math.round(Number(v)||def)));
    const mapped=[];
@@ -430,36 +425,15 @@ milan:"acmilan",acmilan:"acmilan",associazione_calcio_milan:"acmilan",losclille:
     if(!/men'?s football/i.test(r.gender||"") || /women'?s football/i.test(r.gender||""))continue;
     const name=(r.common_name||[r.first_name,r.last_name].filter(Boolean).join(" ")).trim();if(!name)continue;
     const p0=(r.position||"").toUpperCase(),pos=p0==="GK"?"Вратарь":["CB","LB","RB","LWB","RWB"].includes(p0)?"Защитник":["CDM","CM","CAM","LM","RM"].includes(p0)?"Полузащитник":"Нападающий";
-    const mappedClub=clubMap.get(norm(r.club||""));let c=mappedClub?mappedClub.id:0;if(String(r.player_id||r.base_id||"")==="241096")c=clubMap.get("tottenham")?.id||c;
+    const mappedClub=resolveClub(r.club||"");let c=mappedClub?mappedClub.id:0;
     const alt=(r.alternate_positions||"").split(/[;,/|]/).map(x=>x.trim().toUpperCase()).filter(Boolean);mapped.push({id:"fc27-"+(r.player_id||r.base_id||mapped.length),name,pos,primaryPosition:p0,altPositions:alt,ovr:num(r.overall_rating||r.rating),age:parseAge(r.birthdate),club:c,PAC:num(r.pace||r.pac),SHO:num(r.shooting||r.sho),PAS:num(r.passing||r.pas),DRI:num(r.dribbling||r.dri),DEF:num(r.defending||r.def),PHY:num(r.physicality||r.phy),source:"EA FC 27",realClub:r.club||""});
    }
    if(!mapped.length)throw new Error("Не найдено мужских футболистов. Проверь файл базы.");
    // Clean female records imported by the earlier mixed-gender filter.
-   players=players.filter(p=>!femaleIds.has(String(p.id)));
+   players=players.filter(p=>!femaleIds.has(String(p.id))&&!String(p.id||"").startsWith("open-2027-")&&!String(p.source||"").includes("Open roster 2026/27"));
    const oldById=new Map(players.map(p=>[String(p.id),p]));let added=0,updated=0;
    for(const p of mapped){const old=oldById.get(String(p.id));if(old){Object.assign(old,p);updated++;}else{players.push(p);oldById.set(String(p.id),p);added++;}}
-   // Supplement missing Ligue 1 and Serie A club squads from public 2026/27 roster lists.
-   // Existing players are matched by normalized name and moved; only absent players are added.
-   const extraSquads={
-    "Atalanta":[["Marco Carnesecchi","Вратарь"],["Mattia Sonzogni","Вратарь"],["Marco Sportiello","Вратарь"],["Odilon Kossounou","Защитник"],["Isak Hien","Защитник"],["Raoul Bellanova","Защитник"],["Sead Kolasinac","Защитник"],["Thomas Kristensen","Защитник"],["Relja Obric","Защитник"],["Giorgio Scalvini","Защитник"],["Lorenzo Bernasconi","Защитник"],["Mario Pasalic","Полузащитник"],["Lazar Samardzic","Полузащитник"],["Ederson","Полузащитник"],["Charles De Ketelaere","Полузащитник"],["Franck Kessie","Полузащитник"],["Nicola Zalewski","Полузащитник"],["Gianluca Gaetano","Полузащитник"],["Davide Zappacosta","Защитник"],["Kamaldeen Sulemana","Нападающий"],["Gianluca Scamacca","Нападающий"],["Jonathan Rowe","Нападающий"],["Giacomo Raspadori","Нападающий"],["Nikola Krstovic","Нападающий"]],
-    "Lazio":[["Christos Mandas","Вратарь"],["Edoardo Motta","Вратарь"],["Davide Renzetti","Вратарь"],["Alessio Furlanetto","Вратарь"],["Diogo Leite","Защитник"],["Luca Pellegrini","Защитник"],["Danilo Doekhi","Защитник"],["Romano Floriani","Защитник"],["Nuno Tavares","Защитник"],["Alfonso Pedraza","Защитник"],["Oliver Provstgaard","Защитник"],["Manuel Lazzari","Защитник"],["Josip Sutalo","Защитник"],["Adam Marusic","Защитник"],["Nicolo Rovella","Полузащитник"],["Fisayo Dele-Bashiru","Полузащитник"],["Bruno Galassi","Полузащитник"],["Davide Frattesi","Полузащитник"],["Reda Belahyane","Полузащитник"],["Kenneth Taylor","Полузащитник"],["Adrian Przyborek","Полузащитник"],["Danilo Cataldi","Полузащитник"],["Andrea Pinamonti","Нападающий"],["Mattia Zaccagni","Нападающий"],["Gustav Isaksen","Нападающий"],["Tijjani Noslin","Нападающий"],["Matteo Cancellieri","Нападающий"],["Albert Gudmundsson","Нападающий"]],
-    "Marseille":[["Jeffrey de Lange","Вратарь"],["Jelle Van Neck","Вратарь"],["CJ Egan-Riley","Защитник"],["Derek Cornelius","Защитник"],["Bamo Meite","Защитник"],["Nayef Aguerd","Защитник"],["Ulisses Garcia","Защитник"],["Emerson","Защитник"],["Tochukwu Nnadi","Полузащитник"],["Angel Gomes","Полузащитник"],["Himad Abdelli","Полузащитник"],["Geoffrey Kondogbia","Полузащитник"],["Pierre-Emile Hojbjerg","Полузащитник"],["Amine Harit","Полузащитник"],["Tadjidine Mmadi","Полузащитник"],["Keyliane Abdallah","Полузащитник"],["Amine Gouiri","Нападающий"],["Neal Maupay","Нападающий"],["Igor Paixao","Нападающий"],["Faris Moumbagna","Нападающий"],["Timothy Weah","Нападающий"]],
-    "Lyon":[["Dominik Greif","Вратарь"],["Remy Descamps","Вратарь"],["Nicolas Tagliafico","Защитник"],["Zachary Athekame","Защитник"],["Abner Vinicius","Защитник"],["Moussa Niakhate","Защитник"],["Felix Bacher","Защитник"],["Ruben Kluivert","Защитник"],["Clinton Mata","Защитник"],["Mohamed Ouedraogo","Защитник"],["Ainsley Maitland-Niles","Защитник"],["Mads Bidstrup","Полузащитник"],["Tanner Tessmann","Полузащитник"],["Corentin Tolisso","Полузащитник"],["Pavel Sulc","Полузащитник"],["Tyler Morton","Полузащитник"],["Julien Duranville","Полузащитник"],["Noah Nartey","Полузащитник"],["Ernest Nuamah","Нападающий"],["Malick Fofana","Нападающий"],["Lois Openda","Нападающий"],["Kail Boudache","Нападающий"]],
-    "Rennes":[["Brice Samba","Вратарь"],["Nicolas Lemaitre","Вратарь"],["Kilian Belazzoug","Вратарь"],["Charlie Cresswell","Защитник"],["Goncalo Oliveira","Защитник"],["Quentin Merlin","Защитник"],["Przemyslaw Frankowski","Защитник"],["Anthony Rouault","Защитник"],["Mahamadou Nagida","Защитник"],["Abdelhamid Ait Boudlal","Защитник"],["Bryan Reynolds","Защитник"],["Mahdi Camara","Полузащитник"],["Sebastian Szymanski","Полузащитник"],["Adrien Thomasson","Полузащитник"],["Valentin Rongier","Полузащитник"],["Ludovic Blas","Полузащитник"],["Djaoui Cisse","Полузащитник"],["Henrick Do Marcolino","Полузащитник"],["Arnaud Nordin","Нападающий"],["Elias Quinonez","Нападающий"],["Eliezer Mayenda","Нападающий"],["Ayanda Sishuba","Нападающий"],["Issa Soumare","Нападающий"],["Boulaye Dia","Нападающий"],["Mousa Al-Tamari","Нападающий"],["Esteban Lepaul","Нападающий"]]
-   };
-   const nameKey=n=>norm(String(n||"").replace(/\b(jr|sr)\.?$/i,""));
-   let extraAdded=0,extraMoved=0;
-   for(const [clubName,squad] of Object.entries(extraSquads)){
-    const target=clubs.find(c=>c.name===clubName);if(!target)continue;
-    for(let i=0;i<squad.length;i++){
-     const [playerName,pos]=squad[i],key=nameKey(playerName);
-     let existing=players.find(p=>nameKey(p.name)===key);
-     if(existing){if(existing.club!==target.id){existing.club=target.id;existing.realClub=clubName;extraMoved++;}continue;}
-     const rating=70;
-     players.push({id:"open-2027-"+target.id+"-"+i,name:playerName,pos,ovr:rating,age:24,club:target.id,PAC:70,SHO:68,PAS:70,DRI:70,DEF:65,PHY:70,source:"Open roster 2026/27 (estimated OVR)",realClub:clubName});
-     extraAdded++;
-    }
-   }
+   // Previous manually estimated squads are intentionally not re-added: use sourced FC 27 club assignments instead.
    // Remove legacy duplicated player arrays from old career slots before writing the new database.
    // Keep slot names and season metadata; the active career remains in memory and is saved below.
    careerSlots=careerSlots.map((slot,i)=>({name:String(slot.name||`Карьера ${i+1}`).slice(0,32),playerCount:i===activeCareerSlot?players.length:(Number(slot.playerCount)||0),matchCount:i===activeCareerSlot?matches.length:(Number(slot.matchCount)||0),updated:slot.updated||null}));
@@ -471,7 +445,7 @@ milan:"acmilan",acmilan:"acmilan",associazione_calcio_milan:"acmilan",losclille:
    for(const p of players){if((!p.club||p.club===0)&&p.realClub){const target=clubMap.get(norm(p.realClub));if(target)p.club=target.id;}}
    save();renderPlayers();renderClubs();renderPicker();
    const agents=players.filter(p=>!p.club||p.club===0).length;
-   status.textContent=`Готово! Мужчин в базе: ${mapped.length.toLocaleString("ru-RU")}. Добавлено: ${added.toLocaleString("ru-RU")}, обновлено: ${updated.toLocaleString("ru-RU")}. Свободные агенты: ${agents.toLocaleString("ru-RU")}. Женские записи удалены.`;
+   status.textContent=`Готово! Мужчин в базе: ${mapped.length.toLocaleString("ru-RU")}. Добавлено: ${added.toLocaleString("ru-RU")}, обновлено: ${updated.toLocaleString("ru-RU")}. Свободные агенты: ${agents.toLocaleString("ru-RU")}. Удалены прежние непроверенные дополнения и женские записи.`;
   }catch(e){status.textContent="Ошибка импорта: "+e.message;alert("Не удалось импортировать базу: "+e.message);}
   finally{btn.disabled=false;}
  };
