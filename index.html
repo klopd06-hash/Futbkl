@@ -555,8 +555,9 @@ function seasonTeamPower(cid){
 function seasonPoisson(lam){let L=Math.exp(-lam),k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1}
 function seasonSimFixture(fx){
  const home=club(fx.home),away=club(fx.away),ha=seasonRoster(fx.home),aa=seasonRoster(fx.away);
- const hp=seasonTeamPower(fx.home),ap=seasonTeamPower(fx.away),diff=hp-ap+2;
- const hg=seasonPoisson(liveClamp(1.48*Math.exp(diff*.042),.38,3.15)),ag=seasonPoisson(liveClamp(1.28*Math.exp(-diff*.042),.32,2.85));
+ const hp=seasonTeamPower(fx.home),ap=seasonTeamPower(fx.away),diff=(hp-ap)+2;
+ // Чуть более высокая результативность и заметнее преимущество более сильной основы.
+ const hg=seasonPoisson(liveClamp(1.62*Math.exp(diff*.055),.42,3.45)),ag=seasonPoisson(liveClamp(1.42*Math.exp(-diff*.055),.38,3.10));
  const events=[],stats={};
  [...ha,...aa].forEach(p=>stats[p.id]={goals:0,assists:0,apps:1,cleanSheets:0});
  function score(roster,g,side){
@@ -841,10 +842,10 @@ function liveAddEvent(minute,side,type,detail,goal=false){
 function livePrepareEvents(){
  const st=liveMatchState,A=st.A,B=st.B;
  // Рейтинги стартовых XI влияют на результат, но не превращают сильный клуб в непобедимого.
- const rawDiff=(A.power-B.power)*.62+(A.attack-B.defence-B.attack+A.defence)*.10+(A.mid-B.mid)*.08+(A.keeper-B.keeper)*.08;
- const diff=liveClamp(rawDiff+.20,-12,12),variance=st.variance==="high"?1.10:1;
- const lambdaA=liveClamp(1.42*Math.exp(diff*.055)*variance,.48,3.15);
- const lambdaB=liveClamp(1.28*Math.exp(-diff*.055)*variance,.42,2.85);
+ const rawDiff=(A.power-B.power)*.78+(A.attack-B.defence-B.attack+A.defence)*.13+(A.mid-B.mid)*.10+(A.keeper-B.keeper)*.10;
+ const diff=liveClamp(rawDiff+.20,-14,14),variance=st.variance==="high"?1.08:1;
+ const lambdaA=liveClamp(1.62*Math.exp(diff*.065)*variance,.48,3.45);
+ const lambdaB=liveClamp(1.42*Math.exp(-diff*.065)*variance,.42,3.10);
  const poisson=(k,l)=>Math.exp(-l)*Math.pow(l,k)/([1,1,2,6,24,120,720,5040,40320][k]||362880);
  let winA=0,draw=0,winB=0;
  for(let x=0;x<=8;x++)for(let y=0;y<=8;y++){const p=poisson(x,lambdaA)*poisson(y,lambdaB);if(x>y)winA+=p;else if(x===y)draw+=p;else winB+=p}
@@ -868,12 +869,12 @@ function liveAdvanceMinute(){
   // влияют на выбор команды, но не гарантируют ей момент.
   const pressureA=liveClamp(1+(st.A.mid-st.B.mid)*.012+(st.A.attack-st.B.defence)*.006,.78,1.22);
   const shareA=pressureA/(pressureA+1);
-  if(Math.random()<.27){
+  if(Math.random()<.29){
    const team=Math.random()<shareA?st.A:st.B,opp=team===st.A?st.B:st.A;
    const lambda=team===st.A?st.expectedGoals.A:st.expectedGoals.B;
-   const quality=liveClamp((.085+Math.random()*.065)*(lambda/1.35),.05,.20);
-   const keeperFactor=liveClamp(1+(team.attack-opp.keeper)*.003,.88,1.12);
-   const goalChance=liveClamp(quality*keeperFactor,.045,.22);
+   const quality=liveClamp((.105+Math.random()*.075)*(lambda/1.55),.055,.23);
+   const keeperFactor=liveClamp(1+(team.attack-opp.keeper)*.0035,.86,1.15);
+   const goalChance=liveClamp(quality*keeperFactor,.065,.27);
    team.stats.xg+=quality;
    const roll=Math.random();
    if(roll<goalChance){
