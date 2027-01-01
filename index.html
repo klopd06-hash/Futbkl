@@ -138,7 +138,7 @@ async function bootStorage(){
  careerSlots=careerSlots.map((slot,i)=>({name:String(slot.name||("Карьера "+(i+1))).slice(0,32),playerCount:i===activeCareerSlot?players.length:Number(slot.playerCount)||0,matchCount:i===activeCareerSlot?matches.length:Number(slot.matchCount)||0,updated:slot.updated||null}));
  localStorage.removeItem("frp2_slots");
  try{localStorage.setItem("frp2_slots",JSON.stringify(careerSlots));}catch(e){console.warn("Could not store compact career metadata",e);}
- init();if(seasonData)renderSeason();await dbSet("slot_"+activeCareerSlot,{players,matches,transferHistory,season:seasonData,clubFormations,clubStartingXIs,formationPresetVersion});
+ init();if(seasonData){ensureDomesticCupFixtures();renderSeason();}await dbSet("slot_"+activeCareerSlot,{players,matches,transferHistory,season:seasonData,clubFormations,clubStartingXIs,formationPresetVersion});
 }
 const $=id=>document.getElementById(id), club=id=>clubs.find(c=>c.id==id)||({id:0,name:"Свободные агенты",league:"Свободные агенты",base:0}), player=id=>players.find(p=>String(p.id)===String(id));
 function save(){
@@ -662,6 +662,9 @@ function renderSeason(){
 let activeEuroCompetition="Лига чемпионов";
 function shuffleCupTeams(ids){const a=ids.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function cupNamesByLeague(){return {"Premier League":"Кубок Англии","La Liga":"Кубок Испании","Serie A":"Кубок Италии","Bundesliga":"Кубок Германии","Ligue 1":"Кубок Франции"};}
+function ensureDomesticCupFixtures(){
+ if(!seasonData)return;let changed=false;const names=cupNamesByLeague();for(const [league,cup] of Object.entries(names)){if(seasonData.fixtures.some(f=>f.league===cup&&f.stage==="cup"))continue;const ids=clubs.filter(c=>c.league===league).map(c=>c.id),draw=shuffleCupTeams(ids);for(let i=0;i<4;i++)seasonData.fixtures.push({id:cup+"-QF-"+(i+1),league:cup,round:1,home:draw[i*2],away:draw[i*2+1],played:false,stage:"cup",phase:"Четвертьфинал"});changed=true;}if(changed)save();
+}
 function cupWinner(fx){if(fx.winner)return fx.winner;const r=fx.result;if(!r)return null;if(r.ga!==r.gb)return r.ga>r.gb?fx.home:fx.away;return null;}
 function ensureDomesticCupStage(cup){
  if(!seasonData)return;const fs=seasonData.fixtures.filter(f=>f.league===cup&&f.stage==="cup");if(!fs.length)return;
