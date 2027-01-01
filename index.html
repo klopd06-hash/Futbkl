@@ -569,7 +569,7 @@ function seasonSimFixture(fx){
   }
  }
  score(ha,hg,"A");score(aa,ag,"B");events.sort((a,b)=>a.minute-b.minute);
- const m={id:Date.now()+Math.random(),fixtureId:fx.id,a:home.name,b:away.name,ga:hg,gb:ag,date:new Date().toLocaleString("ru-RU"),events,pa:Math.round(hp),pb:Math.round(ap),players:stats,league:fx.league,round:fx.round,season:true};
+ const m={id:Date.now()+Math.random(),fixtureId:fx.id,a:home.name,b:away.name,ga:hg,gb:ag,date:new Date().toLocaleString("ru-RU"),events,pa:Math.round(hp),pb:Math.round(ap),players:stats,league:fx.league,round:fx.round,season:true,stage:fx.stage||"league",phase:fx.phase||null};
  fx.played=true;fx.result={ga:hg,gb:ag};
  seasonData.results.push(m);matches.unshift(m);
 }
@@ -880,7 +880,7 @@ function finishLiveMatch(){
  const st=liveMatchState;if(!st||st.finished)return;st.finished=true;if(liveMatchTimer){clearInterval(liveMatchTimer);liveMatchTimer=null}
  st.minute=90;livePaint();$("skipMatchBtn").style.display="none";
  const fx=st.competitionFixture;
- const m={id:Date.now(),fixtureId:fx?.id,a:st.A.name,b:st.B.name,ga:st.A.goals,gb:st.B.goals,date:new Date().toLocaleString("ru-RU"),events:st.events.map(e=>({minute:e.minute,side:e.side,scorer:e.goal?e.detail.split(" (ассист:")[0]:e.type,assist:e.goal?(e.detail.match(/\(ассист: (.*?)\)$/)?.[1]||null):null,detail:e.detail,type:e.type})),pa:Math.round(st.A.power),pb:Math.round(st.B.power),players:st.players,teamStats:{A:st.A.stats,B:st.B.stats},odds:st.odds,engineVersion:3,...(fx?{league:fx.league,round:fx.round,season:true,matchStats:{home:st.A.stats,away:st.B.stats}}:{})};
+ const m={id:Date.now(),fixtureId:fx?.id,a:st.A.name,b:st.B.name,ga:st.A.goals,gb:st.B.goals,date:new Date().toLocaleString("ru-RU"),events:st.events.map(e=>({minute:e.minute,side:e.side,scorer:e.goal?e.detail.split(" (ассист:")[0]:e.type,assist:e.goal?(e.detail.match(/\(ассист: (.*?)\)$/)?.[1]||null):null,detail:e.detail,type:e.type})),pa:Math.round(st.A.power),pb:Math.round(st.B.power),players:st.players,teamStats:{A:st.A.stats,B:st.B.stats},odds:st.odds,engineVersion:3,...(fx?{league:fx.league,round:fx.round,season:true,stage:fx.stage||"league",phase:fx.phase||null,matchStats:{home:st.A.stats,away:st.B.stats}}:{})};
  if(fx){fx.played=true;fx.result={ga:st.A.goals,gb:st.B.goals};seasonData.results.push(m);seasonData.currentRound=Math.max(seasonData.currentRound||1,fx.round||1);}
  matches.unshift(m);lastMatch=m;save();renderResult(m);updateAll();
  $("liveFinal").style.display="block";
