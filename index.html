@@ -616,15 +616,16 @@ function liveAdvanceMinute(){
    const quality=liveClamp((.075+Math.random()*.055)*(lambda/1.25),.045,.17);
    const keeperFactor=liveClamp(1+(team.attack-opp.keeper)*.003,.88,1.12);
    const goalChance=liveClamp(quality*keeperFactor,.035,.17);
-   team.stats.xg+=quality;team.stats.shots++;
+   team.stats.xg+=quality;
    const roll=Math.random();
    if(roll<goalChance){
     liveAddEvent(m,team.side,"ГОЛ","",true);
    }else if(roll<goalChance+.29){
-    team.stats.onTarget++;
+    team.stats.shots++;team.stats.onTarget++;
     liveMatchState.events.push({minute:m,side:team.side,type:"Удар",detail:"Удар в створ — вратарь отражает мяч.",goal:false});
     if(Math.random()<.20)st.pending.push({minute:m+1,side:team.side,type:"Угловой",detail:"После сейва — угловой."});
    }else{
+    team.stats.shots++;
     liveMatchState.events.push({minute:m,side:team.side,type:"Мимо",detail:"Удар прошёл мимо ворот.",goal:false});
    }
   }else if(Math.random()<.018){
