@@ -190,7 +190,7 @@ milan:"acmilan",acmilan:"acmilan",associazione_calcio_milan:"acmilan",losclille:
    for(const p of mapped){const old=oldById.get(String(p.id));if(old){Object.assign(old,p);updated++;}else{players.push(p);oldById.set(String(p.id),p);added++;}}
    // Remove legacy duplicated player arrays from old career slots before writing the new database.
    // Keep slot names and season metadata; the active career remains in memory and is saved below.
-   careerSlots=careerSlots.map((slot,i)=>({name:slot.name||`Карьера ${i+1}`,players:undefined,matches:undefined,playerCount:i===activeCareerSlot?players.length:(slot.playerCount||0),matchCount:i===activeCareerSlot?matches.length:(slot.matchCount||0),season:i===activeCareerSlot?seasonData:(slot.season||null),updated:slot.updated||null}));
+   careerSlots=careerSlots.map((slot,i)=>({name:String(slot.name||`Карьера ${i+1}`).slice(0,32),playerCount:i===activeCareerSlot?players.length:(Number(slot.playerCount)||0),matchCount:i===activeCareerSlot?matches.length:(Number(slot.matchCount)||0),updated:slot.updated||null}));
    localStorage.removeItem("frp2_slots");
    localStorage.removeItem("frp2_players");
    localStorage.removeItem("frp2_matches");
