@@ -34,7 +34,7 @@
 #clubManager .card{background:#25202b!important;color:#f5eff8!important;border-color:#514258!important}
 </style></head><body>
 <header><div><div class="logo">⚽ FOOTBALL <span>RP</span></div><div class="sub">MATCH ENGINE • v8 • 2026/27 workspace</div></div><div class="row"><span class="pill">Локальное сохранение</span></div></header>
-<nav><button class="active" data-tab="home">Обзор</button><button data-tab="clubs">Клубы</button><button data-tab="players">Футболисты</button><button data-tab="stats">Статистика</button><button data-tab="championship">Чемпионат</button><button data-tab="data">Данные</button></nav>
+<nav><button class="active" data-tab="home">Обзор</button><button data-tab="clubs">Клубы</button><button data-tab="match">Матчи</button><button data-tab="players">Футболисты</button><button data-tab="stats">Статистика</button><button data-tab="championship">Чемпионат</button><button data-tab="data">Данные</button></nav>
 <main>
 <section id="home" class="tab active"><div class="row between"><div><h1>Football RP Simulator</h1><div class="muted">Управляй составами и симулируй матчи для Discord RP.</div></div><button class="primary" onclick="tab('clubs')">＋ Управлять клубами</button></div>
 <div class="grid" style="margin-top:14px"><div class="card"><div class="muted">Лиги / клубы</div><div class="stat">5 / 40</div><div class="sub">По 8 клубов в каждой лиге</div></div><div class="card"><div class="muted">Игроков в твоей базе</div><div class="stat" id="homePlayers">0</div><div class="sub">Составы редактируются вручную</div></div><div class="card"><div class="muted">Матчей</div><div class="stat" id="homeMatches">0</div><div class="sub">История результатов</div></div><div class="card"><div class="muted">Голов</div><div class="stat" id="homeGoals">0</div><div class="sub">По сохранённым матчам</div></div></div>
@@ -57,6 +57,18 @@
  </div>
 </section>
 <section id="players" class="tab"><div class="row between"><div><h1>База футболистов</h1><div class="muted">Рейтинг 1–99, характеристики и клуб игрока.</div></div><button class="primary" onclick="editPlayer()">＋ Добавить игрока</button></div><div class="row" style="margin:13px 0"><input id="search" placeholder="Поиск игрока или клуба" oninput="playerPage=0;renderPlayers()"><select id="pLeague" style="max-width:220px" onchange="playerPage=0;renderPlayers()"><option value="">Все лиги</option></select></div><div class="card" style="margin-bottom:12px"><div class="row between"><div><b>Импорт полной мужской базы EA FC 27</b><div class="tiny">Загрузи CSV-файл базы FC 27. Игроки из 40 клубов распределятся автоматически, остальные станут свободными агентами.</div></div><a class="primary" style="display:inline-block;text-decoration:none" href="https://raw.githubusercontent.com/LakshmiKanth11/EA_FC_ANALYSIS/main/EA_FC_PLAYERS_DATASET_AND_%20DASHBOARD/data/players.csv" target="_blank" rel="noopener">Скачать базу FC 27</a></div><input id="fc27File" type="file" accept=".csv,text/csv" style="margin-top:12px"><button class="primary" style="margin-top:10px" onclick="importFC27CSV()">Импортировать мужскую базу FC 27</button><div class="tiny" id="fcStatus" style="margin-top:8px">Источник: снимок базы от 12.09.2026. Импорт выполняется с устройства, без API-запроса.</div></div><div class="card scroll"><table><thead><tr><th>Игрок</th><th>Поз.</th><th>Клуб</th><th>OVR</th><th>PAC</th><th>SHO</th><th>PAS</th><th>DRI</th><th>DEF</th><th>PHY</th><th></th></tr></thead><tbody id="playersBody"></tbody></table></div><div class="row between" style="margin-top:10px"><span class="tiny" id="playerPageInfo">—</span><div class="row"><button id="playersPrev" onclick="changePlayerPage(-1)">← Назад</button><button id="playersNext" onclick="changePlayerPage(1)">Дальше →</button></div></div></section>
+<section id="match" class="tab">
+ <div class="row between"><div><h1>Товарищеский матч</h1><div class="muted">Выбери два клуба. Каждый сыграет своим сохранённым основным составом и схемой.</div></div><span class="pill">FRIENDLY</span></div>
+ <div class="card" style="margin-top:14px">
+  <div class="grid">
+   <div><label>Первый клуб</label><select id="friendlyClubA"></select><div class="tiny" id="friendlyInfoA" style="margin-top:5px">Состав из раздела «Клубы»</div></div>
+   <div><label>Второй клуб</label><select id="friendlyClubB"></select><div class="tiny" id="friendlyInfoB" style="margin-top:5px">Состав из раздела «Клубы»</div></div>
+  </div>
+  <div class="grid" style="margin-top:12px"><div><label>Вариативность результата</label><select id="friendlyVariance"><option value="normal">Обычная</option><option value="high">Больше неожиданностей</option></select></div></div>
+  <button class="primary" style="margin-top:14px" onclick="simulateFriendly()">⚽ Провести товарищеский матч</button>
+ </div>
+ <div id="friendlyResult" class="card" style="margin-top:12px"><div class="muted">Здесь появится счёт, статистика и протокол матча.</div></div>
+</section>
 <section id="match" class="tab" style="display:none!important"><h1>Матч и стартовые составы</h1><div class="muted">Выбери клубы, расстановку и вручную назначь 11 игроков каждой команды.</div>
 <div class="grid" style="margin-top:13px"><div class="card"><label>Домашняя команда</label><select id="teamA" onchange="resetLineups()"></select><label>Гостевая команда</label><select id="teamB" onchange="resetLineups()"></select><label>Схема домашнего клуба</label><select id="formationA" onchange="setClubFormation('A',this.value)"></select><label>Схема гостевого клуба</label><select id="formationB" onchange="setClubFormation('B',this.value)"></select><label>Случайность матча</label><select id="variance"><option value="normal">Обычная</option><option value="high">Больше неожиданностей</option></select><div class="notice">Нажми на слот на поле, затем выбери футболиста из списка справа. Можно назначить игрока на любую позицию, но профиль позиции влияет на эффективность.</div><div class="row"><button onclick="clearLineup('A')">Очистить A</button><button onclick="clearLineup('B')">Очистить B</button></div></div>
 <div class="card"><div class="row between"><h2>Состав: <span id="activeTeamLabel">Домашняя</span></h2><select id="editingTeam" onchange="setEditing(this.value)" style="max-width:145px"><option value="A">Домашняя</option><option value="B">Гостевая</option></select></div><div id="pitch" class="pitch"></div><div class="tiny" style="margin-top:7px">Пустые слоты не участвуют в симуляции. Для реалистичного матча назначь все 11 позиций.</div></div></div>
@@ -113,7 +125,7 @@ function save(){
 }
 function tab(id){document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("active",s.id===id));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));if(id==="data")renderCareerSlots();}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
-function init(){ensureClubDefaults();ensureClubXIs();let opts=clubs.map(c=>`<option value="${c.id}">${c.name}</option>`).join("");$("teamA").innerHTML=opts;$("tacticsClub").innerHTML=opts;$("tacticsFormation").innerHTML=formationNames.map(n=>`<option value="${n}">${n}</option>`).join("");$("clubOpponent").innerHTML=opts;$("teamB").innerHTML=opts;$("fClub").innerHTML='<option value="0">Свободные агенты</option>'+opts;["leagueFilter","pLeague"].forEach(id=>$(id).innerHTML+=[...new Set(clubs.map(c=>c.league))].map(l=>`<option>${l}</option>`).join("")+'<option value="Свободные агенты">Свободные агенты</option>');$("attrs").innerHTML=attrKeys.map(k=>`<div><label>${k} — ${attrNames[k]}</label><input id="attr${k}" type="number" min="1" max="99" value="75"></div>`).join("");renderClubs();renderClubXIEditor();renderPlayers();lineups={A:lineupObjectForClub(+$("teamA").value),B:lineupObjectForClub(+$("teamB").value)};buildPitch();updateAll()}
+function init(){ensureClubDefaults();ensureClubXIs();let opts=clubs.map(c=>`<option value="${c.id}">${c.name}</option>`).join("");$("friendlyClubA").innerHTML=opts;$("friendlyClubB").innerHTML=opts;$("friendlyClubB").selectedIndex=Math.min(1,clubs.length-1);$("friendlyClubA").onchange=updateFriendlyInfo;$("friendlyClubB").onchange=updateFriendlyInfo;$("teamA").innerHTML=opts;$("tacticsClub").innerHTML=opts;$("tacticsFormation").innerHTML=formationNames.map(n=>`<option value="${n}">${n}</option>`).join("");$("clubOpponent").innerHTML=opts;$("teamB").innerHTML=opts;$("fClub").innerHTML='<option value="0">Свободные агенты</option>'+opts;["leagueFilter","pLeague"].forEach(id=>$(id).innerHTML+=[...new Set(clubs.map(c=>c.league))].map(l=>`<option>${l}</option>`).join("")+'<option value="Свободные агенты">Свободные агенты</option>');$("attrs").innerHTML=attrKeys.map(k=>`<div><label>${k} — ${attrNames[k]}</label><input id="attr${k}" type="number" min="1" max="99" value="75"></div>`).join("");renderClubs();renderClubXIEditor();renderPlayers();lineups={A:lineupObjectForClub(+$("teamA").value),B:lineupObjectForClub(+$("teamB").value)};buildPitch();updateFriendlyInfo();updateAll()}
 function renderClubs(){
  const f=$("leagueFilter").value,freeCount=players.filter(p=>!p.club||p.club===0).length;
  const freeCard=(!f||f==="Свободные агенты")?`<div class="card"><b>Свободные агенты</b><div class="stat" style="margin-top:8px">${freeCount}<span class="tiny"> футболистов</span></div><div class="sub">Игроки вне выбранных клубов</div><button style="margin-top:10px" onclick="filterFreeAgents()">Показать игроков</button></div>`:"";
@@ -172,6 +184,27 @@ function renderClubRoster(cid){
  const body=$("clubRosterBody");if(!body)return;
  const list=players.filter(p=>Number(p.club)===Number(cid)).sort((a,b)=>(Number(b.ovr)||0)-(Number(a.ovr)||0));
  body.innerHTML=list.map(p=>'<tr><td><b>'+p.name+'</b></td><td>'+(p.primaryPosition||p.pos||"—")+'</td><td class="rating">'+p.ovr+'</td><td>'+club(p.club).name+'</td><td><button onclick="editPlayer(\''+String(p.id).replace(/'/g,"&#39;")+'\')">Изменить</button></td></tr>').join("")||'<tr><td colspan="5">В клубе пока нет игроков.</td></tr>';
+}
+function updateFriendlyInfo(){
+ const a=+$("friendlyClubA").value,b=+$("friendlyClubB").value;
+ [["A",a],["B",b]].forEach(([key,id])=>{
+  const xi=clubStartingXIs[id]||[],valid=xi.filter(x=>x&&player(x)).length;
+  const target=$("friendlyInfo"+key);
+  if(target)target.textContent=(clubFormations[id]||"4-3-3")+" • "+valid+"/11 в основе";
+ });
+}
+function simulateFriendly(){
+ const a=+$("friendlyClubA").value,b=+$("friendlyClubB").value;
+ if(!a||!b||a===b){alert("Выбери два разных клуба.");return;}
+ ensureClubXIs();
+ lineups.A=lineupObjectForClub(a);lineups.B=lineupObjectForClub(b);
+ const countA=Object.values(lineups.A).filter(Boolean).length,countB=Object.values(lineups.B).filter(Boolean).length;
+ if(countA!==11||countB!==11){alert("Для матча нужно по 11 игроков в основе. Проверь составы обоих клубов в разделе «Клубы».");return;}
+ $("teamA").value=String(a);$("teamB").value=String(b);
+ $("variance").value=$("friendlyVariance").value;
+ $("friendlyResult").innerHTML='<div class="muted">Матч проводится…</div>';
+ simulate();
+ $("friendlyResult").innerHTML=$("result").innerHTML;
 }
 function simulateClubMatch(){
  const cid=activeManagedClub,opp=Number($("clubOpponent").value);
