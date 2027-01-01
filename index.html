@@ -132,7 +132,7 @@ async function bootStorage(){
  const legacyPlayers=JSON.parse(localStorage.getItem("frp2_players")||"[]"),legacyMatches=JSON.parse(localStorage.getItem("frp2_matches")||"[]");
  const active=await dbGet("slot_"+activeCareerSlot);
  players=active?.players||legacyPlayers;matches=active?.matches||legacyMatches;transferHistory=active?.transferHistory||[];seasonData=active?.season||careerSlots[activeCareerSlot]?.season||null;clubFormations=active?.clubFormations||{};clubStartingXIs=active?.clubStartingXIs||{};formationPresetVersion=active?.formationPresetVersion||0;
- if(formationPresetVersion<2){clubFormations=defaultClubFormations();formationPresetVersion=2;}if(!active||active.formationPresetVersion<2)await dbSet("slot_"+activeCareerSlot,{players,matches,transferHistory,season:seasonData,clubFormations,clubStartingXIs,formationPresetVersion});
+ if(formationPresetVersion<3){clubFormations=defaultClubFormations();clubStartingXIs={};formationPresetVersion=3;}if(!active||active.formationPresetVersion<3)await dbSet("slot_"+activeCareerSlot,{players,matches,transferHistory,season:seasonData,clubFormations,clubStartingXIs,formationPresetVersion});
  localStorage.removeItem("frp2_players");localStorage.removeItem("frp2_matches");
  for(let i=0;i<5;i++){const old=localStorage.getItem("frp2_slotdata_"+i);if(old){try{const d=JSON.parse(old);if(!(i===activeCareerSlot&&active))await dbSet("slot_"+i,d);if(i===activeCareerSlot&&!active){players=d.players||players;matches=d.matches||matches;seasonData=d.season||seasonData;clubFormations=d.clubFormations||clubFormations;await dbSet("slot_"+i,{players,matches,transferHistory,season:seasonData,clubFormations})}}catch(e){}localStorage.removeItem("frp2_slotdata_"+i)}}
  // Keep only small career metadata in localStorage; player and match arrays live in IndexedDB.
@@ -163,10 +163,10 @@ function renderClubs(){
  }).join("");
 }
 function defaultClubFormations(){return {
-1:"4-3-3",2:"4-2-3-1",3:"4-2-3-1",4:"4-2-3-1",5:"4-2-3-1",6:"4-3-3",7:"4-2-3-1",8:"4-2-3-1",
-9:"4-2-3-1",10:"4-3-3",11:"4-4-2",12:"4-2-3-1",13:"4-3-3",14:"4-4-2",15:"4-2-3-1",16:"4-2-3-1",
-17:"3-5-2",18:"3-4-2-1",19:"3-4-2-1",20:"3-4-3",21:"3-4-1-2",22:"4-2-3-1",23:"4-3-3",24:"4-3-3",
-25:"4-2-3-1",26:"4-2-3-1",27:"3-4-2-1",28:"4-2-3-1",29:"3-4-2-1",30:"3-4-2-1",31:"4-2-3-1",32:"4-2-3-1",
+1:"4-3-3",2:"4-2-3-1",3:"4-3-3",4:"4-2-3-1",5:"4-2-3-1",6:"4-3-3",7:"4-2-3-1",8:"4-2-3-1",
+9:"4-3-3",10:"4-3-3",11:"4-4-2",12:"4-2-3-1",13:"4-3-3",14:"4-2-3-1",15:"4-2-3-1",16:"4-2-3-1",
+17:"3-5-2",18:"3-4-2-1",19:"3-4-2-1",20:"4-3-3",21:"3-4-2-1",22:"4-2-3-1",23:"4-3-3",24:"4-3-3",
+25:"4-2-3-1",26:"4-2-3-1",27:"3-4-2-1",28:"4-2-3-1",29:"3-4-2-1",30:"4-2-3-1",31:"4-2-3-1",32:"4-2-3-1",
 33:"4-3-3",34:"4-2-3-1",35:"4-2-3-1",36:"4-2-3-1",37:"4-3-3",38:"4-3-3",39:"4-3-3",40:"3-4-2-1"}}
 function ensureClubDefaults(){const d=defaultClubFormations();clubs.forEach(c=>{if(!clubFormations[c.id])clubFormations[c.id]=d[c.id]||"4-3-3";});}
 function bestClubXI(cid){const pool=players.filter(p=>Number(p.club)===Number(cid)),roles=formations[clubFormations[cid]||"4-3-3"],used=new Set(),out=[];roles.forEach(role=>{const available=pool.filter(p=>!used.has(String(p.id)));available.sort((a,b)=>effectivePlayer(b,role).effectiveOvr-effectivePlayer(a,role).effectiveOvr);const p=available[0];if(p){out.push(p.id);used.add(String(p.id));}else out.push("");});return out;}
@@ -414,7 +414,7 @@ async function loadCareerSlot(i){
  await dbSet("slot_"+activeCareerSlot,{players,matches,transferHistory,season:seasonData,clubFormations,clubStartingXIs,formationPresetVersion});
  careerSlots[activeCareerSlot]={name:careerSlots[activeCareerSlot]?.name||("Карьера "+(activeCareerSlot+1)),playerCount:players.length,matchCount:matches.length,updated:new Date().toISOString()};
  const stored=await dbGet("slot_"+i);const slot=careerSlots[i];
- players=stored?.players||[];matches=stored?.matches||[];seasonData=stored?.season||null;clubFormations=stored?.clubFormations||{};clubStartingXIs=stored?.clubStartingXIs||{};transferHistory=stored?.transferHistory||[];formationPresetVersion=stored?.formationPresetVersion||0;if(formationPresetVersion<2){clubFormations=defaultClubFormations();formationPresetVersion=2;}activeCareerSlot=i;
+ players=stored?.players||[];matches=stored?.matches||[];seasonData=stored?.season||null;clubFormations=stored?.clubFormations||{};clubStartingXIs=stored?.clubStartingXIs||{};transferHistory=stored?.transferHistory||[];formationPresetVersion=stored?.formationPresetVersion||0;if(formationPresetVersion<3){clubFormations=defaultClubFormations();clubStartingXIs={};formationPresetVersion=3;}activeCareerSlot=i;
  careerSlots[i]={name:slot.name||("Карьера "+(i+1)),playerCount:players.length,matchCount:matches.length,updated:slot.updated||null};
  localStorage.setItem("frp2_slots",JSON.stringify(careerSlots));
  ensureClubDefaults();ensureClubXIs();save();lineups={A:lineupObjectForClub(+$("teamA").value),B:lineupObjectForClub(+$("teamB").value)};selectedSlot=null;lastMatch=matches[0]||null;playerPage=0;renderPlayers();renderClubs();renderPicker();updateAll();renderCareerSlots();buildPitch();
