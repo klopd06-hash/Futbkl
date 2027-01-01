@@ -583,9 +583,7 @@ function seasonRoster(cid){
  return chosen.slice(0,11);
 }
 function seasonTeamPower(cid){
- const roster=seasonRoster(cid);if(!roster.length)return 58;
- const formation=clubFormations[cid]||"4-3-3",roles=formations[formation]||formations["4-3-3"];
- return roster.reduce((n,p,i)=>n+effectivePlayer(p,roles[i]||"ЦП").effectiveOvr,0)/roster.length;
+ return liveTeamData(cid,"A").power;
 }
 function seasonPoisson(lam){let L=Math.exp(-lam),k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1}
 function seasonSimFixture(fx){
@@ -593,7 +591,8 @@ function seasonSimFixture(fx){
  const A=liveTeamData(fx.home,"A"),B=liveTeamData(fx.away,"B");
  // Быстрая симуляция использует те же качества основы, атаки, защиты, центра поля и вратаря, что и живая.
  const rawDiff=(A.power-B.power)*.78+(A.attack-B.defence-B.attack+A.defence)*.13+(A.mid-B.mid)*.10+(A.keeper-B.keeper)*.10;
- const diff=liveClamp(rawDiff+.20,-14,14);
+ const neutral=fx.phase==="Финал"||(fx.stage==="cup"&&fx.round===3);
+ const diff=liveClamp(rawDiff+(neutral?0:.20),-14,14);
  const lambdaH=liveClamp(1.62*Math.exp(diff*.065),.48,3.45),lambdaA=liveClamp(1.42*Math.exp(-diff*.065),.42,3.10);
  let hg=seasonPoisson(lambdaH),ag=seasonPoisson(lambdaA);
  const events=[],stats={},rolesH=formations[A.formation]||formations["4-3-3"],rolesA=formations[B.formation]||formations["4-3-3"];
@@ -943,7 +942,8 @@ function livePrepareEvents(){
  const st=liveMatchState,A=st.A,B=st.B;
  // Рейтинги стартовых XI влияют на результат, но не превращают сильный клуб в непобедимого.
  const rawDiff=(A.power-B.power)*.78+(A.attack-B.defence-B.attack+A.defence)*.13+(A.mid-B.mid)*.10+(A.keeper-B.keeper)*.10;
- const diff=liveClamp(rawDiff+.20,-14,14),variance=st.variance==="high"?1.08:1;
+ const fx=st.competitionFixture,neutral=!!fx&&(fx.phase==="Финал"||(fx.stage==="cup"&&fx.round===3));
+ const diff=liveClamp(rawDiff+(neutral?0:.20),-14,14),variance=st.variance==="high"?1.08:1;
  const lambdaA=liveClamp(1.62*Math.exp(diff*.065)*variance,.48,3.45);
  const lambdaB=liveClamp(1.42*Math.exp(-diff*.065)*variance,.42,3.10);
  const poisson=(k,l)=>Math.exp(-l)*Math.pow(l,k)/([1,1,2,6,24,120,720,5040,40320][k]||362880);
