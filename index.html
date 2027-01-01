@@ -410,29 +410,40 @@ function positionMultiplier(p,role){
  const clean=x=>String(x||"").toUpperCase().trim().replace(/[^A-Z]/g,"");
  const code=clean(p.primaryPosition||p.positionCode||p.realPosition||p.position||"");
  const rawAlt=Array.isArray(p.altPositions)?p.altPositions:String(p.altPositions||"").split(/[;,/|]/);
- const alts=rawAlt.map(clean).filter(Boolean);
- const codes=rolePositionCodes[role]||[];
+ const alts=rawAlt.map(clean).filter(Boolean),codes=rolePositionCodes[role]||[];
  if(code&&codes.includes(code))return 1;
  if(alts.some(x=>codes.includes(x)))return 1;
- const families={"ВРТ":["GK"],"ЛЗ":["LB","LWB"],"ПЗ":["RB","RWB"],"ЦЗ":["CB"],"ЦОП":["CDM"],"ЦП":["CM"],"ЦАП":["CAM"],"ЛП":["LM","LW"],"ПП":["RM","RW"],"ЛВ":["LW","LM"],"ПВ":["RW","RM"],"ФРВ":["ST","CF"]};
- const groups={GK:["GK"],DEF:["CB","LB","RB","LWB","RWB"],MID:["CDM","CM","CAM","LM","RM"],ATT:["LW","RW","ST","CF"]};
- const groupOf=x=>Object.keys(groups).find(g=>groups[g].includes(x));
- const roleGroup=groupOf((families[role]||[])[0]||"");
- const playerGroup=groupOf(code);
+ const roleCodes={"ВРТ":"GK","ЛЗ":"LB","ПЗ":"RB","ЦЗ":"CB","ЦОП":"CDM","ЦП":"CM","ЦАП":"CAM","ЛП":"LM","ПП":"RM","ЛВ":"LW","ПВ":"RW","ФРВ":"ST"};
+ const families={
+ GK:{GK:0},
+ LB:{LB:0,LWB:1,RB:3,RWB:4,CB:3,CDM:7,CM:10,LM:9,RM:12,CAM:12,LW:14,RW:16,CF:18,ST:20},
+ RB:{RB:0,RWB:1,LB:3,LWB:4,CB:3,CDM:7,CM:10,RM:9,LM:12,CAM:12,RW:14,LW:16,CF:18,ST:20},
+ CB:{CB:0,LB:3,RB:3,LWB:4,RWB:4,CDM:6,CM:11,LM:15,RM:15,CAM:15,LW:19,RW:19,CF:20,ST:20},
+ CDM:{CDM:0,CM:2,CB:7,LB:8,RB:8,CAM:5,LM:6,RM:6,LW:10,RW:10,CF:12,ST:14},
+ CM:{CM:0,CDM:2,CAM:2,LM:3,RM:3,CB:9,LB:9,RB:9,LW:7,RW:7,CF:8,ST:10},
+ CAM:{CAM:0,CM:2,CF:3,ST:4,LW:4,RW:4,LM:4,RM:4,CDM:5,LB:13,RB:13,CB:14},
+ LM:{LM:0,LW:2,CM:3,RM:4,CAM:4,LB:7,CDM:7,ST:7,CF:6,RW:8,CB:14,RB:10},
+ RM:{RM:0,RW:2,CM:3,LM:4,CAM:4,RB:7,CDM:7,ST:7,CF:6,LW:8,CB:14,LB:10},
+ LW:{LW:0,LM:2,RW:3,RM:4,CAM:4,CF:5,ST:6,CM:7,CDM:10,LB:13,RB:15,CB:19},
+ RW:{RW:0,RM:2,LW:3,LM:4,CAM:4,CF:5,ST:6,CM:7,CDM:10,RB:13,LB:15,CB:19},
+ CF:{CF:0,ST:1,CAM:3,LW:5,RW:5,LM:6,RM:6,CM:8,CDM:12,LB:18,RB:18,CB:20},
+ ST:{ST:0,CF:1,CAM:4,LW:6,RW:6,LM:7,RM:7,CM:10,CDM:14,LB:20,RB:20,CB:20}
+ };
+ const target=roleCodes[role]||"";
+ if(!target)return .75;
  if(!code){
   const broad=p.pos||"";
-  if(role==="ВРТ"&&broad==="Вратарь")return 1;
-  if(["ЛЗ","ПЗ","ЦЗ"].includes(role)&&broad==="Защитник")return 1;
-  if(["ЦОП","ЦП","ЦАП","ЛП","ПП"].includes(role)&&broad==="Полузащитник")return 1;
-  if(["ЛВ","ПВ","ФРВ"].includes(role)&&broad==="Нападающий")return 1;
-  if(["ЛВ","ПВ"].includes(role)&&broad==="Полузащитник")return .96;
+  if((role==="ВРТ"&&broad==="Вратарь")||(["ЛЗ","ПЗ","ЦЗ"].includes(role)&&broad==="Защитник")||(["ЦОП","ЦП","ЦАП","ЛП","ПП"].includes(role)&&broad==="Полузащитник")||(["ЛВ","ПВ","ФРВ"].includes(role)&&broad==="Нападающий"))return 1;
+  return .75;
  }
- if(roleGroup&&playerGroup===roleGroup)return .96;
- if(["ЛЗ","ПЗ","ЦЗ"].includes(role))return playerGroup==="MID" ? .72 : playerGroup==="ATT" ? .62 : .55;
- if(["ЦОП","ЦП","ЦАП","ЛП","ПП"].includes(role))return playerGroup==="DEF" ? .72 : playerGroup==="ATT" ? .78 : .62;
- return playerGroup==="MID" ? .78 : playerGroup==="DEF" ? .62 : .55;
+ const penalty=(families[code]&&families[code][target]!==undefined)?families[code][target]:code==="GK"?35:18;
+ return Math.max(.45,1-penalty/100);
 }
-function effectivePlayer(p,role){const mult=positionMultiplier(p,role);const out={...p,mult,effectiveOvr:Math.max(1,Math.round((Number(p.ovr)||1)*mult))};attrKeys.forEach(k=>out[k]=Math.max(1,Math.round((Number(p[k])||1)*mult)));return out;}
+function effectivePlayer(p,role){
+ const mult=positionMultiplier(p,role),base=Number(p.ovr)||1;
+ const out={...p,mult,positionPenalty:Math.round(base*(1-mult)),effectiveOvr:Math.max(1,Math.round(base*mult))};
+ return out;
+}
 function roleFit(p,slot,t){return positionMultiplier(p,formations[formationFor(t)][slot]);}
 function lineupPower(t){let entries=Object.entries(lineups[t]||{}),sum=0,count=0,roles=formations[formationFor(t)];entries.forEach(([slot,id])=>{let p=player(id),i=Number(slot);if(p&&roles[i]){sum+=effectivePlayer(p,roles[i]).effectiveOvr;count++;}});return count?sum/count:0}
 function poisson(l){let L=Math.exp(-l),k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1}
