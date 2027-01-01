@@ -181,6 +181,12 @@ milan:"acmilan",acmilan:"acmilan",associazione_calcio_milan:"acmilan",losclille:
    players=players.filter(p=>!femaleIds.has(String(p.id)));
    const oldById=new Map(players.map(p=>[String(p.id),p]));let added=0,updated=0;
    for(const p of mapped){const old=oldById.get(String(p.id));if(old){Object.assign(old,p);updated++;}else{players.push(p);oldById.set(String(p.id),p);added++;}}
+   // Remove legacy duplicated player arrays from old career slots before writing the new database.
+   // Keep slot names and season metadata; the active career remains in memory and is saved below.
+   careerSlots=careerSlots.map((slot,i)=>({name:slot.name||`Карьера ${i+1}`,players:undefined,matches:undefined,playerCount:i===activeCareerSlot?players.length:(slot.playerCount||0),matchCount:i===activeCareerSlot?matches.length:(slot.matchCount||0),season:i===activeCareerSlot?seasonData:(slot.season||null),updated:slot.updated||null}));
+   localStorage.removeItem("frp2_slots");
+   localStorage.removeItem("frp2_players");
+   localStorage.removeItem("frp2_matches");
    save();renderPlayers();renderClubs();renderPicker();
    // Reconcile earlier free-agent records with known EA club aliases using saved source club names.
    for(const p of players){if((!p.club||p.club===0)&&p.realClub){const target=clubMap.get(norm(p.realClub));if(target)p.club=target.id;}}
