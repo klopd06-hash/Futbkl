@@ -57,7 +57,7 @@ async function bootStorage(){
  careerSlots=careerSlots.map((slot,i)=>({name:String(slot.name||("Карьера "+(i+1))).slice(0,32),playerCount:i===activeCareerSlot?players.length:Number(slot.playerCount)||0,matchCount:i===activeCareerSlot?matches.length:Number(slot.matchCount)||0,updated:slot.updated||null}));
  localStorage.removeItem("frp2_slots");
  try{localStorage.setItem("frp2_slots",JSON.stringify(careerSlots));}catch(e){console.warn("Could not store compact career metadata",e);}
- init();if(seasonData)renderSeason();await dbSet("slot_"+activeCareerSlot,{players,matches,season:seasonData,clubFormations});
+ init();if(seasonData)renderSeason();await dbSet("slot_"+activeCareerSlot,{players,matches,season:seasonData,clubFormations,clubStartingXIs,formationPresetVersion});
 }
 const $=id=>document.getElementById(id), club=id=>clubs.find(c=>c.id==id)||({id:0,name:"Свободные агенты",league:"Свободные агенты",base:0}), player=id=>players.find(p=>String(p.id)===String(id));
 function save(){
