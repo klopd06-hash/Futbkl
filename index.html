@@ -95,7 +95,7 @@
  <div class="row" style="margin:10px 0"><button class="primary" onclick="simulateSeasonRound()">⚽ Сыграть тур с трансляцией</button><button onclick="fastForwardSeasonRound()">⏩ Промотать тур</button><button onclick="simulateSeasonAll()">⏩ Промотать сезон лиги</button><button onclick="exportSeason()">Экспорт сезона</button></div>
  <h2>Турнирная таблица</h2><div class="card scroll"><table><thead><tr><th>#</th><th>Клуб</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>ЗМ</th><th>ПМ</th><th>РМ</th><th>О</th></tr></thead><tbody id="seasonTable"></tbody></table></div>
  <h2 style="margin-top:18px">Календарь и результаты</h2><div class="card scroll"><table><thead><tr><th>Матч</th><th>Результат</th><th>Статус</th></tr></thead><tbody id="seasonFixtures"></tbody></table></div>
- <div class="grid" style="margin-top:18px"><div><h2>Бомбардиры</h2><div class="card scroll"><table><thead><tr><th>Игрок</th><th>Клуб</th><th>Г</th></tr></thead><tbody id="seasonScorers"></tbody></table></div></div><div><h2>Ассистенты</h2><div class="card scroll"><table><thead><tr><th>Игрок</th><th>Клуб</th><th>А</th></tr></thead><tbody id="seasonAssists"></tbody></table></div></div></div>
+ <div class="grid" style="margin-top:18px"><div><h2>Бомбардиры</h2><div class="card scroll"><table><thead><tr><th>Игрок</th><th>Клуб</th><th>Г</th></tr></thead><tbody id="seasonScorers"></tbody></table></div></div><div><h2>Ассистенты</h2><div class="card scroll"><table><thead><tr><th>Игрок</th><th>Клуб</th><th>А</th></tr></thead><tbody id="seasonAssists"></tbody></table></div></div><div><h2>Сухие матчи</h2><div class="card scroll"><table><thead><tr><th>Вратарь</th><th>Клуб</th><th>СМ</th></tr></thead><tbody id="seasonCleanSheets"></tbody></table></div></div></div>
  </div>
  <div id="uclPanel" style="display:none">
   <div class="notice" id="euroNotice">10 клубов, 18 туров, каждый играет с каждым дома и в гостях. Первые 8 выходят в плей-офф: четвертьфиналы, полуфиналы и финал.</div>
@@ -103,7 +103,7 @@
   <div class="row" style="margin:10px 0"><button class="primary" onclick="simulateChampionsRound()">⚽ Сыграть тур с трансляцией</button><button onclick="fastForwardChampionsRound()">⏩ Промотать тур</button><button onclick="simulateChampionsAll()">⏩ Промотать все матчи этапа</button></div>
   <h2 id="euroTableTitle">Общая таблица</h2><div class="card scroll"><table><thead><tr><th>#</th><th>Клуб</th><th>Лига</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>ЗМ</th><th>ПМ</th><th>РМ</th><th>О</th></tr></thead><tbody id="uclTable"></tbody></table></div>
   <h2 style="margin-top:18px">Календарь и результаты</h2><div class="card scroll"><table><thead><tr><th>Матч</th><th>Результат</th><th>Статус</th></tr></thead><tbody id="uclFixtures"></tbody></table></div>
-  <div class="grid" style="margin-top:18px"><div><h2>Бомбардиры</h2><div class="card scroll"><table><thead><tr><th>Игрок</th><th>Клуб</th><th>Г</th></tr></thead><tbody id="uclScorers"></tbody></table></div></div><div><h2>Ассистенты</h2><div class="card scroll"><table><thead><tr><th>Игрок</th><th>Клуб</th><th>А</th></tr></thead><tbody id="uclAssists"></tbody></table></div></div></div>
+  <div class="grid" style="margin-top:18px"><div><h2>Бомбардиры</h2><div class="card scroll"><table><thead><tr><th>Игрок</th><th>Клуб</th><th>Г</th></tr></thead><tbody id="uclScorers"></tbody></table></div></div><div><h2>Ассистенты</h2><div class="card scroll"><table><thead><tr><th>Игрок</th><th>Клуб</th><th>А</th></tr></thead><tbody id="uclAssists"></tbody></table></div></div><div><h2>Сухие матчи</h2><div class="card scroll"><table><thead><tr><th>Вратарь</th><th>Клуб</th><th>СМ</th></tr></thead><tbody id="uclCleanSheets"></tbody></table></div></div></div>
   <h2 style="margin-top:18px">Участники</h2><div class="card scroll" id="uclParticipants"></div>
  </div>
 </section></main>
@@ -556,9 +556,9 @@ function seasonPoisson(lam){let L=Math.exp(-lam),k=0,p=1;do{k++;p*=Math.random()
 function seasonSimFixture(fx){
  const home=club(fx.home),away=club(fx.away),ha=seasonRoster(fx.home),aa=seasonRoster(fx.away);
  const hp=seasonTeamPower(fx.home),ap=seasonTeamPower(fx.away),diff=hp-ap+2;
- const hg=seasonPoisson(Math.max(.2,1.35+diff*.045)),ag=seasonPoisson(Math.max(.2,1.15-diff*.045));
+ const hg=seasonPoisson(liveClamp(1.48*Math.exp(diff*.042),.38,3.15)),ag=seasonPoisson(liveClamp(1.28*Math.exp(-diff*.042),.32,2.85));
  const events=[],stats={};
- [...ha,...aa].forEach(p=>stats[p.id]={goals:0,assists:0,apps:1});
+ [...ha,...aa].forEach(p=>stats[p.id]={goals:0,assists:0,apps:1,cleanSheets:0});
  function score(roster,g,side){
   for(let n=0;n<g;n++){
    const pool=roster.filter(p=>p.pos!=="Вратарь");if(!pool.length)continue;
@@ -567,7 +567,11 @@ function seasonSimFixture(fx){
    events.push({side,minute:Math.floor(Math.random()*90)+1,scorer:scorer.name,assist:assist?.name||null});
   }
  }
- score(ha,hg,"A");score(aa,ag,"B");events.sort((a,b)=>a.minute-b.minute);
+ score(ha,hg,"A");score(aa,ag,"B");
+ const homeKeeper=ha.find(p=>p.pos==="Вратарь"),awayKeeper=aa.find(p=>p.pos==="Вратарь");
+ if(homeKeeper&&ag===0)stats[homeKeeper.id].cleanSheets++;
+ if(awayKeeper&&hg===0)stats[awayKeeper.id].cleanSheets++;
+ events.sort((a,b)=>a.minute-b.minute);
  const m={id:Date.now()+Math.random(),fixtureId:fx.id,a:home.name,b:away.name,ga:hg,gb:ag,date:new Date().toLocaleString("ru-RU"),events,pa:Math.round(hp),pb:Math.round(ap),players:stats,league:fx.league,round:fx.round,season:true,stage:fx.stage||"league",phase:fx.phase||null};
  fx.played=true;fx.result={ga:hg,gb:ag};
  seasonData.results.push(m);matches.unshift(m);
@@ -618,7 +622,7 @@ function renderSeason(){
  const league=ls.value||leagueData[0][0],round=+rs.value||1;
  if(!seasonData){
   $("seasonSummary").innerHTML='<div class="card">Сезон ещё не создан. Нажми «Новый сезон».</div>';
-  $("seasonTable").innerHTML='<tr><td colspan="10">Нет данных</td></tr>';$("seasonFixtures").innerHTML='<tr><td colspan="3">Сначала создай сезон</td></tr>';$("seasonScorers").innerHTML='<tr><td colspan="3">—</td></tr>';$("seasonAssists").innerHTML='<tr><td colspan="3">—</td></tr>';return;
+  $("seasonTable").innerHTML='<tr><td colspan="10">Нет данных</td></tr>';$("seasonFixtures").innerHTML='<tr><td colspan="3">Сначала создай сезон</td></tr>';$("seasonScorers").innerHTML='<tr><td colspan="3">—</td></tr>';$("seasonAssists").innerHTML='<tr><td colspan="3">—</td></tr>';$("seasonCleanSheets").innerHTML='<tr><td colspan="3">—</td></tr>';return;
  }
  const fs=seasonData.fixtures.filter(f=>f.league===league),played=fs.filter(f=>f.played).length;
  $("seasonSummary").innerHTML='<div class="card"><div class="muted">Матчей лиги</div><div class="stat">'+played+' / 56</div></div><div class="card"><div class="muted">Осталось</div><div class="stat">'+(56-played)+'</div></div><div class="card"><div class="muted">Тур</div><div class="stat">'+round+' / 14</div></div>';
@@ -628,10 +632,12 @@ function renderSeason(){
  $("seasonTable").innerHTML=table.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+x.name+'</b></td><td>'+x.P+'</td><td>'+x.W+'</td><td>'+x.D+'</td><td>'+x.L+'</td><td>'+x.GF+'</td><td>'+x.GA+'</td><td>'+(x.GD>0?"+":"")+x.GD+'</td><td><b>'+x.PTS+'</b></td></tr>').join("");
  const roundFs=fs.filter(f=>f.round===round);
  $("seasonFixtures").innerHTML=roundFs.map(f=>'<tr><td>'+club(f.home).name+' — '+club(f.away).name+'</td><td><b>'+(f.played?'<button data-fixture="'+f.id+'" onclick="showSeasonMatch(this.dataset.fixture)">'+f.result.ga+":"+f.result.gb+'</button>':"—")+'</b></td><td>'+(f.played?'<span class="pill">Сыгран</span>':'Ожидает')+'</td></tr>').join("");
- const aggregate={};seasonData.results.filter(m=>m.league===league).forEach(m=>Object.entries(m.players||{}).forEach(([id,v])=>{aggregate[id]??={g:0,a:0};aggregate[id].g+=v.goals||0;aggregate[id].a+=v.assists||0;}));
+ const aggregate={};seasonData.results.filter(m=>m.league===league).forEach(m=>Object.entries(m.players||{}).forEach(([id,v])=>{aggregate[id]??={g:0,a:0,cleanSheets:0};aggregate[id].g+=v.goals||0;aggregate[id].a+=v.assists||0;aggregate[id].cleanSheets+=v.cleanSheets||0;}));
  const topG=Object.entries(aggregate).filter(x=>x[1].g).sort((a,b)=>b[1].g-a[1].g).slice(0,15),topA=Object.entries(aggregate).filter(x=>x[1].a).sort((a,b)=>b[1].a-a[1].a).slice(0,15);
  const line=(arr,key)=>arr.map(([id,v])=>{let p=player(id);return p?'<tr><td>'+p.name+'</td><td>'+club(p.club).name+'</td><td><b>'+v[key]+'</b></td></tr>':""}).join("")||'<tr><td colspan="3">Пока нет данных</td></tr>';
  $("seasonScorers").innerHTML=line(topG,"g");$("seasonAssists").innerHTML=line(topA,"a");
+ const topCS=Object.entries(aggregate).filter(x=>x[1].cleanSheets>0&&player(x[0])?.pos==="Вратарь").sort((a,b)=>b[1].cleanSheets-a[1].cleanSheets).slice(0,15);
+ $("seasonCleanSheets").innerHTML=line(topCS,"cleanSheets");
 }
 
 let activeEuroCompetition="Лига чемпионов";
@@ -714,9 +720,9 @@ function renderChampions(){
  $("uclTable").innerHTML=table.map((x,i)=>'<tr><td><b>'+(i+1)+'</b></td><td>'+x.name+'</td><td>'+x.league+'</td><td>'+x.P+'</td><td>'+x.W+'</td><td>'+x.D+'</td><td>'+x.L+'</td><td>'+x.GF+'</td><td>'+x.GA+'</td><td>'+((x.GD>0?"+":"")+x.GD)+'</td><td><b>'+x.PTS+'</b></td></tr>').join("")||'<tr><td colspan="11">Сначала создай сезон</td></tr>';
  const roundFs=fs.filter(f=>f.round===round);
  $("uclFixtures").innerHTML=roundFs.map(f=>'<tr><td>'+(f.phase?'<span class="pill">'+f.phase+(f.leg===1?' · 1-й матч':f.leg===2?' · 2-й матч':'')+'</span> · ':'')+club(f.home).name+' — '+club(f.away).name+'</td><td><b>'+(f.played?'<button data-fixture="'+f.id+'" onclick="showSeasonMatch(this.dataset.fixture)">'+f.result.ga+":"+f.result.gb+'</button>':"—")+'</b></td><td>'+(f.played?'<span class="pill">Сыгран</span>':'Ожидает')+'</td></tr>').join("")||'<tr><td colspan="3">На этом этапе пока нет матчей. Сначала заверши предыдущий этап.</td></tr>';
- const aggregate={};(seasonData?.results||[]).filter(m=>m.league===comp).forEach(m=>Object.entries(m.players||{}).forEach(([id,v])=>{aggregate[id]??={g:0,a:0};aggregate[id].g+=v.goals||0;aggregate[id].a+=v.assists||0;}));
- const leaderboard=key=>Object.entries(aggregate).filter(x=>x[1][key]>0).sort((a,b)=>b[1][key]-a[1][key]).slice(0,15).map(([id,v])=>{const p=player(id);return p?'<tr><td>'+p.name+'</td><td>'+club(p.club).name+'</td><td><b>'+v[key]+'</b></td></tr>':""}).join("")||'<tr><td colspan="3">Пока нет данных</td></tr>';
- $("uclScorers").innerHTML=leaderboard("g");$("uclAssists").innerHTML=leaderboard("a");
+ const aggregate={};(seasonData?.results||[]).filter(m=>m.league===comp).forEach(m=>Object.entries(m.players||{}).forEach(([id,v])=>{aggregate[id]??={g:0,a:0,cleanSheets:0};aggregate[id].g+=v.goals||0;aggregate[id].a+=v.assists||0;aggregate[id].cleanSheets+=v.cleanSheets||0;}));
+ const leaderboard=key=>Object.entries(aggregate).filter(x=>x[1][key]>0&&(key!=="cleanSheets"||player(x[0])?.pos==="Вратарь")).sort((a,b)=>b[1][key]-a[1][key]).slice(0,15).map(([id,v])=>{const p=player(id);return p?'<tr><td>'+p.name+'</td><td>'+club(p.club).name+'</td><td><b>'+v[key]+'</b></td></tr>':""}).join("")||'<tr><td colspan="3">Пока нет данных</td></tr>';
+ $("uclScorers").innerHTML=leaderboard("g");$("uclAssists").innerHTML=leaderboard("a");$("uclCleanSheets").innerHTML=leaderboard("cleanSheets");
  $("uclParticipants").innerHTML=euroTeamIds(comp).map(id=>'<span class="pill" style="display:inline-block;margin:3px">'+club(id).name+' · '+club(id).league+'</span>').join("")||"Участники появятся после создания сезона.";
 }
 function simulateChampionsRound(){
@@ -835,10 +841,10 @@ function liveAddEvent(minute,side,type,detail,goal=false){
 function livePrepareEvents(){
  const st=liveMatchState,A=st.A,B=st.B;
  // Рейтинги стартовых XI влияют на результат, но не превращают сильный клуб в непобедимого.
- const rawDiff=(A.power-B.power)*.35+(A.attack-B.defence-B.attack+A.defence)*.08+(A.mid-B.mid)*.06+(A.keeper-B.keeper)*.04;
- const diff=liveClamp(rawDiff+.20,-8,8),variance=st.variance==="high"?1.10:1;
- const lambdaA=liveClamp(1.25*Math.exp(diff*.05)*variance,.55,2.35);
- const lambdaB=liveClamp(1.25*Math.exp(-diff*.05)*variance,.55,2.35);
+ const rawDiff=(A.power-B.power)*.62+(A.attack-B.defence-B.attack+A.defence)*.10+(A.mid-B.mid)*.08+(A.keeper-B.keeper)*.08;
+ const diff=liveClamp(rawDiff+.20,-12,12),variance=st.variance==="high"?1.10:1;
+ const lambdaA=liveClamp(1.42*Math.exp(diff*.055)*variance,.48,3.15);
+ const lambdaB=liveClamp(1.28*Math.exp(-diff*.055)*variance,.42,2.85);
  const poisson=(k,l)=>Math.exp(-l)*Math.pow(l,k)/([1,1,2,6,24,120,720,5040,40320][k]||362880);
  let winA=0,draw=0,winB=0;
  for(let x=0;x<=8;x++)for(let y=0;y<=8;y++){const p=poisson(x,lambdaA)*poisson(y,lambdaB);if(x>y)winA+=p;else if(x===y)draw+=p;else winB+=p}
@@ -862,12 +868,12 @@ function liveAdvanceMinute(){
   // влияют на выбор команды, но не гарантируют ей момент.
   const pressureA=liveClamp(1+(st.A.mid-st.B.mid)*.012+(st.A.attack-st.B.defence)*.006,.78,1.22);
   const shareA=pressureA/(pressureA+1);
-  if(Math.random()<.235){
+  if(Math.random()<.27){
    const team=Math.random()<shareA?st.A:st.B,opp=team===st.A?st.B:st.A;
    const lambda=team===st.A?st.expectedGoals.A:st.expectedGoals.B;
-   const quality=liveClamp((.075+Math.random()*.055)*(lambda/1.25),.045,.17);
+   const quality=liveClamp((.085+Math.random()*.065)*(lambda/1.35),.05,.20);
    const keeperFactor=liveClamp(1+(team.attack-opp.keeper)*.003,.88,1.12);
-   const goalChance=liveClamp(quality*keeperFactor,.035,.17);
+   const goalChance=liveClamp(quality*keeperFactor,.045,.22);
    team.stats.xg+=quality;
    const roll=Math.random();
    if(roll<goalChance){
@@ -914,6 +920,8 @@ function finishLiveMatch(){
  st.minute=90;livePaint();$("skipMatchBtn").style.display="none";
  const fx=st.competitionFixture;
  const m={id:Date.now(),fixtureId:fx?.id,a:st.A.name,b:st.B.name,ga:st.A.goals,gb:st.B.goals,date:new Date().toLocaleString("ru-RU"),events:st.events.map(e=>({minute:e.minute,side:e.side,scorer:e.goal?e.detail.split(" (ассист:")[0]:e.type,assist:e.goal?(e.detail.match(/\(ассист: (.*?)\)$/)?.[1]||null):null,detail:e.detail,type:e.type})),pa:Math.round(st.A.power),pb:Math.round(st.B.power),players:st.players,teamStats:{A:st.A.stats,B:st.B.stats},odds:st.odds,engineVersion:3,...(fx?{league:fx.league,round:fx.round,season:true,stage:fx.stage||"league",phase:fx.phase||null,matchStats:{home:st.A.stats,away:st.B.stats}}:{})};
+ if(st.B.goals===0){const gk=st.A.squad.find(x=>x.role==="ВРТ");if(gk){st.players[gk.id]??={goals:0,assists:0,apps:1,cleanSheets:0};st.players[gk.id].cleanSheets=(st.players[gk.id].cleanSheets||0)+1;}}
+ if(st.A.goals===0){const gk=st.B.squad.find(x=>x.role==="ВРТ");if(gk){st.players[gk.id]??={goals:0,assists:0,apps:1,cleanSheets:0};st.players[gk.id].cleanSheets=(st.players[gk.id].cleanSheets||0)+1;}}
  if(fx){fx.played=true;fx.result={ga:st.A.goals,gb:st.B.goals};seasonData.results.push(m);seasonData.currentRound=Math.max(seasonData.currentRound||1,fx.round||1);}
  matches.unshift(m);lastMatch=m;save();renderResult(m);updateAll();
  $("liveFinal").style.display="block";
