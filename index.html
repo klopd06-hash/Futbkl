@@ -114,17 +114,17 @@ async function bootStorage(){
  players=active?.players||legacyPlayers;matches=active?.matches||legacyMatches;transferHistory=active?.transferHistory||[];seasonData=active?.season||careerSlots[activeCareerSlot]?.season||null;clubFormations=active?.clubFormations||{};clubStartingXIs=active?.clubStartingXIs||{};formationPresetVersion=active?.formationPresetVersion||0;
  if(formationPresetVersion<2){clubFormations=defaultClubFormations();formationPresetVersion=2;}if(!active||active.formationPresetVersion<2)await dbSet("slot_"+activeCareerSlot,{players,matches,transferHistory,season:seasonData,clubFormations,clubStartingXIs,formationPresetVersion});
  localStorage.removeItem("frp2_players");localStorage.removeItem("frp2_matches");
- for(let i=0;i<5;i++){const old=localStorage.getItem("frp2_slotdata_"+i);if(old){try{const d=JSON.parse(old);if(!(i===activeCareerSlot&&active))await dbSet("slot_"+i,d);if(i===activeCareerSlot&&!active){players=d.players||players;matches=d.matches||matches;seasonData=d.season||seasonData;clubFormations=d.clubFormations||clubFormations;await dbSet("slot_"+i,{players,matches,season:seasonData,clubFormations})}}catch(e){}localStorage.removeItem("frp2_slotdata_"+i)}}
+ for(let i=0;i<5;i++){const old=localStorage.getItem("frp2_slotdata_"+i);if(old){try{const d=JSON.parse(old);if(!(i===activeCareerSlot&&active))await dbSet("slot_"+i,d);if(i===activeCareerSlot&&!active){players=d.players||players;matches=d.matches||matches;seasonData=d.season||seasonData;clubFormations=d.clubFormations||clubFormations;await dbSet("slot_"+i,{players,matches,transferHistory,season:seasonData,clubFormations})}}catch(e){}localStorage.removeItem("frp2_slotdata_"+i)}}
  // Keep only small career metadata in localStorage; player and match arrays live in IndexedDB.
  careerSlots=careerSlots.map((slot,i)=>({name:String(slot.name||("Карьера "+(i+1))).slice(0,32),playerCount:i===activeCareerSlot?players.length:Number(slot.playerCount)||0,matchCount:i===activeCareerSlot?matches.length:Number(slot.matchCount)||0,updated:slot.updated||null}));
  localStorage.removeItem("frp2_slots");
  try{localStorage.setItem("frp2_slots",JSON.stringify(careerSlots));}catch(e){console.warn("Could not store compact career metadata",e);}
- init();if(seasonData)renderSeason();await dbSet("slot_"+activeCareerSlot,{players,matches,season:seasonData,clubFormations,clubStartingXIs,formationPresetVersion});
+ init();if(seasonData)renderSeason();await dbSet("slot_"+activeCareerSlot,{players,matches,transferHistory,season:seasonData,clubFormations,clubStartingXIs,formationPresetVersion});
 }
 const $=id=>document.getElementById(id), club=id=>clubs.find(c=>c.id==id)||({id:0,name:"Свободные агенты",league:"Свободные агенты",base:0}), player=id=>players.find(p=>String(p.id)===String(id));
 function save(){
  const slot=activeCareerSlot;
- const payload=JSON.parse(JSON.stringify({players,matches,season:seasonData,clubFormations,clubStartingXIs,formationPresetVersion}));
+ const payload=JSON.parse(JSON.stringify({players,matches,transferHistory,season:seasonData,clubFormations,clubStartingXIs,formationPresetVersion}));
  saveQueue=saveQueue.catch(()=>{}).then(()=>dbSet("slot_"+slot,payload)).catch(e=>{console.error(e);alert("Не удалось сохранить карьеру в IndexedDB: "+e.message);throw e;});
  careerSlots[slot]={name:careerSlots[slot]?.name||("Карьера "+(slot+1)),playerCount:players.length,matchCount:matches.length,updated:new Date().toISOString()};
  try{localStorage.setItem("frp2_slots",JSON.stringify(careerSlots));}catch(e){console.warn("Career metadata storage failed",e);}
@@ -391,7 +391,7 @@ function renderCareerSlots(){
 async function loadCareerSlot(i){
  if(i===activeCareerSlot)return;
  if(!confirm("Сохранить текущую карьеру и загрузить выбранный слот?"))return;
- await dbSet("slot_"+activeCareerSlot,{players,matches,season:seasonData,clubFormations,clubStartingXIs,formationPresetVersion});
+ await dbSet("slot_"+activeCareerSlot,{players,matches,transferHistory,season:seasonData,clubFormations,clubStartingXIs,formationPresetVersion});
  careerSlots[activeCareerSlot]={name:careerSlots[activeCareerSlot]?.name||("Карьера "+(activeCareerSlot+1)),playerCount:players.length,matchCount:matches.length,updated:new Date().toISOString()};
  const stored=await dbGet("slot_"+i);const slot=careerSlots[i];
  players=stored?.players||[];matches=stored?.matches||[];seasonData=stored?.season||null;clubFormations=stored?.clubFormations||{};clubStartingXIs=stored?.clubStartingXIs||{};transferHistory=stored?.transferHistory||[];formationPresetVersion=stored?.formationPresetVersion||0;if(formationPresetVersion<2){clubFormations=defaultClubFormations();formationPresetVersion=2;}activeCareerSlot=i;
@@ -401,7 +401,7 @@ async function loadCareerSlot(i){
 }
 async function newCareerInSlot(i){
  if(!confirm("Создать новую пустую карьеру в этом слоте? Старое сохранение в выбранном слоте будет заменено."))return;
- await dbSet("slot_"+activeCareerSlot,{players,matches,season:seasonData});
+ await dbSet("slot_"+activeCareerSlot,{players,matches,transferHistory,season:seasonData});
  careerSlots[activeCareerSlot]={...careerSlots[activeCareerSlot],playerCount:players.length,matchCount:matches.length,updated:new Date().toISOString()};
  await dbSet("slot_"+i,{players:[],matches:[],transferHistory:[],season:null,clubFormations:{},clubStartingXIs:{}});
  careerSlots[i]={name:careerSlots[i].name||`Карьера ${i+1}`,playerCount:0,matchCount:0,updated:new Date().toISOString()};
