@@ -103,6 +103,7 @@
   <div class="row" style="margin:10px 0"><button class="primary" onclick="simulateChampionsRound()">⚽ Симулировать выбранный тур</button><button onclick="simulateChampionsAll()">Симулировать все 8 туров</button></div>
   <h2>Общая таблица Лиги чемпионов</h2><div class="card scroll"><table><thead><tr><th>#</th><th>Клуб</th><th>Лига</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>ЗМ</th><th>ПМ</th><th>РМ</th><th>О</th></tr></thead><tbody id="uclTable"></tbody></table></div>
   <h2 style="margin-top:18px">Календарь и результаты</h2><div class="card scroll"><table><thead><tr><th>Матч</th><th>Результат</th><th>Статус</th></tr></thead><tbody id="uclFixtures"></tbody></table></div>
+  <div class="grid" style="margin-top:18px"><div><h2>Бомбардиры</h2><div class="card scroll"><table><thead><tr><th>Игрок</th><th>Клуб</th><th>Г</th></tr></thead><tbody id="uclScorers"></tbody></table></div></div><div><h2>Ассистенты</h2><div class="card scroll"><table><thead><tr><th>Игрок</th><th>Клуб</th><th>А</th></tr></thead><tbody id="uclAssists"></tbody></table></div></div></div>
   <h2 style="margin-top:18px">Участники</h2><div class="card scroll" id="uclParticipants"></div>
  </div>
 </section></main>
@@ -496,6 +497,16 @@ parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarse
  reader.readAsText(file,"UTF-8");
 }
 
+function rankDomesticClubs(league){
+ const rows=clubs.filter(c=>c.league===league).map(c=>({id:c.id,name:c.name,P:0,W:0,D:0,L:0,GF:0,GA:0,PTS:0,power:seasonTeamPower(c.id)}));
+ (seasonData?.results||[]).filter(m=>m.season&&m.league===league).forEach(m=>{
+  const h=rows.find(x=>x.name===m.a),a=rows.find(x=>x.name===m.b);if(!h||!a)return;
+  h.P++;a.P++;h.GF+=m.ga;h.GA+=m.gb;a.GF+=m.gb;a.GA+=m.ga;
+  if(m.ga>m.gb){h.W++;h.PTS+=3;a.L++;}else if(m.ga<m.gb){a.W++;a.PTS+=3;h.L++;}else{h.D++;a.D++;h.PTS++;a.PTS++;}
+ });
+ rows.forEach(x=>x.GD=x.GF-x.GA);
+ return rows.sort((a,b)=>b.PTS-a.PTS||b.GD-a.GD||b.GF-a.GF||b.power-a.power);
+}
 function startSeason(){
  if(!confirm("Создать новый сезон? Текущий сезон этого слота будет заменён. Игроки и обычная история матчей сохранятся."))return;
  const fixtures=[];
@@ -510,11 +521,8 @@ function startSeason(){
   first.slice().forEach(x=>fixtures.push({id:li+"-"+(x.round+7)+"-"+x.id.split("-").pop(),league:entry[0],round:x.round+7,home:x.away,away:x.home,played:false}));
  });
  const qualified=[];
- leagueData.forEach(entry=>{
-  const ranked=clubs.filter(c=>c.league===entry[0]).map(c=>({id:c.id,power:seasonTeamPower(c.id)})).sort((a,b)=>b.power-a.power);
-  qualified.push(...ranked.slice(0,7).map(x=>x.id));
- });
- const remaining=clubs.filter(c=>!qualified.includes(c.id)).map(c=>({id:c.id,power:seasonTeamPower(c.id)})).sort((a,b)=>b.power-a.power);
+ leagueData.forEach(entry=>qualified.push(...rankDomesticClubs(entry[0]).slice(0,7).map(x=>x.id)));
+ const remaining=leagueData.map(entry=>rankDomesticClubs(entry[0])[7]).filter(Boolean).sort((a,b)=>b.PTS-a.PTS||b.GD-a.GD||b.GF-a.GF||b.power-a.power);
  qualified.push(remaining[0].id);
  let rotation=qualified.slice();
  for(let r=0;r<8;r++){
@@ -633,6 +641,9 @@ function renderChampions(){
  $("uclTable").innerHTML=table.map((x,i)=>'<tr><td><b>'+(i+1)+'</b></td><td>'+x.name+'</td><td>'+x.league+'</td><td>'+x.P+'</td><td>'+x.W+'</td><td>'+x.D+'</td><td>'+x.L+'</td><td>'+x.GF+'</td><td>'+x.GA+'</td><td>'+((x.GD>0?"+":"")+x.GD)+'</td><td><b>'+x.PTS+'</b></td></tr>').join("")||'<tr><td colspan="11">Сначала создай сезон</td></tr>';
  const roundFs=fs.filter(f=>f.round===round);
  $("uclFixtures").innerHTML=roundFs.map(f=>'<tr><td>'+club(f.home).name+' — '+club(f.away).name+'</td><td><b>'+(f.played?f.result.ga+":"+f.result.gb:"—")+'</b></td><td>'+(f.played?'<span class="pill">Сыгран</span>':'Ожидает')+'</td></tr>').join("")||'<tr><td colspan="3">Нет матчей</td></tr>';
+ const aggregate={};(seasonData?.results||[]).filter(m=>m.league==="Лига чемпионов").forEach(m=>Object.entries(m.players||{}).forEach(([id,v])=>{aggregate[id]??={g:0,a:0};aggregate[id].g+=v.goals||0;aggregate[id].a+=v.assists||0;}));
+ const leaderboard=(key)=>Object.entries(aggregate).filter(x=>x[1][key]>0).sort((a,b)=>b[1][key]-a[1][key]).slice(0,15).map(([id,v])=>{const p=player(id);return p?'<tr><td>'+p.name+'</td><td>'+club(p.club).name+'</td><td><b>'+v[key]+'</b></td></tr>':""}).join("")||'<tr><td colspan="3">Пока нет данных</td></tr>';
+ $("uclScorers").innerHTML=leaderboard("g");$("uclAssists").innerHTML=leaderboard("a");
  $("uclParticipants").innerHTML=(seasonData?.uclTeams||[]).map(id=>'<span class="pill" style="display:inline-block;margin:3px">'+club(id).name+' · '+club(id).league+'</span>').join("")||"Участники появятся после создания сезона.";
 }
 function simulateChampionsRound(){
