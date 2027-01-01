@@ -550,30 +550,37 @@ function seasonRoster(cid){
 }
 function seasonTeamPower(cid){
  const roster=seasonRoster(cid);if(!roster.length)return 58;
- return roster.reduce((n,p)=>n+(Number(p.ovr)||60),0)/roster.length;
+ const formation=clubFormations[cid]||"4-3-3",roles=formations[formation]||formations["4-3-3"];
+ return roster.reduce((n,p,i)=>n+effectivePlayer(p,roles[i]||"ЦП").effectiveOvr,0)/roster.length;
 }
 function seasonPoisson(lam){let L=Math.exp(-lam),k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1}
 function seasonSimFixture(fx){
  const home=club(fx.home),away=club(fx.away),ha=seasonRoster(fx.home),aa=seasonRoster(fx.away);
- const hp=seasonTeamPower(fx.home),ap=seasonTeamPower(fx.away),diff=(hp-ap)+2;
- // Чуть более высокая результативность и заметнее преимущество более сильной основы.
- const hg=seasonPoisson(liveClamp(1.62*Math.exp(diff*.055),.42,3.45)),ag=seasonPoisson(liveClamp(1.42*Math.exp(-diff*.055),.38,3.10));
- const events=[],stats={};
+ const A=liveTeamData(fx.home,"A"),B=liveTeamData(fx.away,"B");
+ // Быстрая симуляция использует те же качества основы, атаки, защиты, центра поля и вратаря, что и живая.
+ const rawDiff=(A.power-B.power)*.78+(A.attack-B.defence-B.attack+A.defence)*.13+(A.mid-B.mid)*.10+(A.keeper-B.keeper)*.10;
+ const diff=liveClamp(rawDiff+.20,-14,14);
+ const lambdaH=liveClamp(1.68*Math.exp(diff*.065),.42,3.55),lambdaA=liveClamp(1.48*Math.exp(-diff*.065),.38,3.20);
+ const hg=seasonPoisson(lambdaH),ag=seasonPoisson(lambdaA);
+ const events=[],stats={},rolesH=formations[A.formation]||formations["4-3-3"],rolesA=formations[B.formation]||formations["4-3-3"];
  [...ha,...aa].forEach(p=>stats[p.id]={goals:0,assists:0,apps:1,cleanSheets:0});
- function score(roster,g,side){
+ function score(roster,g,side,roles){
+  const pool=roster.map((p,i)=>({p,role:roles[i]||"ЦП",e:effectivePlayer(p,roles[i]||"ЦП")})).filter(x=>x.role!=="ВРТ"&&x.p.pos!=="Вратарь");
   for(let n=0;n<g;n++){
-   const pool=roster.filter(p=>p.pos!=="Вратарь");if(!pool.length)continue;
-   const scorer=weightedGoalPick(pool,p=>p,p=>p.primaryPosition||p.positionCode||p.realPosition||p.position||"");if(!scorer)continue;stats[scorer.id].goals++;
-   let assist=null;if(pool.length>1&&Math.random()<.76){const choices=pool.filter(p=>p.id!==scorer.id);assist=choices[Math.floor(Math.random()*choices.length)];stats[assist.id].assists++;}
-   events.push({side,minute:Math.floor(Math.random()*90)+1,scorer:scorer.name,assist:assist?.name||null});
+   if(!pool.length)continue;
+   const picked=weightedGoalPick(pool,x=>x.p,x=>x.role);if(!picked)continue;
+   stats[picked.p.id].goals++;
+   let assist=null;
+   if(pool.length>1&&Math.random()<.76){const choices=pool.filter(x=>x.p.id!==picked.p.id);assist=choices[Math.floor(Math.random()*choices.length)];stats[assist.p.id].assists++;}
+   events.push({side,minute:Math.floor(Math.random()*90)+1,scorer:picked.p.name,assist:assist?.p.name||null});
   }
  }
- score(ha,hg,"A");score(aa,ag,"B");
+ score(ha,hg,"A",rolesH);score(aa,ag,"B",rolesA);
  const homeKeeper=ha.find(p=>p.pos==="Вратарь"),awayKeeper=aa.find(p=>p.pos==="Вратарь");
  if(homeKeeper&&ag===0)stats[homeKeeper.id].cleanSheets++;
  if(awayKeeper&&hg===0)stats[awayKeeper.id].cleanSheets++;
  events.sort((a,b)=>a.minute-b.minute);
- const m={id:Date.now()+Math.random(),fixtureId:fx.id,a:home.name,b:away.name,ga:hg,gb:ag,date:new Date().toLocaleString("ru-RU"),events,pa:Math.round(hp),pb:Math.round(ap),players:stats,league:fx.league,round:fx.round,season:true,stage:fx.stage||"league",phase:fx.phase||null};
+ const m={id:Date.now()+Math.random(),fixtureId:fx.id,a:home.name,b:away.name,ga:hg,gb:ag,date:new Date().toLocaleString("ru-RU"),events,pa:Math.round(A.power),pb:Math.round(B.power),players:stats,league:fx.league,round:fx.round,season:true,stage:fx.stage||"league",phase:fx.phase||null};
  fx.played=true;fx.result={ga:hg,gb:ag};
  seasonData.results.push(m);matches.unshift(m);
 }
@@ -808,12 +815,12 @@ function playerGoalPositionFactor(p,role=""){
  const raw=String(role||p?.primaryPosition||p?.positionCode||p?.realPosition||p?.position||"").toUpperCase().replaceAll(" ","");
  const pos=String(p?.pos||"");
  if(["ВРТ","GK","GOALKEEPER","ВРАТАРЬ"].includes(raw)||pos==="Вратарь")return .02;
- if(["ФРВ","ST","CF","ЦФ","НАП","ЦЕНТРАЛЬНЫЙНАПАДАЮЩИЙ","НАПАДАЮЩИЙ"].includes(raw))return 2.25;
- if(["ЛВ","ПВ","LW","RW","LWF","RWF","LF","RF","ВИНГЕР"].includes(raw))return 1.7;
- if(["ЦАП","CAM","AM","АТАКУЮЩИЙПОЛУЗАЩИТНИК"].includes(raw))return 1.35;
- if(["ЦОП","CDM","DM","ОПОРНЫЙПОЛУЗАЩИТНИК"].includes(raw))return .72;
- if(["ЦП","CM","LM","RM","ЛП","ПП","ПОЛУЗАЩИТНИК"].includes(raw))return .95;
- if(["ЛЗ","ПЗ","ЦЗ","LB","RB","CB","LWB","RWB","ЛЦЗ","ПЦЗ"].includes(raw))return .38;
+ if(["ФРВ","ST","CF","ЦФ","НАП","ЦЕНТРАЛЬНЫЙНАПАДАЮЩИЙ","НАПАДАЮЩИЙ"].includes(raw))return 3.25;
+ if(["ЛВ","ПВ","LW","RW","LWF","RWF","LF","RF","ВИНГЕР"].includes(raw))return 2.15;
+ if(["ЦАП","CAM","AM","АТАКУЮЩИЙПОЛУЗАЩИТНИК"].includes(raw))return 1.45;
+ if(["ЦОП","CDM","DM","ОПОРНЫЙПОЛУЗАЩИТНИК"].includes(raw))return .58;
+ if(["ЦП","CM","LM","RM","ЛП","ПП","ПОЛУЗАЩИТНИК"].includes(raw))return .72;
+ if(["ЛЗ","ПЗ","ЦЗ","LB","RB","CB","LWB","RWB","ЛЦЗ","ПЦЗ"].includes(raw))return .24;
  if(pos==="Нападающий")return 1.8;
  if(pos==="Полузащитник")return .95;
  if(pos==="Защитник")return .38;
