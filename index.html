@@ -52,7 +52,7 @@ async function bootStorage(){
  players=active?.players||legacyPlayers;matches=active?.matches||legacyMatches;seasonData=active?.season||careerSlots[activeCareerSlot]?.season||null;
  if(!active)await dbSet("slot_"+activeCareerSlot,{players,matches,season:seasonData});
  localStorage.removeItem("frp2_players");localStorage.removeItem("frp2_matches");
- for(let i=0;i<5;i++){const old=localStorage.getItem("frp2_slotdata_"+i);if(old){try{const d=JSON.parse(old);await dbSet("slot_"+i,d);if(i===activeCareerSlot&&!active){players=d.players||players;matches=d.matches||matches;seasonData=d.season||seasonData}}catch(e){}localStorage.removeItem("frp2_slotdata_"+i)}}
+ for(let i=0;i<5;i++){const old=localStorage.getItem("frp2_slotdata_"+i);if(old){try{const d=JSON.parse(old);if(!(i===activeCareerSlot&&active))await dbSet("slot_"+i,d);if(i===activeCareerSlot&&!active){players=d.players||players;matches=d.matches||matches;seasonData=d.season||seasonData;await dbSet("slot_"+i,{players,matches,season:seasonData})}}catch(e){}localStorage.removeItem("frp2_slotdata_"+i)}}
  localStorage.setItem("frp2_slots",JSON.stringify(careerSlots));
  init();if(seasonData)renderSeason();save();
 }
