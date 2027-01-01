@@ -37,7 +37,7 @@
 #clubPitch{background:linear-gradient(180deg,#17633f,#104d34);border:1px solid #32865d;border-radius:18px;padding:18px 10px;min-height:320px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-around;gap:12px;background-image:linear-gradient(90deg,transparent 49.7%,rgba(255,255,255,.13) 49.7%,rgba(255,255,255,.13) 50.3%,transparent 50.3%),repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0,rgba(255,255,255,.025) 48px,rgba(0,0,0,.025) 48px,rgba(0,0,0,.025) 96px)}
 #clubPitch:before{content:"";position:absolute;inset:8px;border:1px solid rgba(255,255,255,.28);border-radius:12px;pointer-events:none}
 .xi-line{display:flex;justify-content:space-evenly;align-items:stretch;gap:7px;position:relative;z-index:1;width:100%}
-.xi-card,.xi-bench-card{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;transition:transform .12s,box-shadow .12s}.xi-card.squad-dragging,.xi-bench-card.squad-dragging{opacity:.55;transform:scale(.97);outline:2px solid var(--p);box-shadow:0 0 0 4px #ec489933}.xi-card select{touch-action:pan-y;user-select:auto;-webkit-user-select:auto}
+#clubPitch,#clubBench,.xi-card,.xi-bench-card{touch-action:none;user-select:none;-webkit-user-select:none}.xi-card,.xi-bench-card{cursor:grab;transition:transform .12s,box-shadow .12s}.xi-card.squad-dragging,.xi-bench-card.squad-dragging{opacity:.55;transform:scale(.97);outline:2px solid var(--p);box-shadow:0 0 0 4px #ec489933}.xi-card.squad-tap-selected,.xi-bench-card.squad-tap-selected{outline:3px solid #f472b6;box-shadow:0 0 0 4px #ec489944}.xi-card select{touch-action:pan-y;user-select:auto;-webkit-user-select:auto}
 .xi-card{flex:1 1 0;min-width:0;max-width:190px;background:rgba(8,24,20,.94);border:1px solid rgba(166,235,195,.48);border-radius:12px;padding:8px 7px;color:#f4fff8;box-shadow:0 5px 14px rgba(0,0,0,.18);text-align:left}
 .xi-card-top{display:flex;align-items:center;justify-content:space-between;gap:4px}.xi-role{font-size:10px;font-weight:900;color:#a8eac2;letter-spacing:.5px}.xi-rating{font-size:20px;line-height:1;font-weight:950;color:#fff}.xi-player-name{font-size:11px;font-weight:800;line-height:1.25;min-height:28px;margin-top:7px;overflow-wrap:anywhere}.xi-meta{font-size:9px;color:#b9d5c6;min-height:22px;margin-top:3px}.xi-fit{font-size:9px;color:#9be5b5;margin:4px 0 7px}.xi-fit-low{color:#ffd18b}.xi-card select{width:100%;min-width:0;background:#142b22;color:#f5fff8;border:1px solid #477d61;border-radius:8px;padding:7px 4px;font-size:10px}.xi-bench-card{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#111f30;border:1px solid #2a3c52;border-radius:10px;padding:9px 11px;color:#edf5ff}.xi-bench-card strong{font-size:18px;color:#fff}@media(max-width:520px){#clubPitch{padding:12px 5px;gap:8px}.xi-line{gap:4px}.xi-card{padding:6px 4px;border-radius:9px}.xi-player-name{font-size:9px;min-height:30px}.xi-rating{font-size:16px}.xi-meta,.xi-fit{font-size:8px}.xi-card select{font-size:9px;padding:6px 2px}}
 </style></head><body>
@@ -159,8 +159,8 @@ function renderClubs(){
  const f=$("leagueFilter").value,freeCount=players.filter(p=>!p.club||p.club===0).length;
  const freeCard=(!f||f==="Свободные агенты")?`<div class="card"><b>Свободные агенты</b><div class="stat" style="margin-top:8px">${freeCount}<span class="tiny"> футболистов</span></div><div class="sub">Игроки вне выбранных клубов</div><button style="margin-top:10px" onclick="filterFreeAgents()">Показать игроков</button></div>`:"";
  $("clubList").innerHTML=freeCard+clubs.filter(c=>!f||c.league===f).map(c=>{
-  const ps=players.filter(p=>Number(p.club)===c.id),avg=ps.length?Math.round(ps.reduce((s,p)=>s+(Number(p.ovr)||0),0)/ps.length):c.base;
-  return `<div class="card" onclick="openClubManager(${c.id})" style="cursor:pointer"><div class="row between"><b>${c.name}</b><span class="pill">${c.league}</span></div><div class="stat" style="margin-top:8px">${avg}<span class="tiny"> ср. OVR</span></div><div class="sub">${ps.length} игроков • схема ${clubFormations[c.id]||"4-3-3"}</div><button class="primary" style="margin-top:10px" onclick="event.stopPropagation();openClubManager(${c.id})">Открыть клуб</button></div>`;
+  const ps=players.filter(p=>Number(p.club)===c.id),xi=liveTeamData(c.id,"A"),avg=xi.squad.length?Math.round(xi.power):"—";
+  return `<div class="card" onclick="openClubManager(${c.id})" style="cursor:pointer"><div class="row between"><b>${c.name}</b><span class="pill">${c.league}</span></div><div class="stat" style="margin-top:8px">${avg}<span class="tiny"> ср. OVR основы</span></div><div class="sub">${ps.length} игроков • схема ${clubFormations[c.id]||"4-3-3"}</div><button class="primary" style="margin-top:10px" onclick="event.stopPropagation();openClubManager(${c.id})">Открыть клуб</button></div>`;
  }).join("");
 }
 function defaultClubFormations(){return {
@@ -193,36 +193,64 @@ function renderClubXIEditor(){
  $("clubBench").innerHTML=reserve.map(p=>'<div class="xi-bench-card" data-player-id="'+esc(p.id)+'" title="Перетащи игрока в основу"><div><b>'+esc(p.name)+'</b><div class="tiny">'+esc(p.primaryPosition||p.pos||"—")+'</div></div><strong>'+esc(p.ovr)+'</strong></div>').join("")||'<div class="tiny">Нет игроков в запасе.</div>';
  $("clubXISaved").textContent=pool.length+" футболистов в клубе • "+xi.filter(Boolean).length+"/11 в основе • "+reserve.length+" в запасе.";
 }function setClubXI(slot,id){let cid=+$("tacticsClub").value;ensureClubXIs();let xi=clubStartingXIs[cid].slice();while(xi.length<11)xi.push("");const next=String(id||"");if(next&&xi.some((v,i)=>i!==slot&&String(v)===next)){alert("Этот футболист уже выбран в стартовом составе.");renderClubXIEditor();return;}xi[slot]=next;clubStartingXIs[cid]=xi;if(+$("teamA").value===cid)lineups.A=lineupObjectForClub(cid);if(+$("teamB").value===cid)lineups.B=lineupObjectForClub(cid);save();renderClubXIEditor();renderClubRoster(cid);if(+$("teamA").value===cid)lineups.A=lineupObjectForClub(cid);if(+$("teamB").value===cid)lineups.B=lineupObjectForClub(cid);}
-let squadDragState=null,squadDragInstalled=false;
+let squadDragState=null,squadDragInstalled=false,squadTapSelection=null,suppressSquadClickUntil=0;
+function applySquadDrop(state,target){
+ if(!state||!target)return false;
+ const cid=+$("tacticsClub").value;if(!cid)return false;
+ const xi=(clubStartingXIs[cid]||[]).slice();while(xi.length<11)xi.push("");
+ if(target.classList.contains("xi-card")){
+  const to=Number(target.dataset.squadSlot);if(!Number.isInteger(to))return false;
+  if(state.fromSlot===null){const old=xi.indexOf(state.playerId);if(old>=0)xi[old]="";xi[to]=state.playerId;}
+  else if(state.fromSlot!==to){const displaced=xi[to]||"";xi[to]=state.playerId;xi[state.fromSlot]=displaced;}
+  else return false;
+ }else if(target.classList.contains("xi-bench-card")){
+  if(state.fromSlot===null)return false;
+  const benchId=String(target.dataset.playerId||"");if(!benchId)return false;
+  xi[state.fromSlot]=benchId;
+ }else return false;
+ clubStartingXIs[cid]=xi;
+ if(+$("teamA").value===cid)lineups.A=lineupObjectForClub(cid);
+ if(+$("teamB").value===cid)lineups.B=lineupObjectForClub(cid);
+ save();renderClubXIEditor();renderClubRoster(cid);renderClubs();
+ return true;
+}
 function installSquadDragDrop(){
  if(squadDragInstalled)return;squadDragInstalled=true;
  document.addEventListener("pointerdown",e=>{
-  const card=e.target.closest("#clubPitch .xi-card,#clubBench .xi-bench-card");if(!card)return;
+  if(e.pointerType==="mouse"&&e.button!==0)return;
+  const card=e.target.closest("#clubPitch .xi-card,#clubBench .xi-bench-card");if(!card||e.target.closest("select"))return;
   const pid=card.dataset.playerId;if(!pid)return;
-  squadDragState={playerId:String(pid),fromSlot:card.dataset.squadSlot!==undefined?Number(card.dataset.squadSlot):null,pointerId:e.pointerId};
+  e.preventDefault();
+  squadDragState={playerId:String(pid),fromSlot:card.dataset.squadSlot!==undefined?Number(card.dataset.squadSlot):null,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,moved:false};
   card.classList.add("squad-dragging");
+ });
+ document.addEventListener("pointermove",e=>{
+  if(!squadDragState||squadDragState.pointerId!==e.pointerId)return;
+  if(Math.hypot(e.clientX-squadDragState.startX,e.clientY-squadDragState.startY)>8)squadDragState.moved=true;
  });
  document.addEventListener("pointerup",e=>{
   if(!squadDragState)return;
   const state=squadDragState;squadDragState=null;
   document.querySelectorAll(".squad-dragging").forEach(x=>x.classList.remove("squad-dragging"));
   if(state.pointerId!==e.pointerId)return;
-  const target=e.target.closest("#clubPitch .xi-card,#clubBench .xi-bench-card");if(!target)return;
-  const cid=+$("tacticsClub").value,xi=(clubStartingXIs[cid]||[]).slice();while(xi.length<11)xi.push("");
-  if(target.classList.contains("xi-card")){
-   const to=Number(target.dataset.squadSlot);if(!Number.isInteger(to))return;
-   if(state.fromSlot===null){xi[to]=state.playerId;}
-   else if(state.fromSlot!==to){const displaced=xi[to]||"";xi[to]=state.playerId;xi[state.fromSlot]=displaced;}
-   else return;
-  }else{
-   if(state.fromSlot===null)return;
-   const benchId=String(target.dataset.playerId||"");if(!benchId)return;
-   xi[state.fromSlot]=benchId;
+  if(!state.moved)return;
+  suppressSquadClickUntil=Date.now()+500;
+  const under=document.elementFromPoint(e.clientX,e.clientY);
+  const target=under?.closest("#clubPitch .xi-card,#clubBench .xi-bench-card");
+  applySquadDrop(state,target);
+ });
+ document.addEventListener("click",e=>{
+  const card=e.target.closest("#clubPitch .xi-card,#clubBench .xi-bench-card");
+  if(!card||e.target.closest("select")||Date.now()<suppressSquadClickUntil)return;
+  const pid=card.dataset.playerId;if(!pid)return;
+  const clicked={playerId:String(pid),fromSlot:card.dataset.squadSlot!==undefined?Number(card.dataset.squadSlot):null};
+  if(!squadTapSelection){
+   squadTapSelection=clicked;document.querySelectorAll(".squad-tap-selected").forEach(x=>x.classList.remove("squad-tap-selected"));card.classList.add("squad-tap-selected");
+   $("clubXISaved").textContent="Игрок выбран. Нажми на нужную позицию или игрока на скамейке, чтобы переместить его.";
+   return;
   }
-  clubStartingXIs[cid]=xi;
-  if(+$("teamA").value===cid)lineups.A=lineupObjectForClub(cid);
-  if(+$("teamB").value===cid)lineups.B=lineupObjectForClub(cid);
-  save();renderClubXIEditor();renderClubRoster(cid);
+  const previous=squadTapSelection;squadTapSelection=null;document.querySelectorAll(".squad-tap-selected").forEach(x=>x.classList.remove("squad-tap-selected"));
+  if(previous.playerId!==clicked.playerId)applySquadDrop(previous,card);
  });
  document.addEventListener("pointercancel",()=>{squadDragState=null;document.querySelectorAll(".squad-dragging").forEach(x=>x.classList.remove("squad-dragging"));});
 }
