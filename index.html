@@ -698,7 +698,7 @@ function fastForwardDomesticCupRound(){
  const round=+$("cupRound").value||1,fs=seasonData.fixtures.filter(f=>f.league===activeDomesticCup&&f.stage==="cup"&&f.round===round&&!f.played);
  if(!fs.length){alert("В выбранном раунде нет доступных матчей.");return;}
  if(!confirm("Промотать "+(["","четвертьфиналы","полуфиналы","финал"][round])+" турнира "+activeDomesticCup+"?"))return;
- fs.forEach(seasonSimFixture);ensureDomesticCupStage(activeDomesticCup);save();renderDomesticCup();alert("Раунд кубка завершён.");
+ fs.forEach(seasonSimFixture);ensureDomesticCupStage(activeDomesticCup);const next=seasonData.fixtures.some(f=>f.league===activeDomesticCup&&f.stage==="cup"&&f.round===round+1);if(next&&round<3)$("cupRound").value=String(round+1);save();renderDomesticCup();alert(next&&round<3?"Раунд завершён! Открыты "+(["","","полуфиналы","финал"][round+1])+".":"Раунд кубка завершён.");
 }
 function selectLeagueCategory(key){
  const domestic=$("domesticComp"),ucl=$("uclPanel"),cup=$("domesticCupPanel");
@@ -818,7 +818,7 @@ function autoAdvanceCompletedRound(completedLeague=null){
  const uclVisible=$("uclPanel")&&$("uclPanel").style.display!=="none";
  const cupVisible=$("domesticCupPanel")&&$("domesticCupPanel").style.display!=="none";
  const league=completedLeague||(uclVisible?activeEuroCompetition:cupVisible?activeDomesticCup:$("seasonLeague")?.value);
- if(String(league||"").startsWith("Кубок ")){const sel=$("cupRound");if(sel){const round=+sel.value||1,fs=seasonData.fixtures.filter(f=>f.league===league&&f.round===round);if(fs.length&&fs.every(f=>f.played)&&round<3){ensureDomesticCupStage(league);sel.value=String(round+1);renderDomesticCup();}}return;}
+ if(String(league||"").startsWith("Кубок ")){const sel=$("cupRound");if(sel){const round=+sel.value||1;ensureDomesticCupStage(league);const fs=seasonData.fixtures.filter(f=>f.league===league&&f.stage==="cup"&&f.round===round);if(fs.length&&fs.every(f=>f.played)&&round<3){ensureDomesticCupStage(league);const next=seasonData.fixtures.some(f=>f.league===league&&f.stage==="cup"&&f.round===round+1);if(next){sel.value=String(round+1);save();renderDomesticCup();}}}return;}
  if(["Лига чемпионов","Лига Европы","Лига конференций"].includes(league)){
   const sel=$("uclRound");if(!sel)return;const round=+sel.value||1;
   const fs=seasonData.fixtures.filter(f=>f.league===league&&f.round===round);
