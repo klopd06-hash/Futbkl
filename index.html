@@ -108,7 +108,7 @@
  </div>
 </section></main>
 <div class="modal" id="playerModal"><div class="modalbox"><div class="row between"><h2 id="modalHeading">Новый игрок</h2><button onclick="closeModal()">✕</button></div><input type="hidden" id="editId"><label>Имя футболиста</label><input id="fName" placeholder="Имя и фамилия"><div class="formgrid"><div><label>Группа позиции</label><select id="fPos"><option>Вратарь</option><option>Защитник</option><option>Полузащитник</option><option>Нападающий</option></select></div><div><label>Точная позиция</label><select id="fPosCode"><option value="GK">GK — Вратарь</option><option value="CB">CB — Центральный защитник</option><option value="LB">LB — Левый защитник</option><option value="RB">RB — Правый защитник</option><option value="LWB">LWB — Левый латераль</option><option value="RWB">RWB — Правый латераль</option><option value="CDM">CDM — Опорный полузащитник</option><option value="CM">CM — Центральный полузащитник</option><option value="CAM">CAM — Атакующий полузащитник</option><option value="LM">LM — Левый полузащитник</option><option value="RM">RM — Правый полузащитник</option><option value="LW">LW — Левый вингер</option><option value="RW">RW — Правый вингер</option><option value="CF">CF — Оттянутый нападающий</option><option value="ST">ST — Центральный нападающий</option></select></div><div><label>Общий рейтинг OVR</label><input id="fOvr" type="number" min="1" max="99" value="75"></div><div><label>Возраст</label><input id="fAge" type="number" min="15" max="50" value="24"></div><div><label>Клуб</label><select id="fClub"></select></div></div><h2 style="margin-top:15px">Характеристики FC</h2><div class="formgrid" id="attrs"></div><div class="row" style="margin-top:15px"><button class="primary" onclick="savePlayer()">Сохранить</button><button onclick="closeModal()">Отмена</button></div></div></div>
-<div class="modal" id="liveMatchModal"><div class="modalbox live-match-box"><div class="row between"><div><div class="pill">LIVE MATCH</div><div class="tiny" id="liveMatchMinute" style="margin-top:7px">ПОДГОТОВКА</div></div><button onclick="closeLiveMatch()">✕</button></div><div class="live-score-head"><div id="liveHomeName">Команда А</div><div class="score" id="liveScore">0 : 0</div><div id="liveAwayName">Команда Б</div></div><div class="live-odds" id="liveOdds"></div><div class="row between"><b>Ход матча</b><button class="primary" id="skipMatchBtn" onclick="skipLiveMatch()">⏭ Завершить матч быстро</button></div><div class="live-progress"><i id="liveProgress"></i></div><div id="liveFeed" class="live-feed"><div class="muted">Судья готов дать стартовый свисток…</div></div><div id="liveFinal" style="display:none;margin-top:12px"></div><div class="row" id="liveCloseRow" style="display:none;margin-top:12px"><button class="primary" onclick="closeLiveMatch()">Закрыть матч</button></div></div></div>\n<script>
+<div class="modal" id="liveMatchModal"><div class="modalbox live-match-box"><div class="row between"><div><div class="pill">LIVE MATCH</div><div class="tiny" id="liveMatchMinute" style="margin-top:7px">ПОДГОТОВКА</div></div><button onclick="closeLiveMatch()">✕</button></div><div class="live-score-head"><div id="liveHomeName">Команда А</div><div class="score" id="liveScore">0 : 0</div><div id="liveAwayName">Команда Б</div></div><div class="live-odds" id="liveOdds"></div><div class="row between"><b>Ход матча</b><button class="primary" id="skipMatchBtn" onclick="skipLiveMatch()">⏭ Завершить матч быстро</button></div><div class="live-progress"><i id="liveProgress"></i></div><div id="liveFeed" class="live-feed"><div class="muted">Судья готов дать стартовый свисток…</div></div><div id="liveFinal" style="display:none;margin-top:12px"></div><div class="row" id="liveCloseRow" style="display:none;margin-top:12px"><button class="primary" id="liveCloseButton" onclick="closeLiveMatch()">Закрыть матч</button></div></div></div>\n<script>
 const leagueData=[["Premier League",["Arsenal","Manchester City","Liverpool","Chelsea","Manchester United","Tottenham","Newcastle United","Aston Villa"]],["La Liga",["Real Madrid","Barcelona","Atlético Madrid","Athletic Club","Real Sociedad","Villarreal","Real Betis","Sevilla"]],["Serie A",["Inter","AC Milan","Juventus","Napoli","Roma","Atalanta","Lazio","Fiorentina"]],["Bundesliga",["Bayern Munich","Borussia Dortmund","Bayer Leverkusen","RB Leipzig","Stuttgart","Eintracht Frankfurt","Freiburg","Wolfsburg"]],["Ligue 1",["PSG","Marseille","Monaco","Lille","Lyon","Nice","Rennes","Lens"]]];
 const clubs=leagueData.flatMap((x,i)=>x[1].map((name,j)=>({id:i*8+j+1,name,league:x[0],base:76+(7-j)%4})));
 const attrKeys=["PAC","SHO","PAS","DRI","DEF","PHY"], attrNames={PAC:"Скорость",SHO:"Удар",PAS:"Пас",DRI:"Дриблинг",DEF:"Защита",PHY:"Физика"};
@@ -579,12 +579,11 @@ function seasonSimFixture(fx){
  seasonData.results.push(m);matches.unshift(m);
 }
 function simulateSeasonRound(){
- if(!seasonData){alert("Сначала создай новый сезон.");return;}
+ if(!seasonData){alert("Сначала создай сезон.");return;}
  const league=$("seasonLeague").value,round=+$("seasonRound").value;
  const todo=seasonData.fixtures.filter(f=>f.league===league&&f.round===round&&!f.played);
  if(!todo.length){alert("В выбранном туре нет несыгранных матчей.");return;}
- todo.forEach(seasonSimFixture);seasonData.currentRound=Math.max(seasonData.currentRound,round);
- save();renderSeason();alert("Тур "+round+" завершён. Сыграно матчей: "+todo.length+".");
+ startCompetitionQueue(todo);
 }
 function simulateSeasonAll(){
  if(!seasonData){alert("Сначала создай новый сезон.");return;}
@@ -647,10 +646,10 @@ function renderChampions(){
  $("uclParticipants").innerHTML=(seasonData?.uclTeams||[]).map(id=>'<span class="pill" style="display:inline-block;margin:3px">'+club(id).name+' · '+club(id).league+'</span>').join("")||"Участники появятся после создания сезона.";
 }
 function simulateChampionsRound(){
- if(!seasonData){alert("Сначала создай новый сезон.");return;}
+ if(!seasonData){alert("Сначала создай сезон.");return;}
  const round=+$("uclRound").value||1,fs=seasonData.fixtures.filter(f=>f.league==="Лига чемпионов"&&f.round===round&&!f.played);
  if(!fs.length){alert("В выбранном туре нет несыгранных матчей.");return;}
- fs.forEach(seasonSimFixture);save();renderChampions();alert("Тур Лиги чемпионов завершён: "+fs.length+" матчей.");
+ startCompetitionQueue(fs);
 }
 function simulateChampionsAll(){
  if(!seasonData){alert("Сначала создай новый сезон.");return;}
@@ -665,7 +664,21 @@ function exportSeason(){
 }
 
 
-let liveMatchState=null,liveMatchTimer=null;
+let liveMatchState=null,liveMatchTimer=null,competitionMatchQueue=[];
+function startCompetitionQueue(fixtures){
+ if(liveMatchState&&!liveMatchState.finished){alert("Сначала заверши текущий матч.");return;}
+ competitionMatchQueue=fixtures.slice();
+ startNextCompetitionMatch();
+}
+function startNextCompetitionMatch(){
+ if(!competitionMatchQueue.length){
+  renderSeason();renderChampions();
+  alert("Все матчи выбранного тура завершены. Результаты и таблицы обновлены.");
+  return;
+ }
+ const fx=competitionMatchQueue.shift();
+ startLiveMatch(fx.home,fx.away,"normal",null,fx);
+}
 function liveClamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function liveTeamData(cid,side){
  const formation=clubFormations[cid]||"4-3-3",roles=formations[formation]||formations["4-3-3"],xi=(clubStartingXIs[cid]||[]).slice(0,11);
@@ -752,30 +765,43 @@ function livePaint(){
  $("liveFeed").innerHTML=shown.map(e=>'<div class="live-event '+(e.goal?"goal":"")+'"><b>'+e.minute+"'</b> · "+(e.side==="A"?st.A.name:st.B.name)+" — "+e.type+(e.detail?" · "+e.detail:"")+'</div>').join("")||'<div class="muted">Пока команды присматриваются друг к другу…</div>';
  $("liveFeed").scrollTop=$("liveFeed").scrollHeight;
 }
-function startLiveMatch(a,b,variance,target){
+function startLiveMatch(a,b,variance,target,competitionFixture=null){
  if(liveMatchTimer){clearInterval(liveMatchTimer);liveMatchTimer=null}
  const A=liveTeamData(a,"A"),B=liveTeamData(b,"B");
  if(A.squad.length!==11||B.squad.length!==11){alert("В стартовом составе каждого клуба должно быть 11 игроков. Проверь сохранённые составы.");return}
- liveMatchState={A,B,variance,target,minute:0,events:[],pending:[],players:{},finished:false,odds:null};
+ liveMatchState={A,B,variance,target,competitionFixture,minute:0,events:[],pending:[],players:{},finished:false,odds:null};
  livePrepareEvents();
  $("liveHomeName").textContent=A.name;$("liveAwayName").textContent=B.name;
  $("liveOdds").innerHTML='<div><b>'+liveMatchState.odds.home+'%</b><span>Победа '+A.name+'</span></div><div><b>'+liveMatchState.odds.draw+'%</b><span>Ничья</span></div><div><b>'+liveMatchState.odds.away+'%</b><span>Победа '+B.name+'</span></div>';
- $("liveScore").textContent="0 : 0";$("liveFeed").innerHTML="";$("liveFinal").style.display="none";$("liveCloseRow").style.display="none";$("skipMatchBtn").style.display="inline-block";
+ $("liveScore").textContent="0 : 0";$("liveFeed").innerHTML="";$("liveFinal").style.display="none";$("liveCloseRow").style.display="none";$("liveCloseButton").textContent="Закрыть матч";$("skipMatchBtn").style.display="inline-block";
  $("liveMatchModal").classList.add("show");livePaint();
  liveMatchTimer=setInterval(()=>{if(!liveMatchState||liveMatchState.finished)return;liveMatchState.minute++;liveAdvanceMinute();livePaint();if(liveMatchState.minute>=90)finishLiveMatch()},1500);
 }
 function finishLiveMatch(){
  const st=liveMatchState;if(!st||st.finished)return;st.finished=true;if(liveMatchTimer){clearInterval(liveMatchTimer);liveMatchTimer=null}
  st.minute=90;livePaint();$("skipMatchBtn").style.display="none";
- const m={id:Date.now(),a:st.A.name,b:st.B.name,ga:st.A.goals,gb:st.B.goals,date:new Date().toLocaleString("ru-RU"),events:st.events.map(e=>({minute:e.minute,side:e.side,scorer:e.goal?e.detail.split(" (ассист:")[0]:e.type,assist:e.goal?(e.detail.match(/\(ассист: (.*?)\)$/)?.[1]||null):null,detail:e.detail,type:e.type})),pa:Math.round(st.A.power),pb:Math.round(st.B.power),players:st.players,teamStats:{A:st.A.stats,B:st.B.stats},odds:st.odds,engineVersion:3};
+ const fx=st.competitionFixture;
+ const m={id:Date.now(),fixtureId:fx?.id,a:st.A.name,b:st.B.name,ga:st.A.goals,gb:st.B.goals,date:new Date().toLocaleString("ru-RU"),events:st.events.map(e=>({minute:e.minute,side:e.side,scorer:e.goal?e.detail.split(" (ассист:")[0]:e.type,assist:e.goal?(e.detail.match(/\(ассист: (.*?)\)$/)?.[1]||null):null,detail:e.detail,type:e.type})),pa:Math.round(st.A.power),pb:Math.round(st.B.power),players:st.players,teamStats:{A:st.A.stats,B:st.B.stats},odds:st.odds,engineVersion:3,...(fx?{league:fx.league,round:fx.round,season:true,matchStats:{home:st.A.stats,away:st.B.stats}}:{})};
+ if(fx){fx.played=true;fx.result={ga:st.A.goals,gb:st.B.goals};seasonData.results.push(m);seasonData.currentRound=Math.max(seasonData.currentRound||1,fx.round||1);}
  matches.unshift(m);lastMatch=m;save();renderResult(m);updateAll();
  $("liveFinal").style.display="block";
  $("liveFinal").innerHTML='<div class="pill">ИТОГОВАЯ СТАТИСТИКА</div><div class="live-final-stats"><div><b>'+st.A.stats.shots+'</b>Удары · '+st.B.stats.shots+'</div><div><b>'+st.A.stats.corners+'</b>Угловые · '+st.B.stats.corners+'</div><div><b>'+st.A.stats.possession+'%</b>Владение · '+st.B.stats.possession+'%</div><div><b>'+st.A.stats.onTarget+'</b>В створ · '+st.B.stats.onTarget+'</div><div><b>'+st.A.stats.xg+'</b>xG · '+st.B.stats.xg+'</div><div><b>'+st.odds.home+' / '+st.odds.draw+' / '+st.odds.away+'</b>Шансы до матча</div></div>';
  $("liveCloseRow").style.display="flex";
+ $("liveCloseButton").textContent=competitionMatchQueue.length?"Следующий матч ("+competitionMatchQueue.length+" осталось)":"Закрыть матч";
  if(st.target&&$(st.target))$(st.target).innerHTML=$("result").innerHTML;
+ if(st.competitionFixture){renderSeason();renderChampions();}
 }
 function skipLiveMatch(){const st=liveMatchState;if(!st||st.finished)return;while(st.minute<90){st.minute++;liveAdvanceMinute()}finishLiveMatch()}
-function closeLiveMatch(){if(liveMatchState&&!liveMatchState.finished){if(!confirm("Матч ещё идёт. Закрыть и отменить его без сохранения результата?"))return;if(liveMatchTimer){clearInterval(liveMatchTimer);liveMatchTimer=null}liveMatchState=null}$("liveMatchModal").classList.remove("show")}
+function closeLiveMatch(){
+ if(liveMatchState&&!liveMatchState.finished){
+  if(!confirm("Матч ещё идёт. Закрыть и отменить его без сохранения результата?"))return;
+  if(liveMatchTimer){clearInterval(liveMatchTimer);liveMatchTimer=null}
+  liveMatchState=null;competitionMatchQueue=[];$("liveMatchModal").classList.remove("show");return;
+ }
+ $("liveMatchModal").classList.remove("show");
+ if(competitionMatchQueue.length){startNextCompetitionMatch();return;}
+ renderSeason();renderChampions();
+}
 
 bootStorage().catch(e=>{console.error(e);alert("Не удалось открыть хранилище браузера: "+e.message)});
 </script></body></html>
