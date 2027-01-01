@@ -52,7 +52,7 @@ if(!Array.isArray(careerSlots)||careerSlots.length!==5){
 const $=id=>document.getElementById(id), club=id=>clubs.find(c=>c.id==id)||({id:0,name:"Свободные агенты",league:"Свободные агенты",base:0}), player=id=>players.find(p=>String(p.id)===String(id));
 function save(){
  localStorage.setItem("frp2_players",JSON.stringify(players));localStorage.setItem("frp2_matches",JSON.stringify(matches));
- careerSlots[activeCareerSlot]={...careerSlots[activeCareerSlot],players:JSON.parse(JSON.stringify(players)),matches:JSON.parse(JSON.stringify(matches)),updated:new Date().toISOString()};
+ careerSlots[activeCareerSlot]={...careerSlots[activeCareerSlot],players:JSON.parse(JSON.stringify(players)),matches:JSON.parse(JSON.stringify(matches)),season:seasonData?JSON.parse(JSON.stringify(seasonData)):null,updated:new Date().toISOString()};
  localStorage.setItem("frp2_slots",JSON.stringify(careerSlots));updateAll();renderCareerSlots();
 }
 function tab(id){document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("active",s.id===id));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));if(id==="data")renderCareerSlots();}
