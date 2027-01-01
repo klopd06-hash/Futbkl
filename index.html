@@ -798,7 +798,7 @@ function liveTeamData(cid,side){
  return {cid,side,name:club(cid).name,formation,squad,power:avg("effectiveOvr"),mid:avgField("PAS"),attack,defence,keeper:gk?gk.e.DEF:60,goals:0,stats:{shots:0,onTarget:0,corners:0,possession:0,xg:0}};
 }
 function playerGoalPositionFactor(p,role=""){
- const raw=String(role||p?.primaryPosition||p?.positionCode||p?.realPosition||p?.position||"").toUpperCase().replace(/\\s+/g,"");
+ const raw=String(role||p?.primaryPosition||p?.positionCode||p?.realPosition||p?.position||"").toUpperCase().replaceAll(" ","");
  const pos=String(p?.pos||"");
  if(["ВРТ","GK","GOALKEEPER","ВРАТАРЬ"].includes(raw)||pos==="Вратарь")return .02;
  if(["ФРВ","ST","CF","ЦФ","НАП","ЦЕНТРАЛЬНЫЙНАПАДАЮЩИЙ","НАПАДАЮЩИЙ"].includes(raw))return 2.25;
