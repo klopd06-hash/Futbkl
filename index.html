@@ -590,12 +590,26 @@ parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarse
    // Atalanta is listed as "Bergamo Calcio" in the FC27 dataset; map that alias above.
    // Verified transfer corrections for the 2026/27 season (source snapshot is stale).
    const clubIdByName=name=>clubs.find(c=>norm(c.name)===norm(name))?.id||0;
-   const transferOverrides={
-    enzofernandez:"Manchester City"
-   };
+   // Verified squad/transfer corrections cross-checked against current 2026/27 club squad lists.
+   // Source-club checks prevent similarly named players at other clubs being moved accidentally.
+   const transferCorrections=[
+    ["enzofernandez","chelsea","Manchester City"],
+    ["ilimanndiaye","everton","Manchester City"],
+    ["ayyoubbouaddi","losclille","Manchester City"],
+    ["allan","botafogo","Manchester City"],
+    ["nicogonzalez","manchestercity","Newcastle United"],
+    ["jackgrealish","manchestercity",""],
+    ["omarmarmoush","manchestercity","Tottenham"],
+    ["savinho","manchestercity","Tottenham"],
+    ["emilianomartinez","astonvilla","Chelsea"],
+    ["kendrypaez","riverplate","Chelsea"]
+   ];
    for(const p of mapped){
-    const targetName=transferOverrides[norm(p.name)];
-    if(targetName){const targetId=clubIdByName(targetName);if(targetId){p.club=targetId;p.realClub=targetName;p.transferCorrection="Verified 2026/27 transfer";}}
+    const correction=transferCorrections.find(([name,from])=>norm(p.name)===name&&norm(p.realClub)===from);
+    if(correction){
+     const [,from,targetName]=correction,targetId=targetName?clubIdByName(targetName):0;
+     p.club=targetId;p.realClub=targetName||"Everton (loan)";p.transferCorrection="Verified 2026/27 squad correction";
+    }
    }
    // Enzo Fernández is absent from the source snapshot; add him to City's current squad.
    if(!mapped.some(p=>norm(p.name)==="enzofernandez")){
@@ -627,10 +641,10 @@ parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarse
    clubStartingXIs={};
    clubs.forEach(c=>{clubStartingXIs[c.id]=bestClubXI(c.id)});
    save();renderPlayers();renderClubs();renderClubXIEditor();renderPicker();
-   const agents=players.filter(p=>!p.club||p.club===0).length;
+   const agents=players.filter(p=>!p.club||p.club===0).length;const correctedTransfers=mapped.filter(p=>p.transferCorrection).length;
    const byClub=clubs.map(c=>({name:c.name,count:players.filter(p=>p.club===c.id).length})); 
    const empty=byClub.filter(x=>!x.count).map(x=>x.name);
-   status.textContent=`База заменена. Игроков: ${players.length.toLocaleString("ru-RU")}. Свободные агенты: ${agents.toLocaleString("ru-RU")}. Аталанта: ${byClub.find(x=>x.name==="Atalanta")?.count||0}, Лацио: ${byClub.find(x=>x.name==="Lazio")?.count||0}, Манчестер Сити: ${byClub.find(x=>x.name==="Manchester City")?.count||0} игроков. Исправлено переходов: ${players.filter(p=>p.transferCorrection).length}. Клубов с игроками: ${byClub.filter(x=>x.count).length}/40.${empty.length?` Пустые клубы: ${empty.join(", ")}.`:""} История матчей и настройки сохранены.`;
+   status.textContent=`База заменена. Игроков: ${players.length.toLocaleString("ru-RU")}. Свободные агенты: ${agents.toLocaleString("ru-RU")}. Исправлено переходов: ${correctedTransfers}. Аталанта: ${byClub.find(x=>x.name==="Atalanta")?.count||0}, Лацио: ${byClub.find(x=>x.name==="Lazio")?.count||0}, Манчестер Сити: ${byClub.find(x=>x.name==="Manchester City")?.count||0} игроков. Исправлено переходов: ${players.filter(p=>p.transferCorrection).length}. Клубов с игроками: ${byClub.filter(x=>x.count).length}/40.${empty.length?` Пустые клубы: ${empty.join(", ")}.`:""} История матчей и настройки сохранены.`;
   }catch(e){status.textContent="Ошибка импорта: "+e.message;alert("Не удалось импортировать базу: "+e.message);}
   finally{btn.disabled=false;}
  };
