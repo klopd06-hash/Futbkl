@@ -541,10 +541,6 @@ function ensureEuropeanQualification(){
   }
   return false;
  }
- const already=seasonData.fixtures.some(f=>euroNames.includes(f.league));
- if(already&&seasonData.euroTeams?.ucl?.length===10&&seasonData.euroTeams?.uel?.length===10&&seasonData.euroTeams?.uecl?.length===10)return true;
- if((seasonData.results||[]).some(m=>euroNames.includes(m.league)))return true;
- seasonData.fixtures=seasonData.fixtures.filter(f=>!euroNames.includes(f.league));
  const qualified={ucl:[],uel:[],uecl:[]};
  leagueData.forEach(entry=>{
   const ranking=rankDomesticClubs(entry[0]);
@@ -552,6 +548,11 @@ function ensureEuropeanQualification(){
   qualified.uel.push(...ranking.slice(2,4).map(x=>x.id));
   qualified.uecl.push(...ranking.slice(4,6).map(x=>x.id));
  });
+ const already=seasonData.fixtures.some(f=>euroNames.includes(f.league));
+ const same=Object.keys(qualified).every(k=>JSON.stringify((seasonData.euroTeams?.[k]||[]).slice().sort())===JSON.stringify(qualified[k].slice().sort()));
+ if(already&&same&&Object.keys(qualified).every(k=>qualified[k].length===10))return true;
+ if((seasonData.results||[]).some(m=>euroNames.includes(m.league)))return true;
+ seasonData.fixtures=seasonData.fixtures.filter(f=>!euroNames.includes(f.league));
  const names={ucl:"Лига чемпионов",uel:"Лига Европы",uecl:"Лига конференций"};
  Object.keys(names).forEach(k=>seasonData.fixtures.push(...makeDoubleRoundFixtures(qualified[k],names[k])));
  seasonData.euroTeams=qualified;seasonData.uclTeams=qualified.ucl;save();
