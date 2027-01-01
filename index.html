@@ -562,7 +562,7 @@ function seasonSimFixture(fx){
  function score(roster,g,side){
   for(let n=0;n<g;n++){
    const pool=roster.filter(p=>p.pos!=="Вратарь");if(!pool.length)continue;
-   const scorer=pool[Math.floor(Math.random()*pool.length)];stats[scorer.id].goals++;
+   const scorer=weightedGoalPick(pool,p=>p,p=>p.primaryPosition||p.positionCode||p.realPosition||p.position||"");if(!scorer)continue;stats[scorer.id].goals++;
    let assist=null;if(pool.length>1&&Math.random()<.76){const choices=pool.filter(p=>p.id!==scorer.id);assist=choices[Math.floor(Math.random()*choices.length)];stats[assist.id].assists++;}
    events.push({side,minute:Math.floor(Math.random()*90)+1,scorer:scorer.name,assist:assist?.name||null});
   }
@@ -797,7 +797,32 @@ function liveTeamData(cid,side){
  const defence=field.length?field.reduce((n,x)=>n+((x.e.DEF||60)*.55+(x.e.PHY||60)*.25+(x.e.PAC||60)*.2),0)/field.length:60;
  return {cid,side,name:club(cid).name,formation,squad,power:avg("effectiveOvr"),mid:avgField("PAS"),attack,defence,keeper:gk?gk.e.DEF:60,goals:0,stats:{shots:0,onTarget:0,corners:0,possession:0,xg:0}};
 }
-function livePickScorer(team){const pool=team.squad.filter(x=>x.role!=="ВРТ");if(!pool.length)return team.squad[0];const weights=pool.map(x=>Math.max(1,(x.e.SHO||60)*.65+(x.e.DRI||60)*.2+(x.e.ovr||60)*.15));let r=Math.random()*weights.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){r-=weights[i];if(r<=0)return pool[i]}return pool[0]}
+function playerGoalPositionFactor(p,role=""){
+ const raw=String(role||p?.primaryPosition||p?.positionCode||p?.realPosition||p?.position||"").toUpperCase().replace(/\\s+/g,"");
+ const pos=String(p?.pos||"");
+ if(["ВРТ","GK","GOALKEEPER","ВРАТАРЬ"].includes(raw)||pos==="Вратарь")return .02;
+ if(["ФРВ","ST","CF","ЦФ","НАП","ЦЕНТРАЛЬНЫЙНАПАДАЮЩИЙ","НАПАДАЮЩИЙ"].includes(raw))return 2.25;
+ if(["ЛВ","ПВ","LW","RW","LWF","RWF","LF","RF","ВИНГЕР"].includes(raw))return 1.7;
+ if(["ЦАП","CAM","AM","АТАКУЮЩИЙПОЛУЗАЩИТНИК"].includes(raw))return 1.35;
+ if(["ЦОП","CDM","DM","ОПОРНЫЙПОЛУЗАЩИТНИК"].includes(raw))return .72;
+ if(["ЦП","CM","LM","RM","ЛП","ПП","ПОЛУЗАЩИТНИК"].includes(raw))return .95;
+ if(["ЛЗ","ПЗ","ЦЗ","LB","RB","CB","LWB","RWB","ЛЦЗ","ПЦЗ"].includes(raw))return .38;
+ if(pos==="Нападающий")return 1.8;
+ if(pos==="Полузащитник")return .95;
+ if(pos==="Защитник")return .38;
+ return 1;
+}
+function weightedGoalPick(pool,getPlayer,getRole){
+ if(!pool.length)return null;
+ const weights=pool.map(x=>{const p=getPlayer(x),e=x.e||p||{};const factor=playerGoalPositionFactor(p,getRole(x));return Math.max(.1,((Number(e.SHO)||60)*.62+(Number(e.DRI)||60)*.16+(Number(e.PAC)||60)*.08+(Number(e.ovr)||Number(p?.ovr)||60)*.14)*factor)});
+ let r=Math.random()*weights.reduce((a,b)=>a+b,0);
+ for(let i=0;i<pool.length;i++){r-=weights[i];if(r<=0)return pool[i]}
+ return pool[pool.length-1];
+}
+function livePickScorer(team){
+ const pool=team.squad.filter(x=>x.role!=="ВРТ");
+ return weightedGoalPick(pool,x=>x.p,x=>x.role)||team.squad[0];
+}
 function liveAddEvent(minute,side,type,detail,goal=false){
  const t=side==="A"?liveMatchState.A:liveMatchState.B;
  liveMatchState.events.push({minute,side,type,detail,goal});
