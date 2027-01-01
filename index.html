@@ -158,14 +158,14 @@ function importFC27CSV(){
    if(!rows.length||!rows[0].gender)throw new Error("В CSV не найдена колонка gender. Скачай исходный players.csv из указанного источника.");
    const norm=s=>(s||"").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
    const aliases={
-    manchestercity:"manchestercity",manchesterunited:"manchesterunited",manchesterutd:"manchesterunited",tottenhamhotspur:"tottenham",tottenham:"tottenham",
+    manchestercity:"manchestercity",manchesterunited:"manchesterunited",manchesterunitedfc:"manchesterunited",manchesterutd:"manchesterunited",manutd:"manchesterunited",manunited:"manchesterunited",tottenhamhotspur:"tottenham",tottenhamhotspurfc:"tottenham",tottenham:"tottenham",newcastleutd:"newcastleunited",newcastleunitedfc:"newcastleunited",newcastleunited:"newcastleunited",
 lombardiafc:"inter",fcinternazionalemilano:"inter",internazionalemilano:"inter",intermilan:"inter",inter:"inter",
     athleticbilbao:"athleticclub",atleticodemadrid:"atleticomadrid",internazionale:"inter",fcinternazionale:"inter",
     parissaintgermain:"psg",parissaintgermainfc:"psg",bayernmunchen:"bayernmunich",bayer04leverkusen:"bayerleverkusen",
     rbleipzig:"rbleipzig",vfbstuttgart:"stuttgart",fcbayernmunchen:"bayernmunich","fc bayern":"bayernmunich",leverkusen:"bayerleverkusen",frankfurt:"eintrachtfrankfurt",vflwolfsburg:"wolfsburg",parissg:"psg",
 milan:"acmilan",acmilan:"acmilan",associazione_calcio_milan:"acmilan",losclille:"lille",ogcnice:"nice",rclens:"lens",sevillafc:"sevilla",villarrealcf:"villarreal",asmonaco:"monaco",asroma:"roma",sscnapoli:"napoli","milano fc":"acmilan",realbetisbalompie:"realbetis",olympiquedemarseille:"marseille",
-    olympiquelyonnais:"lyon",asmonaco:"monaco",losclille:"lille",ogcnice:"nice",staderennais:"rennes",
-    rclens:"lens",asroma:"roma","ss lazio":"lazio",acffiorentina:"fiorentina",sscnapoli:"napoli",
+    olympiquelyonnais:"lyon",olympiquelyon:"lyon",ol:"lyon",asmonaco:"monaco",losclille:"lille",ogcnice:"nice",staderennais:"rennes",staderennaisfc:"rennes",rennesfc:"rennes",
+    rclens:"lens",asroma:"roma","ss lazio":"lazio",sslazio:"lazio",laziospa:"lazio",atalantabc:"atalanta",atalantabc1907:"atalanta",atalantabergamasca:"atalanta",olympiquemarseille:"marseille",om:"marseille",acffiorentina:"fiorentina",sscnapoli:"napoli",
     juventusfc:"juventus",chelseafc:"chelsea",arsenalfc:"arsenal",liverpoolfc:"liverpool",
     realmadridcf:"realmadrid",fcbarcelona:"barcelona",sevillafc:"sevilla",villarrealcf:"villarreal",
     scfreiburg:"freiburg",borussiadortmund:"borussiadortmund"
