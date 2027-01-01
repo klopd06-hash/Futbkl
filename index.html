@@ -92,7 +92,7 @@
  <div class="notice">Сезон независим от обычных товарищеских матчей. Для автоматической симуляции используются лучшие доступные 11 футболистов каждого клуба. Ручные составы и результаты обычных матчей не изменяются.</div>
  <div class="grid"><div class="card"><label>Лига</label><select id="seasonLeague" onchange="renderSeason()"></select></div><div class="card"><label>Тур</label><select id="seasonRound" onchange="renderSeason()"></select></div></div>
  <div id="seasonSummary" class="grid" style="margin:12px 0"></div>
- <div class="row" style="margin:10px 0"><button class="primary" onclick="simulateSeasonRound()">⚽ Симулировать выбранный тур</button><button onclick="simulateSeasonAll()">Симулировать весь сезон</button><button onclick="exportSeason()">Экспорт сезона</button></div>
+ <div class="row" style="margin:10px 0"><button class="primary" onclick="simulateSeasonRound()">⚽ Сыграть тур с трансляцией</button><button onclick="fastForwardSeasonRound()">⏩ Промотать тур</button><button onclick="simulateSeasonAll()">⏩ Промотать сезон лиги</button><button onclick="exportSeason()">Экспорт сезона</button></div>
  <h2>Турнирная таблица</h2><div class="card scroll"><table><thead><tr><th>#</th><th>Клуб</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>ЗМ</th><th>ПМ</th><th>РМ</th><th>О</th></tr></thead><tbody id="seasonTable"></tbody></table></div>
  <h2 style="margin-top:18px">Календарь и результаты</h2><div class="card scroll"><table><thead><tr><th>Матч</th><th>Результат</th><th>Статус</th></tr></thead><tbody id="seasonFixtures"></tbody></table></div>
  <div class="grid" style="margin-top:18px"><div><h2>Бомбардиры</h2><div class="card scroll"><table><thead><tr><th>Игрок</th><th>Клуб</th><th>Г</th></tr></thead><tbody id="seasonScorers"></tbody></table></div></div><div><h2>Ассистенты</h2><div class="card scroll"><table><thead><tr><th>Игрок</th><th>Клуб</th><th>А</th></tr></thead><tbody id="seasonAssists"></tbody></table></div></div></div>
@@ -100,7 +100,7 @@
  <div id="uclPanel" style="display:none">
   <div class="notice">Адаптация формата UEFA под 36 участников: единая таблица, 8 разных соперников, 4 домашних и 4 выездных матча. Первые 8 проходят напрямую в 1/8 финала, места 9–24 — в стыковой раунд.</div>
   <div class="grid" style="margin:12px 0"><div class="card"><label>Тур Лиги чемпионов</label><select id="uclRound" onchange="renderChampions()"></select></div><div class="card"><div class="muted">Участники</div><div class="stat" id="uclTeamsCount">36</div></div><div class="card"><div class="muted">Сыграно матчей</div><div class="stat" id="uclPlayed">0 / 144</div></div></div>
-  <div class="row" style="margin:10px 0"><button class="primary" onclick="simulateChampionsRound()">⚽ Симулировать выбранный тур</button><button onclick="simulateChampionsAll()">Симулировать все 8 туров</button></div>
+  <div class="row" style="margin:10px 0"><button class="primary" onclick="simulateChampionsRound()">⚽ Сыграть тур с трансляцией</button><button onclick="fastForwardChampionsRound()">⏩ Промотать тур</button><button onclick="simulateChampionsAll()">⏩ Промотать все 8 туров</button></div>
   <h2>Общая таблица Лиги чемпионов</h2><div class="card scroll"><table><thead><tr><th>#</th><th>Клуб</th><th>Лига</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>ЗМ</th><th>ПМ</th><th>РМ</th><th>О</th></tr></thead><tbody id="uclTable"></tbody></table></div>
   <h2 style="margin-top:18px">Календарь и результаты</h2><div class="card scroll"><table><thead><tr><th>Матч</th><th>Результат</th><th>Статус</th></tr></thead><tbody id="uclFixtures"></tbody></table></div>
   <div class="grid" style="margin-top:18px"><div><h2>Бомбардиры</h2><div class="card scroll"><table><thead><tr><th>Игрок</th><th>Клуб</th><th>Г</th></tr></thead><tbody id="uclScorers"></tbody></table></div></div><div><h2>Ассистенты</h2><div class="card scroll"><table><thead><tr><th>Игрок</th><th>Клуб</th><th>А</th></tr></thead><tbody id="uclAssists"></tbody></table></div></div></div>
@@ -574,7 +574,7 @@ function seasonSimFixture(fx){
   }
  }
  score(ha,hg,"A");score(aa,ag,"B");events.sort((a,b)=>a.minute-b.minute);
- const m={id:Date.now()+Math.random(),a:home.name,b:away.name,ga:hg,gb:ag,date:new Date().toLocaleString("ru-RU"),events,pa:Math.round(hp),pb:Math.round(ap),players:stats,league:fx.league,round:fx.round,season:true};
+ const m={id:Date.now()+Math.random(),fixtureId:fx.id,a:home.name,b:away.name,ga:hg,gb:ag,date:new Date().toLocaleString("ru-RU"),events,pa:Math.round(hp),pb:Math.round(ap),players:stats,league:fx.league,round:fx.round,season:true};
  fx.played=true;fx.result={ga:hg,gb:ag};
  seasonData.results.push(m);matches.unshift(m);
 }
@@ -597,12 +597,25 @@ function simulateSeasonRound(){
  if(!todo.length){alert("В выбранном туре нет несыгранных матчей.");return;}
  startCompetitionQueue(todo);
 }
+function fastForwardSeasonRound(){
+ if(!seasonData){alert("Сначала создай сезон.");return;}
+ if(liveMatchState&&!liveMatchState.finished){alert("Сначала заверши текущий матч.");return;}
+ const league=$("seasonLeague").value,round=+$("seasonRound").value;
+ const todo=seasonData.fixtures.filter(f=>f.league===league&&f.round===round&&!f.played);
+ if(!todo.length){alert("В выбранном туре нет несыгранных матчей.");return;}
+ if(!confirm("Промотать тур "+round+" лиги "+league+"? Все "+todo.length+" матча будут рассчитаны сразу."))return;
+ todo.forEach(seasonSimFixture);seasonData.currentRound=Math.max(seasonData.currentRound||1,round);
+ save();renderSeason();renderChampions();alert("Тур "+round+" завершён. Таблица и результаты обновлены.");
+}
 function simulateSeasonAll(){
- if(!seasonData){alert("Сначала создай новый сезон.");return;}
- const todo=seasonData.fixtures.filter(f=>f.league!=="Лига чемпионов"&&!f.played);
- if(!todo.length){alert("Все матчи пяти национальных лиг уже сыграны.");return;}
- if(!confirm("Симулировать все оставшиеся "+todo.length+" матчей пяти национальных лиг?"))return;
- todo.forEach(seasonSimFixture);seasonData.currentRound=14;save();renderSeason();alert("Национальные чемпионаты завершены!");
+ if(!seasonData){alert("Сначала создай сезон.");return;}
+ if(liveMatchState&&!liveMatchState.finished){alert("Сначала заверши текущий матч.");return;}
+ const league=$("seasonLeague").value;
+ const todo=seasonData.fixtures.filter(f=>f.league===league&&!f.played);
+ if(!todo.length){alert("Все матчи этой лиги уже сыграны.");return;}
+ if(!confirm("Промотать весь оставшийся сезон лиги "+league+"? Будет рассчитано "+todo.length+" матчей."))return;
+ todo.forEach(seasonSimFixture);seasonData.currentRound=14;
+ save();renderSeason();alert("Сезон лиги "+league+" завершён!");
 }
 function renderSeason(){
  const ls=$("seasonLeague");if(!ls)return;
@@ -662,6 +675,14 @@ function simulateChampionsRound(){
  const round=+$("uclRound").value||1,fs=seasonData.fixtures.filter(f=>f.league==="Лига чемпионов"&&f.round===round&&!f.played);
  if(!fs.length){alert("В выбранном туре нет несыгранных матчей.");return;}
  startCompetitionQueue(fs);
+}
+function fastForwardChampionsRound(){
+ if(!seasonData){alert("Сначала создай сезон.");return;}
+ if(liveMatchState&&!liveMatchState.finished){alert("Сначала заверши текущий матч.");return;}
+ const round=+$("uclRound").value||1,fs=seasonData.fixtures.filter(f=>f.league==="Лига чемпионов"&&f.round===round&&!f.played);
+ if(!fs.length){alert("В выбранном туре нет несыгранных матчей.");return;}
+ if(!confirm("Промотать тур "+round+" Лиги чемпионов? Все "+fs.length+" матча будут рассчитаны сразу."))return;
+ fs.forEach(seasonSimFixture);save();renderChampions();alert("Тур "+round+" Лиги чемпионов завершён.");
 }
 function simulateChampionsAll(){
  if(!seasonData){alert("Сначала создай новый сезон.");return;}
