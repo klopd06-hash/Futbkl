@@ -605,7 +605,7 @@ function fastForwardSeasonRound(){
  if(!todo.length){alert("В выбранном туре нет несыгранных матчей.");return;}
  if(!confirm("Промотать тур "+round+" лиги "+league+"? Все "+todo.length+" матча будут рассчитаны сразу."))return;
  todo.forEach(seasonSimFixture);seasonData.currentRound=Math.max(seasonData.currentRound||1,round);
- save();renderSeason();renderChampions();alert("Тур "+round+" завершён. Таблица и результаты обновлены.");
+ save();autoAdvanceCompletedRound();renderSeason();renderChampions();alert("Тур "+round+" завершён. Перешли к следующему туру, если он есть.");
 }
 function simulateSeasonAll(){
  if(!seasonData){alert("Сначала создай сезон.");return;}
@@ -682,7 +682,7 @@ function fastForwardChampionsRound(){
  const round=+$("uclRound").value||1,fs=seasonData.fixtures.filter(f=>f.league==="Лига чемпионов"&&f.round===round&&!f.played);
  if(!fs.length){alert("В выбранном туре нет несыгранных матчей.");return;}
  if(!confirm("Промотать тур "+round+" Лиги чемпионов? Все "+fs.length+" матча будут рассчитаны сразу."))return;
- fs.forEach(seasonSimFixture);save();renderChampions();alert("Тур "+round+" Лиги чемпионов завершён.");
+ fs.forEach(seasonSimFixture);save();autoAdvanceCompletedRound();renderChampions();alert("Тур "+round+" Лиги чемпионов завершён. Перешли к следующему туру, если он есть.");
 }
 function simulateChampionsAll(){
  if(!seasonData){alert("Сначала создай новый сезон.");return;}
@@ -698,6 +698,21 @@ function exportSeason(){
 
 
 let liveMatchState=null,liveMatchTimer=null,competitionMatchQueue=[];
+function autoAdvanceCompletedRound(){
+ if(!seasonData)return;
+ const uclVisible=$("uclPanel")&&$("uclPanel").style.display!=="none";
+ if(uclVisible){
+  const sel=$("uclRound");if(!sel)return;
+  const round=+sel.value||1;
+  const fs=seasonData.fixtures.filter(f=>f.league==="Лига чемпионов"&&f.round===round);
+  if(fs.length&&fs.every(f=>f.played)&&round<8){sel.value=String(round+1);renderChampions();}
+ }else{
+  const league=$("seasonLeague")?.value,sel=$("seasonRound");if(!league||!sel)return;
+  const round=+sel.value||1;
+  const fs=seasonData.fixtures.filter(f=>f.league===league&&f.round===round);
+  if(fs.length&&fs.every(f=>f.played)&&round<14){sel.value=String(round+1);renderSeason();}
+ }
+}
 function startCompetitionQueue(fixtures){
  if(liveMatchState&&!liveMatchState.finished){alert("Сначала заверши текущий матч.");return;}
  competitionMatchQueue=fixtures.slice();
@@ -705,8 +720,9 @@ function startCompetitionQueue(fixtures){
 }
 function startNextCompetitionMatch(){
  if(!competitionMatchQueue.length){
+  autoAdvanceCompletedRound();
   renderSeason();renderChampions();
-  alert("Все матчи выбранного тура завершены. Результаты и таблицы обновлены.");
+  alert("Все матчи выбранного тура завершены. Перешли к следующему туру, если он есть.");
   return;
  }
  const fx=competitionMatchQueue.shift();
