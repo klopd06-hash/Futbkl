@@ -100,7 +100,7 @@
 const leagueData=[["Premier League",["Arsenal","Manchester City","Liverpool","Chelsea","Manchester United","Tottenham","Newcastle United","Aston Villa"]],["La Liga",["Real Madrid","Barcelona","Atlético Madrid","Athletic Club","Real Sociedad","Villarreal","Real Betis","Sevilla"]],["Serie A",["Inter","AC Milan","Juventus","Napoli","Roma","Atalanta","Lazio","Fiorentina"]],["Bundesliga",["Bayern Munich","Borussia Dortmund","Bayer Leverkusen","RB Leipzig","Stuttgart","Eintracht Frankfurt","Freiburg","Wolfsburg"]],["Ligue 1",["PSG","Marseille","Monaco","Lille","Lyon","Nice","Rennes","Lens"]]];
 const clubs=leagueData.flatMap((x,i)=>x[1].map((name,j)=>({id:i*8+j+1,name,league:x[0],base:76+(7-j)%4})));
 const attrKeys=["PAC","SHO","PAS","DRI","DEF","PHY"], attrNames={PAC:"Скорость",SHO:"Удар",PAS:"Пас",DRI:"Дриблинг",DEF:"Защита",PHY:"Физика"};
-let players=[],matches=[],lineups={A:{},B:{}},editing="A",selectedSlot=null,lastMatch=null;
+let players=[],matches=[],lineups={A:{},B:{}},editing="A",selectedSlot=null,lastMatch=null,saveQueue=Promise.resolve();
 let playerPage=0;const PLAYERS_PER_PAGE=100;let activeCareerSlot=0;let seasonData=null;let clubFormations={},clubStartingXIs={},formationPresetVersion=0;
 let careerSlots=JSON.parse(localStorage.getItem("frp2_slots")||"null");
 if(!Array.isArray(careerSlots)||careerSlots.length!==5)careerSlots=Array.from({length:5},(_,i)=>({name:i===0?"Моя карьера":`Карьера ${i+1}`,playerCount:0,matchCount:0,updated:null,season:null}));
@@ -123,13 +123,14 @@ async function bootStorage(){
 }
 const $=id=>document.getElementById(id), club=id=>clubs.find(c=>c.id==id)||({id:0,name:"Свободные агенты",league:"Свободные агенты",base:0}), player=id=>players.find(p=>String(p.id)===String(id));
 function save(){
- const payload={players,matches,season:seasonData,clubFormations,clubStartingXIs,formationPresetVersion};
- dbSet("slot_"+activeCareerSlot,payload).catch(e=>{console.error(e);alert("Не удалось сохранить карьеру в IndexedDB: "+e.message)});
- // Keep only tiny metadata in localStorage. Full season data belongs in IndexedDB.
- careerSlots[activeCareerSlot]={name:careerSlots[activeCareerSlot]?.name||("Карьера "+(activeCareerSlot+1)),playerCount:players.length,matchCount:matches.length,updated:new Date().toISOString()};
+ const slot=activeCareerSlot;
+ const payload=JSON.parse(JSON.stringify({players,matches,season:seasonData,clubFormations,clubStartingXIs,formationPresetVersion}));
+ saveQueue=saveQueue.catch(()=>{}).then(()=>dbSet("slot_"+slot,payload)).catch(e=>{console.error(e);alert("Не удалось сохранить карьеру в IndexedDB: "+e.message);throw e;});
+ careerSlots[slot]={name:careerSlots[slot]?.name||("Карьера "+(slot+1)),playerCount:players.length,matchCount:matches.length,updated:new Date().toISOString()};
  try{localStorage.setItem("frp2_slots",JSON.stringify(careerSlots));}catch(e){console.warn("Career metadata storage failed",e);}
  updateAll();renderCareerSlots();
 }
+async function flushSave(){await saveQueue;}
 function tab(id){document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("active",s.id===id));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));if(id==="data")renderCareerSlots();}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 function init(){ensureClubDefaults();ensureClubXIs();let opts=clubs.map(c=>`<option value="${c.id}">${c.name}</option>`).join("");$("friendlyClubA").innerHTML=opts;$("friendlyClubB").innerHTML=opts;$("friendlyClubB").selectedIndex=Math.min(1,clubs.length-1);$("friendlyClubA").onchange=updateFriendlyInfo;$("friendlyClubB").onchange=updateFriendlyInfo;$("teamA").innerHTML=opts;$("tacticsClub").innerHTML=opts;$("tacticsFormation").innerHTML=formationNames.map(n=>`<option value="${n}">${n}</option>`).join("");$("clubOpponent").innerHTML=opts;$("teamB").innerHTML=opts;$("fClub").innerHTML='<option value="0">Свободные агенты</option>'+opts;["leagueFilter","pLeague"].forEach(id=>$(id).innerHTML+=[...new Set(clubs.map(c=>c.league))].map(l=>`<option>${l}</option>`).join("")+'<option value="Свободные агенты">Свободные агенты</option>');$("attrs").innerHTML=attrKeys.map(k=>`<div><label>${k} — ${attrNames[k]}</label><input id="attr${k}" type="number" min="1" max="99" value="75"></div>`).join("");renderClubs();renderClubXIEditor();renderPlayers();lineups={A:lineupObjectForClub(+$("teamA").value),B:lineupObjectForClub(+$("teamB").value)};buildPitch();updateFriendlyInfo();updateAll()}
@@ -195,19 +196,19 @@ function updateFriendlyInfo(){
   if(target)target.textContent=(clubFormations[id]||"4-3-3")+" • "+valid+"/11 в основе";
  });
 }
-function simulateFriendly(){
+async function simulateFriendly(){
  const a=+$("friendlyClubA").value,b=+$("friendlyClubB").value;
  if(!a||!b||a===b){alert("Выбери два разных клуба.");return;}
- ensureClubXIs();lineups.A=lineupObjectForClub(a);lineups.B=lineupObjectForClub(b);
+ ensureClubXIs();await flushSave();lineups.A=lineupObjectForClub(a);lineups.B=lineupObjectForClub(b);
  const ca=Object.values(lineups.A).filter(Boolean).length,cb=Object.values(lineups.B).filter(Boolean).length;
  if(ca!==11||cb!==11){alert("Для матча нужно по 11 игроков в основе. Проверь составы обоих клубов в разделе «Клубы».");return;}
  $("teamA").value=String(a);$("teamB").value=String(b);$("variance").value=$("friendlyVariance").value;
  startLiveMatch(a,b,$("friendlyVariance").value,"friendlyResult");
 }
-function simulateClubMatch(){
+async function simulateClubMatch(){
  const cid=activeManagedClub,opp=Number($("clubOpponent").value);
  if(!cid||!opp||cid===opp){alert("Выбери другого соперника.");return;}
- ensureClubXIs();lineups.A=lineupObjectForClub(cid);lineups.B=lineupObjectForClub(opp);
+ ensureClubXIs();await flushSave();lineups.A=lineupObjectForClub(cid);lineups.B=lineupObjectForClub(opp);
  $("teamA").value=String(cid);$("teamB").value=String(opp);$("variance").value=$("clubVariance").value;
  const a=Object.values(lineups.A).filter(Boolean),b=Object.values(lineups.B).filter(Boolean);
  if(a.length!==11||b.length!==11){alert("Для матча нужно по 11 игроков в основе обоих клубов. Заполни состав соперника в разделе «Клубы».");return;}
@@ -580,11 +581,15 @@ function liveAddEvent(minute,side,type,detail,goal=false){
 }
 function livePrepareEvents(){
  const st=liveMatchState,A=st.A,B=st.B;
- const diff=(A.power-B.power)*.55+(A.attack-B.defence-B.attack+A.defence)*.12+(A.mid-B.mid)*.08+(A.keeper-B.keeper)*.05;
- const variance=st.variance==="high"?1.10:1;
- const lambdaA=liveClamp(1.34*Math.exp(liveClamp(diff*.018,-.38,.38))*variance,.65,2.25);
- const lambdaB=liveClamp(1.34*Math.exp(liveClamp(-diff*.018,-.38,.38))*variance,.65,2.25);
- const draw=liveClamp(.30-Math.abs(diff)*.002,.20,.30),homeWin=(1-draw)/(1+Math.exp(-diff/12)),awayWin=1-draw-homeWin;
+ // Composite strength: effective XI rating, attack versus opponent defence, midfield and goalkeeper.
+ const rawDiff=(A.power-B.power)*.55+(A.attack-B.defence-B.attack+A.defence)*.12+(A.mid-B.mid)*.08+(A.keeper-B.keeper)*.05;
+ const diff=liveClamp(rawDiff+1.5,-14,14); // small home advantage
+ const variance=st.variance==="high"?1.12:1;
+ const lambdaA=liveClamp(1.32*Math.exp(diff*.022)*variance,.55,2.45);
+ const lambdaB=liveClamp(1.32*Math.exp(-diff*.022)*variance,.55,2.45);
+ // Elo-style win split with a draw rate linked to team balance and expected match tempo.
+ const draw=liveClamp(.30-Math.abs(diff)*.006-Math.abs((lambdaA+lambdaB)-2.64)*.018,.16,.30);
+ const homeWin=(1-draw)/(1+Math.exp(-diff/7.8)),awayWin=1-draw-homeWin;
  st.odds={home:Math.round(homeWin*100),draw:Math.round(draw*100),away:100-Math.round(homeWin*100)-Math.round(draw*100)};
  st.players={};[A,B].forEach(t=>t.squad.forEach(x=>{st.players[x.id]??={goals:0,assists:0,apps:1}}));
  for(let m=1;m<=90;m++){
@@ -607,7 +612,7 @@ function livePaint(){
  const goalsA=shown.filter(e=>e.side==="A"&&e.goal).length,goalsB=shown.filter(e=>e.side==="B"&&e.goal).length;
  $("liveScore").textContent=goalsA+" : "+goalsB;
  $("liveProgress").style.width=(st.minute/90*100)+"%";
- $("liveFeed").innerHTML=shown.map(e=>'<div class="live-event '+(e.goal?"goal":"")+'"><b>'+e.minute+"'</b> · "+(e.side==="A"?st.A.name:st.B.name)+" — "+e.type+(e.detail?" · "+e.detail:"")+"</div>").join("")||'<div class="muted">Пока команды присматриваются друг к другу…</div>';
+ $("liveFeed").innerHTML=shown.map(e=>'<div class="live-event '+(e.goal?"goal":"")+'"><b>'+e.minute+"'</b> · "+(e.side==="A"?st.A.name:st.B.name)+" — "+e.type+(e.detail?" · "+e.detail:"")+'</div>').join("")||'<div class="muted">Пока команды присматриваются друг к другу…</div>';
  $("liveFeed").scrollTop=$("liveFeed").scrollHeight;
 }
 function startLiveMatch(a,b,variance,target){
@@ -620,7 +625,7 @@ function startLiveMatch(a,b,variance,target){
  $("liveOdds").innerHTML='<div><b>'+liveMatchState.odds.home+'%</b><span>Победа '+A.name+'</span></div><div><b>'+liveMatchState.odds.draw+'%</b><span>Ничья</span></div><div><b>'+liveMatchState.odds.away+'%</b><span>Победа '+B.name+'</span></div>';
  $("liveScore").textContent="0 : 0";$("liveFeed").innerHTML="";$("liveFinal").style.display="none";$("liveCloseRow").style.display="none";$("skipMatchBtn").style.display="inline-block";
  $("liveMatchModal").classList.add("show");livePaint();
- liveMatchTimer=setInterval(()=>{if(!liveMatchState||liveMatchState.finished)return;liveMatchState.minute++;livePaint();if(liveMatchState.minute>=90)finishLiveMatch()},500);
+ liveMatchTimer=setInterval(()=>{if(!liveMatchState||liveMatchState.finished)return;liveMatchState.minute++;livePaint();if(liveMatchState.minute>=90)finishLiveMatch()},1000);
 }
 function finishLiveMatch(){
  const st=liveMatchState;if(!st||st.finished)return;st.finished=true;if(liveMatchTimer){clearInterval(liveMatchTimer);liveMatchTimer=null}
