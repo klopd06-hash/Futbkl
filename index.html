@@ -246,7 +246,15 @@ function startSeason(){
  save();renderSeason();alert("Календарь создан: 280 матчей, 14 туров в каждой лиге.");
 }
 function seasonRoster(cid){
- return players.filter(p=>Number(p.club)===Number(cid)).sort((a,b)=>(b.ovr||0)-(a.ovr||0)).slice(0,11);
+ const pool=players.filter(p=>Number(p.club)===Number(cid)).sort((a,b)=>(Number(b.ovr)||0)-(Number(a.ovr)||0));
+ const chosen=[],used=new Set();
+ const take=(pos,count)=>{pool.filter(p=>p.pos===pos&&!used.has(String(p.id))).slice(0,count).forEach(p=>{chosen.push(p);used.add(String(p.id));});};
+ // Автоматический состав 4-3-3: вратарь, четыре защитника,
+ // три полузащитника и три нападающих. Если игроков не хватает,
+ // свободные места заполняются лучшими оставшимися футболистами.
+ take("Вратарь",1);take("Защитник",4);take("Полузащитник",3);take("Нападающий",3);
+ pool.filter(p=>!used.has(String(p.id))).slice(0,Math.max(0,11-chosen.length)).forEach(p=>chosen.push(p));
+ return chosen.slice(0,11);
 }
 function seasonTeamPower(cid){
  const roster=seasonRoster(cid);if(!roster.length)return 58;
