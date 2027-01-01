@@ -251,7 +251,8 @@ function installSquadDragDrop(){
   document.querySelectorAll(".squad-dragging").forEach(x=>x.classList.remove("squad-dragging"));
   const t=e.changedTouches&&e.changedTouches[0];if(!t)return;
   const target=squadCardAt(t.clientX,t.clientY);
-  if(state.moved){suppressSquadClickUntil=Date.now()+700;applySquadDrop(state,target);}
+  suppressSquadClickUntil=Date.now()+700;
+  if(state.moved){applySquadDrop(state,target);}
   else if(target){const clicked=squadStateFromCard(target);if(clicked)handleSquadTap(clicked,target);}
  },{passive:true});
  document.addEventListener("touchcancel",()=>{touchState=null;document.querySelectorAll(".squad-dragging").forEach(x=>x.classList.remove("squad-dragging"));},{passive:true});
