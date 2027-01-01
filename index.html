@@ -298,7 +298,7 @@ function simulate(){
    for(let i=0;i<pool.length;i++){r-=weights[i];if(r<=0){sc=pool[i];break}}
    const assistPool=pool.filter(x=>String(x.id)!==String(sc.id));
    const ass=Math.random()<.78&&assistPool.length?assistPool[Math.floor(Math.random()*assistPool.length)]:null;
-   events.push({side:own,minute:Math.floor(Math.random()*90)+1,scorer:sc.p.name,assist:ass?.p.name||null});
+   events.push({side:own,minute:Math.floor(Math.random()*90)+1,scorer:sc.p.name,scorerId:sc.id,assist:ass?.p.name||null,assistId:ass?.id||null});
   }
   return {goals,stats:{shots,onTarget,possession,corners,xg:+xg.toFixed(2)},events};
  };
@@ -307,7 +307,7 @@ function simulate(){
  function inc(id,k){stat[id]??={goals:0,assists:0,apps:0};stat[id][k]++}
  entriesA.concat(entriesB).forEach(x=>inc(x.id,"apps"));
  const allEvents=sideA.events.concat(sideB.events).sort((x,y)=>x.minute-y.minute);
- allEvents.forEach(e=>{const arr=e.side==="A"?entriesA:entriesB;const scorer=arr.find(x=>x.p.name===e.scorer);if(scorer)inc(scorer.id,"goals");if(e.assist){const ass=arr.find(x=>x.p.name===e.assist);if(ass)inc(ass.id,"assists")}});
+ allEvents.forEach(e=>{if(e.scorerId!==undefined)inc(e.scorerId,"goals");if(e.assistId!==undefined)inc(e.assistId,"assists")});
  const match={id:Date.now(),a:a.name,b:b.name,ga:sideA.goals,gb:sideB.goals,date:new Date().toLocaleString("ru-RU"),events:allEvents,pa:Math.round(pa),pb:Math.round(pb),players:stat,teamStats:{A:sideA.stats,B:sideB.stats},engineVersion:2};
  matches.unshift(match);lastMatch=match;save();renderResult(match);updateAll();
 }
