@@ -628,6 +628,52 @@ parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarse
      mapped.push({id:"manual-atalanta-"+(i+1),name,pos,primaryPosition:code,altPositions:[],ovr,age,club:atalantaId,PAC:keeper?45:Math.min(96,ovr+(code==="LW"||code==="RB"?7:0)),SHO:keeper?25:ovr-2,PAS:keeper?35:ovr-1,DRI:keeper?35:ovr,DEF:keeper?ovr-3:Math.max(35,ovr-(["ST","LW","CAM"].includes(code)?20:code==="CB"?-4:8)),PHY:keeper?ovr-1:ovr+1,source:"Atalanta 2026/27 squad (estimated rating)",realClub:"Atalanta"});
     });
    }
+   // Premier League squad refresh, verified against official 2026/27 squad numbers (22.09.2026)
+   // plus confirmed moves completed by 02.01.2027. Man Utd and Tottenham were absent
+   // from the CSV source, so their first-team lists are seeded here with estimated FC-style ratings.
+   const plClubId=name=>clubIdByName(name);
+   const plPosGroup=code=>code==="GK"?"Вратарь":["CB","LB","RB","LWB","RWB"].includes(code)?"Защитник":["CDM","CM","CAM","LM","RM"].includes(code)?"Полузащитник":"Нападающий";
+   const upsertPL=(name,code,ovr,age,clubName)=>{
+    const cid=plClubId(clubName);if(!cid)return;
+    let p=mapped.find(x=>norm(x.name)===norm(name));
+    if(p){p.club=cid;p.realClub=clubName;p.plSquadVerified=true;return;}
+    const gk=code==="GK",def=["CB","LB","RB","LWB","RWB"].includes(code),mid=["CDM","CM","CAM","LM","RM"].includes(code);
+    mapped.push({id:"pl27-"+norm(name),name,pos:plPosGroup(code),primaryPosition:code,altPositions:[],ovr,age,club:cid,PAC:gk?45:Math.min(96,ovr+(code==="LW"||code==="RW"?7:code==="ST"?4:0)),SHO:gk?25:Math.max(35,ovr+(code==="ST"?5:def?-18:mid?-5:0)),PAS:gk?35:Math.min(96,ovr+(mid?4:-3)),DRI:gk?35:Math.min(96,ovr+(code==="CAM"||code==="LW"||code==="RW"?5:0)),DEF:gk?ovr-3:Math.max(30,ovr+(def?5:mid?-8:-22)),PHY:gk?ovr-1:Math.min(96,ovr+(def?3:0)),source:"Premier League 2026/27 squad; estimated rating",realClub:clubName,plSquadVerified:true});
+   };
+   const plManualSquads={
+    "Manchester United":[
+     ["Senne Lammens","GK",79,24],["Diogo Dalot","RB",81,27],["Noussair Mazraoui","RB",81,29],["Matthijs de Ligt","CB",84,27],["Harry Maguire","CB",80,33],["Lisandro Martinez","CB",83,28],["Mason Mount","CAM",81,27],["Bruno Fernandes","CAM",88,32],["Marcus Rashford","LW",84,29],["Matheus Cunha","CF",84,27],["Joshua Zirkzee","ST",80,25],["Karl Darlow","GK",75,36],["Patrick Dorgu","LB",78,22],["Leny Yoro","CB",80,21],["Amad Diallo","RW",83,24],["Andrey Santos","CM",80,22],["Youri Tielemans","CM",84,29],["Bryan Mbeumo","RW",84,27],["Carlos Baleba","CDM",82,22],["Tom Heaton","GK",69,40],["Luke Shaw","LB",81,31],["Manuel Ugarte","CDM",81,25],["Ayden Heaven","CB",69,20],["Benjamin Sesko","ST",83,23],["Shea Lacey","RW",65,19],["Kobbie Mainoo","CM",82,21],["Jack Fletcher","CM",65,19],["Tyler Fletcher","CM",64,19],["Harry Amass","LB",66,19],["Dermot Mee","GK",61,19]
+    ],
+    "Tottenham":[
+     ["Andy Robertson","LB",84,32],["Tosin Adarabioyo","CB",79,29],["Marcos Senesi","CB",81,29],["Jan Paul van Hecke","CB",82,26],["Xavi Simons","CAM",86,23],["Conor Gallagher","CM",83,26],["James Maddison","CAM",84,30],["Mathys Tel","LW",80,21],["Destiny Udogie","LB",83,24],["Archie Gray","CM",78,20],["Lucas Bergvall","CM",81,20],["Sandro Tonali","CDM",86,26],["Savinho","RW",83,22],["Mateus Fernandes","CM",79,21],["Dominic Solanke","ST",83,29],["Mohammed Kudus","RW",84,26],["Dejan Kulusevski","RW",85,26],["Omar Marmoush","LW",84,27],["Pedro Porro","RB",84,27],["Mykhailo Mudryk","LW",79,25],["Wilson Odobert","LW",78,22],["Rodrigo Bentancur","CM",82,29],["Antonin Kinsky","GK",76,23],["Ben Davies","LB",77,33],["Micky van de Ven","CB",85,25],["Martin Dubravka","GK",76,37],["Brandon Austin","GK",65,27],["Mikey Moore","LW",70,19],["Jacob Knightbridge","GK",60,20],["Luca Williams-Barnett","CAM",63,18]
+    ]
+   };
+   for(const [clubName,squad] of Object.entries(plManualSquads))for(const [name,code,ovr,age] of squad)upsertPL(name,code,ovr,age,clubName);
+   // Correct confirmed 2026 summer moves and loans affecting our eight Premier League clubs.
+   const plMoves=[
+    ["Bruno Guimaraes","Newcastle United","Arsenal"],["Ezri Konsa","Aston Villa","Arsenal"],
+    ["Piero Hincapie","Bayer Leverkusen","Arsenal"],["Christos Tzolis","Club Brugge","Arsenal"],["Illan Meslier","Leeds United","Arsenal"],
+    ["Gabriel Fernando de Jesus","Arsenal",""],["Fábio Daniel Ferreira Vieira","Arsenal",""],["Reiss Nelson","Arsenal",""],
+    ["Enzo Fernández","Chelsea","Manchester City"],["Iliman Ndiaye","Everton","Manchester City"],["Ayyoub Bouaddi","Lille","Manchester City"],
+    ["Nico González Iglesias","Manchester City","Newcastle United"],["Jack Grealish","Manchester City",""],["Omar Marmoush","Manchester City","Tottenham"],["Sávio Moreira de Oliveira","Manchester City","Tottenham"],
+    ["Emiliano Martínez","Aston Villa","Chelsea"],["Morgan Rogers","Aston Villa","Chelsea"],["Maxence Lacroix","Crystal Palace","Chelsea"],
+    ["Nicolas Jackson","Chelsea","Aston Villa"],["Alejandro Garnacho","Chelsea","Aston Villa"],
+    ["Sandro Tonali","Newcastle United","Tottenham"],["Anthony Gordon","Newcastle United",""],["Nick Woltemade","Newcastle United",""],
+    ["Mo Salah","Liverpool",""],["Andy Robertson","Liverpool","Tottenham"],["Ibrahima Konaté","Liverpool",""],
+    ["Richarlison","Tottenham",""]
+   ];
+   for(const [name,from,to] of plMoves){const p=mapped.find(x=>norm(x.name)===norm(name));if(p){p.club=to?plClubId(to):0;p.realClub=to||("Departed from "+from);p.plSquadVerified=true;}}
+   // Reinstate current PL club assignments for named squad players even if the source CSV had stale club labels.
+   const currentPLAssignments={
+    "Arsenal":["David Raya","William Saliba","Cristhian Mosquera","Ben White","Piero Hincapie","Gabriel Magalhaes","Bukayo Saka","Martin Odegaard","Eberechi Eze","Jurrien Timber","Kepa Arrizabalaga","Viktor Gyokeres","Ezri Konsa","Christos Tzolis","Noni Madueke","Mikel Merino","Kai Havertz","Riccardo Calafiori","Martin Zubimendi","Bruno Guimaraes","Declan Rice","Myles Lewis-Skelly"],
+    "Manchester City":["Gianluigi Donnarumma","Ruben Dias","Elliot Anderson","Marc Guehi","Iliman Ndiaye","Mateo Kovacic","Erling Haaland","Rayan Cherki","Jeremy Doku","Enzo Fernandez","Rayan Ait-Nouri","Vitor Reis","Josko Gvardiol","Matheus Nunes","Geronimo Rulli","Claudio Echeverri","Ayyoub Bouaddi","Nico O'Reilly","Allan","Antoine Semenyo","Abdukodir Khusanov","Phil Foden","Rico Lewis"],
+    "Liverpool":["Alisson Becker","Joe Gomez","Wataru Endo","Virgil van Dijk","Jeremy Jacquet","Milos Kerkez","Florian Wirtz","Dominik Szoboszlai","Alexander Isak","Alexis Mac Allister","Conor Bradley","Federico Chiesa","Giovanni Leoni","Cody Gakpo","Kostas Tsimikas","Hugo Ekitike","Victor Munoz","Giorgi Mamardashvili","Freddie Woodman","Bradley Barcola","Jeremie Frimpong","Ronald Araujo","Ryan Gravenberch","Trey Nyoni","Luke Chambers","Rio Ngumoha"],
+    "Chelsea":["Emiliano Martinez","Marco Palestra","Wesley Fofana","Valentin Barco","Maxence Lacroix","Levi Colwill","Pedro Neto","Joao Pedro","Cole Palmer","Jamie Gittens","Jordan Henderson","Morgan Rogers","Danny Welbeck","Jorrel Hato","Emmanuel Emegha","Geovany Quenda","Reece James","Moises Caicedo","Malo Gusto","Pep Chavarria","Aaron Anselmino","Josh Acheampong","Mike Penders","Estevao","Gabriel Slonina","Romeo Lavia"],
+    "Newcastle United":["Nick Pope","Tino Livramento","Lewis Hall","Sven Botman","Fabian Schar","Nico Gonzalez","Joelinton","Aladji Bamba","Yoane Wissa","William Osula","Harvey Barnes","Malick Thiaw","Sean Steur","Bazoumana Toure","Anthony Elanga","Matias Fernandez-Pardo","Lukas Hornicek","Jacob Murphy","Ewen Jaouen","Joe Willock","Mark Gillespie","Dan Burn","Amar Dedic","Jacob Ramsey","Lewis Miley"],
+    "Aston Villa":["Zion Suzuki","Matty Cash","Victor Lindelof","Taylor Harwood-Bellis","Tyrone Mings","Ross Barkley","John McGinn","Boubacar Kamara","Emiliano Buendia","Nicolas Jackson","Matteo Ruggeri","Pau Torres","Alejandro Garnacho","Tammy Abraham","Ibrahim Mbaye","Ian Maatsen","Amadou Onana","Lamare Bogarde","Leon Goretzka","Aaron Wan-Bissaka","Joao Gomes","Marco Bizot","Johan Manzambi","Modou Keba Cisse","Brian Madjo"]
+   };
+   const normalizedNames=new Map(mapped.map(p=>[norm(p.name),p]));
+   for(const [clubName,names] of Object.entries(currentPLAssignments))for(const name of names){const p=normalizedNames.get(norm(name));if(p){p.club=plClubId(clubName);p.realClub=clubName;p.plSquadVerified=true;}}
    if(!mapped.length)throw new Error("Не найдено мужских футболистов. Проверь файл базы.");
    // Validate every simulator club before replacing the saved database.
    const mappedClubCounts=clubs.map(c=>({name:c.name,count:mapped.filter(p=>Number(p.club)===Number(c.id)).length}));
