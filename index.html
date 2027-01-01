@@ -103,6 +103,7 @@
   <div class="row" style="margin:10px 0"><button class="primary" onclick="simulateDomesticCupRound()">⚽ Сыграть раунд с трансляцией</button><button onclick="fastForwardDomesticCupRound()">⏩ Промотать раунд</button></div>
   <h2 id="cupFixturesTitle">Матчи кубка</h2><div class="card scroll"><table><thead><tr><th>Матч</th><th>Результат</th><th>Победитель</th><th>Статус</th></tr></thead><tbody id="cupFixtures"></tbody></table></div>
   <div class="card" id="cupChampion" style="margin-top:14px">Победитель определится после финала.</div>
+  <div class="grid" style="margin-top:18px"><div><h2>Бомбардиры</h2><div class="card scroll"><table><thead><tr><th>Игрок</th><th>Клуб</th><th>Г</th></tr></thead><tbody id="cupScorers"></tbody></table></div></div><div><h2>Ассистенты</h2><div class="card scroll"><table><thead><tr><th>Игрок</th><th>Клуб</th><th>А</th></tr></thead><tbody id="cupAssists"></tbody></table></div></div><div><h2>Сухие матчи</h2><div class="card scroll"><table><thead><tr><th>Вратарь</th><th>Клуб</th><th>СМ</th></tr></thead><tbody id="cupCleanSheets"></tbody></table></div></div></div>
  </div>
  <div id="uclPanel" style="display:none">
   <div class="notice" id="euroNotice">10 клубов, 18 туров, каждый играет с каждым дома и в гостях. Первые 8 выходят в плей-офф: четвертьфиналы, полуфиналы и финал.</div>
@@ -688,6 +689,10 @@ function renderDomesticCup(){
  const rows=fs.filter(f=>f.round===round);
  $("cupFixtures").innerHTML=rows.map(f=>'<tr><td>'+club(f.home).name+' — '+club(f.away).name+'</td><td>'+(f.played?'<button data-fixture="'+f.id+'" onclick="showSeasonMatch(this.dataset.fixture)">'+f.result.ga+':'+f.result.gb+(f.penalties?' (пен. '+f.penalties.home+':'+f.penalties.away+')':'')+'</button>':"—")+'</td><td>'+(f.played?club(f.winner).name:"—")+'</td><td>'+(f.played?'<span class="pill">Сыгран</span>':"Ожидает")+'</td></tr>').join("")||'<tr><td colspan="4">Матчи появятся после завершения предыдущего раунда.</td></tr>';
  const final=fs.find(f=>f.round===3&&f.played);$("cupChampion").innerHTML=final?'<div class="pill">ПОБЕДИТЕЛЬ КУБКА</div><div class="stat" style="margin-top:6px">🏆 '+club(final.winner).name+'</div><div class="tiny">'+cup+'</div>':'Победитель определится после финала.';
+
+ const aggregate={};(seasonData?.results||[]).filter(m=>m.league===cup).forEach(m=>Object.entries(m.players||{}).forEach(([id,v])=>{aggregate[id]??={g:0,a:0,cleanSheets:0};aggregate[id].g+=v.goals||0;aggregate[id].a+=v.assists||0;aggregate[id].cleanSheets+=v.cleanSheets||0;}));
+ const leaderboard=key=>Object.entries(aggregate).filter(x=>x[1][key]>0&&(key!=="cleanSheets"||player(x[0])?.pos==="Вратарь")).sort((a,b)=>b[1][key]-a[1][key]).slice(0,15).map(([id,v])=>{const p=player(id);return p?'<tr><td>'+p.name+'</td><td>'+club(p.club).name+'</td><td><b>'+v[key]+'</b></td></tr>':""}).join("")||'<tr><td colspan="3">Пока нет данных</td></tr>';
+ $("cupScorers").innerHTML=leaderboard("g");$("cupAssists").innerHTML=leaderboard("a");$("cupCleanSheets").innerHTML=leaderboard("cleanSheets");
 }
 function simulateDomesticCupRound(){
  if(!seasonData){alert("Сначала создай сезон.");return;}const round=+$("cupRound").value||1,fs=seasonData.fixtures.filter(f=>f.league===activeDomesticCup&&f.stage==="cup"&&f.round===round&&!f.played);
