@@ -180,7 +180,7 @@ milan:"acmilan",acmilan:"acmilan",associazione_calcio_milan:"acmilan",losclille:
     if(!/men'?s football/i.test(r.gender||"") || /women'?s football/i.test(r.gender||""))continue;
     const name=(r.common_name||[r.first_name,r.last_name].filter(Boolean).join(" ")).trim();if(!name)continue;
     const p0=(r.position||"").toUpperCase(),pos=p0==="GK"?"Вратарь":["CB","LB","RB","LWB","RWB"].includes(p0)?"Защитник":["CDM","CM","CAM","LM","RM"].includes(p0)?"Полузащитник":"Нападающий";
-    const mappedClub=clubMap.get(norm(r.club||""));const c=mappedClub?mappedClub.id:0;
+    const mappedClub=clubMap.get(norm(r.club||""));let c=mappedClub?mappedClub.id:0;if(String(r.player_id||r.base_id||"")==="241096")c=clubMap.get("tottenham")?.id||c;
     mapped.push({id:"fc27-"+(r.player_id||r.base_id||mapped.length),name,pos,ovr:num(r.overall_rating||r.rating),age:parseAge(r.birthdate),club:c,PAC:num(r.pace||r.pac),SHO:num(r.shooting||r.sho),PAS:num(r.passing||r.pas),DRI:num(r.dribbling||r.dri),DEF:num(r.defending||r.def),PHY:num(r.physicality||r.phy),source:"EA FC 27",realClub:r.club||""});
    }
    if(!mapped.length)throw new Error("Не найдено мужских футболистов. Проверь файл базы.");
