@@ -737,7 +737,7 @@ function simulateChampionsAll(){
  const comp=activeEuroCompetition,fs=seasonData.fixtures.filter(f=>f.league===comp&&f.stage!=="knockout"&&!f.played);
  if(!fs.length){alert("Общий этап уже завершён.");return;}
  if(!confirm("Промотать оставшиеся "+fs.length+" матчей общего этапа "+comp+"?"))return;
- fs.forEach(seasonSimFixture);save();ensureEuroPlayoffStage(comp);renderChampions();alert("Общий этап завершён. В плей-офф выходят первые 8 клубов.");
+ fs.forEach(seasonSimFixture);save();ensureEuroPlayoffStage(comp);if(euroStageFixtures(comp,"knockout").length)$("uclRound").value="19";renderChampions();alert("Общий этап завершён. В плей-офф выходят первые 8 клубов.");
 }
 
 function exportSeason(){
@@ -754,7 +754,14 @@ function autoAdvanceCompletedRound(completedLeague=null){
  if(["Лига чемпионов","Лига Европы","Лига конференций"].includes(league)){
   const sel=$("uclRound");if(!sel)return;const round=+sel.value||1;
   const fs=seasonData.fixtures.filter(f=>f.league===league&&f.round===round);
-  if(fs.length&&fs.every(f=>f.played)&&round<23){ensureEuroPlayoffStage(league);sel.value=String(round+1);renderChampions();}
+  if(!fs.length||!fs.every(f=>f.played))return;
+  if(round<18){sel.value=String(round+1);renderChampions();return;}
+  if(round===18){
+   const group=seasonData.fixtures.filter(f=>f.league===league&&f.stage!=="knockout");
+   if(group.length===90&&group.every(f=>f.played)){ensureEuroPlayoffStage(league);if(euroStageFixtures(league,"knockout").length){sel.value="19";renderChampions();}}
+   return;
+  }
+  if(round<23){ensureEuroPlayoffStage(league);sel.value=String(round+1);renderChampions();}
  }else{
   const sel=$("seasonRound");if(!league||!sel)return;
   if($("seasonLeague").value!==league)$("seasonLeague").value=league;
