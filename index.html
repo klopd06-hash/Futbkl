@@ -32,7 +32,7 @@
 #clubManager button:not(.primary){background:#342d3b!important;color:#f7f1f8!important;border:1px solid #5b4b62!important}
 #clubManager button.primary{background:linear-gradient(135deg,#d94b98,#a82e76)!important;color:#fff!important;border:1px solid #e66bab!important}
 #clubManager .card{background:#25202b!important;color:#f5eff8!important;border-color:#514258!important}
-</style></head><body>
+\n/* v23 live match centre */\n.live-match-box{width:min(760px,100%);background:linear-gradient(150deg,#171d2d,#101725);border-color:#3a4964}.live-score-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;text-align:center;margin:14px 0 8px;font-weight:850;font-size:clamp(13px,3vw,19px)}.live-score-head .score{font-size:clamp(34px,8vw,52px);white-space:nowrap}.live-odds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.live-odds>div{background:#202b40;border:1px solid #34445f;border-radius:11px;padding:9px;text-align:center}.live-odds b{display:block;font-size:20px;color:#75dba9}.live-odds span{font-size:11px;color:#aab8cf}.live-progress{height:8px;border-radius:20px;background:#28354b;overflow:hidden;margin:12px 0}.live-progress i{display:block;width:0;height:100%;background:linear-gradient(90deg,#49cf91,#8ce5b5);transition:width .12s}.live-feed{max-height:42vh;overflow:auto;background:#0d1421;border:1px solid #2d3b52;border-radius:12px;padding:10px}.live-event{padding:9px 5px;border-bottom:1px solid #263349;font-size:13px}.live-event:last-child{border:0}.live-event b{color:#8ce5b5}.live-event.goal{background:#173c31;border-radius:8px;padding:11px;margin:4px 0}.live-final-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.live-final-stats>div{background:#202b40;border-radius:8px;padding:8px;text-align:center;font-size:12px}.live-final-stats b{display:block;font-size:17px}@media(max-width:500px){.live-match-box{padding:12px}.live-score-head{gap:4px}.live-odds>div{padding:7px 3px}.live-odds b{font-size:17px}.live-feed{max-height:38vh}}\n</style></head><body>
 <header><div><div class="logo">⚽ FOOTBALL <span>RP</span></div><div class="sub">MATCH ENGINE • v8 • 2026/27 workspace</div></div><div class="row"><span class="pill">Локальное сохранение</span></div></header>
 <nav><button class="active" data-tab="home">Обзор</button><button data-tab="clubs">Клубы</button><button data-tab="match">Матчи</button><button data-tab="players">Футболисты</button><button data-tab="stats">Статистика</button><button data-tab="championship">Чемпионат</button><button data-tab="data">Данные</button></nav>
 <main>
@@ -89,7 +89,7 @@
  <div class="grid" style="margin-top:18px"><div><h2>Бомбардиры</h2><div class="card scroll"><table><thead><tr><th>Игрок</th><th>Клуб</th><th>Г</th></tr></thead><tbody id="seasonScorers"></tbody></table></div></div><div><h2>Ассистенты</h2><div class="card scroll"><table><thead><tr><th>Игрок</th><th>Клуб</th><th>А</th></tr></thead><tbody id="seasonAssists"></tbody></table></div></div></div>
 </section></main>
 <div class="modal" id="playerModal"><div class="modalbox"><div class="row between"><h2 id="modalHeading">Новый игрок</h2><button onclick="closeModal()">✕</button></div><input type="hidden" id="editId"><label>Имя футболиста</label><input id="fName" placeholder="Имя и фамилия"><div class="formgrid"><div><label>Позиция</label><select id="fPos"><option>Вратарь</option><option>Защитник</option><option>Полузащитник</option><option>Нападающий</option></select></div><div><label>Общий рейтинг OVR</label><input id="fOvr" type="number" min="1" max="99" value="75"></div><div><label>Возраст</label><input id="fAge" type="number" min="15" max="50" value="24"></div><div><label>Клуб</label><select id="fClub"></select></div></div><h2 style="margin-top:15px">Характеристики FC</h2><div class="formgrid" id="attrs"></div><div class="row" style="margin-top:15px"><button class="primary" onclick="savePlayer()">Сохранить</button><button onclick="closeModal()">Отмена</button></div></div></div>
-<script>
+<div class="modal" id="liveMatchModal"><div class="modalbox live-match-box"><div class="row between"><div><div class="pill">LIVE MATCH</div><div class="tiny" id="liveMatchMinute" style="margin-top:7px">ПОДГОТОВКА</div></div><button onclick="closeLiveMatch()">✕</button></div><div class="live-score-head"><div id="liveHomeName">Команда А</div><div class="score" id="liveScore">0 : 0</div><div id="liveAwayName">Команда Б</div></div><div class="live-odds" id="liveOdds"></div><div class="row between"><b>Ход матча</b><button class="primary" id="skipMatchBtn" onclick="skipLiveMatch()">⏭ Пропустить матч</button></div><div class="live-progress"><i id="liveProgress"></i></div><div id="liveFeed" class="live-feed"><div class="muted">Судья готов дать стартовый свисток…</div></div><div id="liveFinal" style="display:none;margin-top:12px"></div><div class="row" id="liveCloseRow" style="display:none;margin-top:12px"><button class="primary" onclick="closeLiveMatch()">Закрыть матч</button></div></div></div>\n<script>
 const leagueData=[["Premier League",["Arsenal","Manchester City","Liverpool","Chelsea","Manchester United","Tottenham","Newcastle United","Aston Villa"]],["La Liga",["Real Madrid","Barcelona","Atlético Madrid","Athletic Club","Real Sociedad","Villarreal","Real Betis","Sevilla"]],["Serie A",["Inter","AC Milan","Juventus","Napoli","Roma","Atalanta","Lazio","Fiorentina"]],["Bundesliga",["Bayern Munich","Borussia Dortmund","Bayer Leverkusen","RB Leipzig","Stuttgart","Eintracht Frankfurt","Freiburg","Wolfsburg"]],["Ligue 1",["PSG","Marseille","Monaco","Lille","Lyon","Nice","Rennes","Lens"]]];
 const clubs=leagueData.flatMap((x,i)=>x[1].map((name,j)=>({id:i*8+j+1,name,league:x[0],base:76+(7-j)%4})));
 const attrKeys=["PAC","SHO","PAS","DRI","DEF","PHY"], attrNames={PAC:"Скорость",SHO:"Удар",PAS:"Пас",DRI:"Дриблинг",DEF:"Защита",PHY:"Физика"};
@@ -196,24 +196,20 @@ function updateFriendlyInfo(){
 function simulateFriendly(){
  const a=+$("friendlyClubA").value,b=+$("friendlyClubB").value;
  if(!a||!b||a===b){alert("Выбери два разных клуба.");return;}
- ensureClubXIs();
- lineups.A=lineupObjectForClub(a);lineups.B=lineupObjectForClub(b);
- const countA=Object.values(lineups.A).filter(Boolean).length,countB=Object.values(lineups.B).filter(Boolean).length;
- if(countA!==11||countB!==11){alert("Для матча нужно по 11 игроков в основе. Проверь составы обоих клубов в разделе «Клубы».");return;}
- $("teamA").value=String(a);$("teamB").value=String(b);
- $("variance").value=$("friendlyVariance").value;
- $("friendlyResult").innerHTML='<div class="muted">Матч проводится…</div>';
- simulate();
- $("friendlyResult").innerHTML=$("result").innerHTML;
+ ensureClubXIs();lineups.A=lineupObjectForClub(a);lineups.B=lineupObjectForClub(b);
+ const ca=Object.values(lineups.A).filter(Boolean).length,cb=Object.values(lineups.B).filter(Boolean).length;
+ if(ca!==11||cb!==11){alert("Для матча нужно по 11 игроков в основе. Проверь составы обоих клубов в разделе «Клубы».");return;}
+ $("teamA").value=String(a);$("teamB").value=String(b);$("variance").value=$("friendlyVariance").value;
+ startLiveMatch(a,b,$("friendlyVariance").value,"friendlyResult");
 }
 function simulateClubMatch(){
  const cid=activeManagedClub,opp=Number($("clubOpponent").value);
  if(!cid||!opp||cid===opp){alert("Выбери другого соперника.");return;}
- lineups.A=lineupObjectForClub(cid);lineups.B=lineupObjectForClub(opp);
+ ensureClubXIs();lineups.A=lineupObjectForClub(cid);lineups.B=lineupObjectForClub(opp);
  $("teamA").value=String(cid);$("teamB").value=String(opp);$("variance").value=$("clubVariance").value;
  const a=Object.values(lineups.A).filter(Boolean),b=Object.values(lineups.B).filter(Boolean);
  if(a.length!==11||b.length!==11){alert("Для матча нужно по 11 игроков в основе обоих клубов. Заполни состав соперника в разделе «Клубы».");return;}
- simulate();$("clubMatchResult").innerHTML=$("result").innerHTML;
+ startLiveMatch(cid,opp,$("clubVariance").value,"clubMatchResult");
 }
 function filterClub(id){tab("players");$("search").value=club(id).name;$("pLeague").value="";renderPlayers()}function filterFreeAgents(){tab("players");$("search").value="";$("pLeague").value="Свободные агенты";renderPlayers()}
 function renderPlayers(){
@@ -568,6 +564,85 @@ function exportSeason(){
  if(!seasonData){alert("Сезон ещё не создан.");return;}
  const blob=new Blob([JSON.stringify(seasonData,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="football-rp-season.json";a.click();URL.revokeObjectURL(url);
 }
+
+
+let liveMatchState=null,liveMatchTimer=null;
+function liveClamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function liveTeamData(cid,side){
+ const formation=clubFormations[cid]||"4-3-3",roles=formations[formation]||formations["4-3-3"],xi=(clubStartingXIs[cid]||[]).slice(0,11);
+ const squad=xi.map((id,i)=>{const p=player(id);return p?{p,id,role:roles[i]||"ЦП",e:effectivePlayer(p,roles[i]||"ЦП")}:null}).filter(Boolean);
+ const avg=k=>squad.length?squad.reduce((n,x)=>n+(Number(x.e[k])||0),0)/squad.length:60;
+ const field=squad.filter(x=>x.role!=="ВРТ"),gk=squad.find(x=>x.role==="ВРТ");
+ const avgField=k=>field.length?field.reduce((n,x)=>n+(Number(x.e[k])||0),0)/field.length:60;
+ const attack=field.length?field.reduce((n,x)=>n+((x.e.SHO||60)*.48+(x.e.DRI||60)*.25+(x.e.PAC||60)*.17+(x.e.PHY||60)*.1),0)/field.length:60;
+ const defence=field.length?field.reduce((n,x)=>n+((x.e.DEF||60)*.55+(x.e.PHY||60)*.25+(x.e.PAC||60)*.2),0)/field.length:60;
+ return {cid,side,name:club(cid).name,formation,squad,power:avg("effectiveOvr"),mid:avgField("PAS"),attack,defence,keeper:gk?gk.e.DEF:60,stats:{shots:0,onTarget:0,corners:0,possession:0,xg:0}};
+}
+function livePickScorer(team){const pool=team.squad.filter(x=>x.role!=="ВРТ");if(!pool.length)return team.squad[0];const weights=pool.map(x=>Math.max(1,(x.e.SHO||60)*.65+(x.e.DRI||60)*.2+(x.e.ovr||60)*.15));let r=Math.random()*weights.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){r-=weights[i];if(r<=0)return pool[i]}return pool[0]}
+function liveAddEvent(minute,side,type,detail,goal=false){
+ const t=side==="A"?liveMatchState.A:liveMatchState.B;
+ liveMatchState.events.push({minute,side,type,detail,goal});
+ if(type==="Удар"){t.stats.shots++;t.stats.onTarget++}
+ if(type==="Мимо"){t.stats.shots++}
+ if(type==="Угловой")t.stats.corners++;
+ if(goal){const scorer=livePickScorer(t),assistPool=t.squad.filter(x=>x.id!==scorer.id&&x.role!=="ВРТ"),assist=Math.random()<.72&&assistPool.length?assistPool[Math.floor(Math.random()*assistPool.length)]:null;t.goals++;liveMatchState.players[scorer.id]??={goals:0,assists:0,apps:1};liveMatchState.players[scorer.id].goals++;if(assist){liveMatchState.players[assist.id]??={goals:0,assists:0,apps:1};liveMatchState.players[assist.id].assists++}liveMatchState.events[liveMatchState.events.length-1].detail=scorer.p.name+(assist?" (ассист: "+assist.p.name+")":"");}
+}
+function livePrepareEvents(){
+ const st=liveMatchState,A=st.A,B=st.B;
+ const diff=(A.power-B.power)+(A.attack-B.attack)*.16+(A.mid-B.mid)*.08;
+ const variance=st.variance==="high"?1.22:1;
+ const lambdaA=liveClamp((1.28+diff*.032+0.12)*variance,.35,3.2),lambdaB=liveClamp((1.28-diff*.032)*variance,.35,3.2);
+ const total=lambdaA+lambdaB;
+ const draw=liveClamp(.29-Math.abs(diff)*.0035,.13,.29),homeWin=(1-draw)/(1+Math.exp(-diff/8)),awayWin=1-draw-homeWin;
+ st.odds={home:Math.round(homeWin*100),draw:Math.round(draw*100),away:100-Math.round(homeWin*100)-Math.round(draw*100)};
+ st.players={};[A,B].forEach(t=>t.squad.forEach(x=>{st.players[x.id]??={goals:0,assists:0,apps:1}}));
+ for(let m=1;m<=90;m++){
+  for(const [team,opp,lam] of [[A,B,lambdaA],[B,A,lambdaB]]){
+   const goalChance=lam/90,attackFactor=liveClamp((team.attack+team.mid*.18-opp.defence*.55-opp.keeper*.22+100)/100,.45,1.55);
+   if(Math.random()<goalChance*attackFactor){team.stats.shots++;team.stats.onTarget++;team.stats.xg+=.12+Math.max(0,team.attack-65)*.003;liveAddEvent(m,team.side,"ГОЛ","",true);continue}
+   if(Math.random()<.115){const roll=Math.random();if(roll<.28){team.stats.shots++;liveAddEvent(m,team.side,"Удар","Удар в створ — вратарь спасает команду!")}else if(roll<.56){team.stats.shots++;liveAddEvent(m,team.side,"Мимо","Удар прошёл рядом со штангой.")}else if(roll<.78){team.stats.corners++;liveAddEvent(m,team.side,"Угловой","Подача с углового — борьба в штрафной.")}else{liveAddEvent(m,team.side,"Атака","Опасный подход к штрафной, защита отбилась.")}}
+   if(Math.random()<.008)liveAddEvent(m,team.side,"Карточка","Жёлтая карточка за грубый фол.");
+  }
+ }
+ st.events.sort((a,b)=>a.minute-b.minute);
+ // Keep goal count and player scoring records consistent with the generated timeline.
+ st.A.goals=st.events.filter(e=>e.side==="A"&&e.goal).length;st.B.goals=st.events.filter(e=>e.side==="B"&&e.goal).length;
+ const possession=liveClamp(Math.round(50+(A.mid-B.mid)*.42+(Math.random()-.5)*8),32,68);A.stats.possession=possession;B.stats.possession=100-possession;
+ A.stats.xg=+(A.stats.xg).toFixed(2);B.stats.xg=+(B.stats.xg).toFixed(2);
+}
+function livePaint(){
+ const st=liveMatchState;if(!st)return;
+ $("liveMatchMinute").textContent=st.finished?"МАТЧ ЗАВЕРШЁН":st.minute+"' МИНУТА";
+ $("liveScore").textContent=st.A.goals+" : "+st.B.goals;
+ $("liveProgress").style.width=(st.minute/90*100)+"%";
+ const shown=st.events.filter(e=>e.minute<=st.minute);
+ $("liveFeed").innerHTML=shown.map(e=>'<div class="live-event '+(e.goal?"goal":"")+'"><b>'+e.minute+"'</b> · "+(e.side==="A"?st.A.name:st.B.name)+" — "+e.type+(e.detail?" · "+e.detail:"")+"</div>").join("")||'<div class="muted">Пока команды присматриваются друг к другу…</div>';
+ $("liveFeed").scrollTop=$("liveFeed").scrollHeight;
+}
+function startLiveMatch(a,b,variance,target){
+ if(liveMatchTimer){clearInterval(liveMatchTimer);liveMatchTimer=null}
+ const A=liveTeamData(a,"A"),B=liveTeamData(b,"B");
+ if(A.squad.length!==11||B.squad.length!==11){alert("В стартовом составе каждого клуба должно быть 11 игроков. Проверь сохранённые составы.");return}
+ liveMatchState={A,B,variance,target,minute:0,events:[],players:{},finished:false,odds:null};
+ livePrepareEvents();
+ $("liveHomeName").textContent=A.name;$("liveAwayName").textContent=B.name;
+ $("liveOdds").innerHTML='<div><b>'+liveMatchState.odds.home+'%</b><span>Победа '+A.name+'</span></div><div><b>'+liveMatchState.odds.draw+'%</b><span>Ничья</span></div><div><b>'+liveMatchState.odds.away+'%</b><span>Победа '+B.name+'</span></div>';
+ $("liveScore").textContent="0 : 0";$("liveFeed").innerHTML="";$("liveFinal").style.display="none";$("liveCloseRow").style.display="none";$("skipMatchBtn").style.display="inline-block";
+ $("liveMatchModal").classList.add("show");livePaint();
+ liveMatchTimer=setInterval(()=>{if(!liveMatchState||liveMatchState.finished)return;liveMatchState.minute++;livePaint();if(liveMatchState.minute>=90)finishLiveMatch()},115);
+}
+function finishLiveMatch(){
+ const st=liveMatchState;if(!st||st.finished)return;st.finished=true;if(liveMatchTimer){clearInterval(liveMatchTimer);liveMatchTimer=null}
+ st.minute=90;livePaint();$("skipMatchBtn").style.display="none";
+ const m={id:Date.now(),a:st.A.name,b:st.B.name,ga:st.A.goals,gb:st.B.goals,date:new Date().toLocaleString("ru-RU"),events:st.events.map(e=>({minute:e.minute,side:e.side,scorer:e.goal?e.detail.split(" (ассист:")[0]:e.type,assist:e.goal?(e.detail.match(/\(ассист: (.*?)\)$/)?.[1]||null):null,detail:e.detail,type:e.type})),pa:Math.round(st.A.power),pb:Math.round(st.B.power),players:st.players,teamStats:{A:st.A.stats,B:st.B.stats},odds:st.odds,engineVersion:3};
+ matches.unshift(m);lastMatch=m;save();renderResult(m);updateAll();
+ $("liveFinal").style.display="block";
+ $("liveFinal").innerHTML='<div class="pill">ИТОГОВАЯ СТАТИСТИКА</div><div class="live-final-stats"><div><b>'+st.A.stats.shots+'</b>Удары · '+st.B.stats.shots+'</div><div><b>'+st.A.stats.corners+'</b>Угловые · '+st.B.stats.corners+'</div><div><b>'+st.A.stats.possession+'%</b>Владение · '+st.B.stats.possession+'%</div><div><b>'+st.A.stats.onTarget+'</b>В створ · '+st.B.stats.onTarget+'</div><div><b>'+st.A.stats.xg+'</b>xG · '+st.B.stats.xg+'</div><div><b>'+st.odds.home+' / '+st.odds.draw+' / '+st.odds.away+'</b>Шансы до матча</div></div>';
+ $("liveCloseRow").style.display="flex";
+ if(st.target&&$(st.target))$(st.target).innerHTML=$("result").innerHTML;
+}
+function skipLiveMatch(){if(!liveMatchState||liveMatchState.finished)return;liveMatchState.minute=90;finishLiveMatch()}
+function closeLiveMatch(){if(liveMatchState&&!liveMatchState.finished){if(!confirm("Матч ещё идёт. Пропустить оставшееся время и завершить?"))return;skipLiveMatch()}$("liveMatchModal").classList.remove("show")}
 
 bootStorage().catch(e=>{console.error(e);alert("Не удалось открыть хранилище браузера: "+e.message)});
 </script></body></html>
