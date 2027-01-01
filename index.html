@@ -578,6 +578,18 @@ function seasonSimFixture(fx){
  fx.played=true;fx.result={ga:hg,gb:ag};
  seasonData.results.push(m);matches.unshift(m);
 }
+function showSeasonMatch(fixtureId){
+ const m=(seasonData?.results||[]).find(x=>String(x.fixtureId)===String(fixtureId));
+ if(!m){alert("Подробности матча не найдены.");return;}
+ const h=m.teamStats?.A||m.matchStats?.home||{},a=m.teamStats?.B||m.matchStats?.away||{};
+ const goals=(m.events||[]).filter(e=>e.goal||e.type==="ГОЛ").map(e=>e.minute+"' "+(e.scorer||e.detail||"Гол")).join("\n")||"Голов не было";
+ alert(m.a+" "+m.ga+":"+m.gb+" "+m.b+"\n\n"+
+ "Удары: "+(h.shots??"—")+" — "+(a.shots??"—")+"\n"+
+ "В створ: "+(h.onTarget??"—")+" — "+(a.onTarget??"—")+"\n"+
+ "Владение: "+(h.possession??"—")+"% — "+(a.possession??"—")+"%\n"+
+ "Угловые: "+(h.corners??"—")+" — "+(a.corners??"—")+"\n"+
+ "xG: "+(h.xg??"—")+" — "+(a.xg??"—")+"\n\nГолы:\n"+goals);
+}
 function simulateSeasonRound(){
  if(!seasonData){alert("Сначала создай сезон.");return;}
  const league=$("seasonLeague").value,round=+$("seasonRound").value;
@@ -608,7 +620,7 @@ function renderSeason(){
  table.forEach(x=>x.GD=x.GF-x.GA);table.sort((a,b)=>b.PTS-a.PTS||b.GD-a.GD||b.GF-a.GF);
  $("seasonTable").innerHTML=table.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+x.name+'</b></td><td>'+x.P+'</td><td>'+x.W+'</td><td>'+x.D+'</td><td>'+x.L+'</td><td>'+x.GF+'</td><td>'+x.GA+'</td><td>'+(x.GD>0?"+":"")+x.GD+'</td><td><b>'+x.PTS+'</b></td></tr>').join("");
  const roundFs=fs.filter(f=>f.round===round);
- $("seasonFixtures").innerHTML=roundFs.map(f=>'<tr><td>'+club(f.home).name+' — '+club(f.away).name+'</td><td><b>'+(f.played?f.result.ga+":"+f.result.gb:"—")+'</b></td><td>'+(f.played?'<span class="pill">Сыгран</span>':'Ожидает')+'</td></tr>').join("");
+ $("seasonFixtures").innerHTML=roundFs.map(f=>'<tr><td>'+club(f.home).name+' — '+club(f.away).name+'</td><td><b>'+(f.played?'<button data-fixture="'+f.id+'" onclick="showSeasonMatch(this.dataset.fixture)">'+f.result.ga+":"+f.result.gb+'</button>':"—")+'</b></td><td>'+(f.played?'<span class="pill">Сыгран</span>':'Ожидает')+'</td></tr>').join("");
  const aggregate={};seasonData.results.filter(m=>m.league===league).forEach(m=>Object.entries(m.players||{}).forEach(([id,v])=>{aggregate[id]??={g:0,a:0};aggregate[id].g+=v.goals||0;aggregate[id].a+=v.assists||0;}));
  const topG=Object.entries(aggregate).filter(x=>x[1].g).sort((a,b)=>b[1].g-a[1].g).slice(0,15),topA=Object.entries(aggregate).filter(x=>x[1].a).sort((a,b)=>b[1].a-a[1].a).slice(0,15);
  const line=(arr,key)=>arr.map(([id,v])=>{let p=player(id);return p?'<tr><td>'+p.name+'</td><td>'+club(p.club).name+'</td><td><b>'+v[key]+'</b></td></tr>':""}).join("")||'<tr><td colspan="3">Пока нет данных</td></tr>';
@@ -639,7 +651,7 @@ function renderChampions(){
  const table=uclTableData();
  $("uclTable").innerHTML=table.map((x,i)=>'<tr><td><b>'+(i+1)+'</b></td><td>'+x.name+'</td><td>'+x.league+'</td><td>'+x.P+'</td><td>'+x.W+'</td><td>'+x.D+'</td><td>'+x.L+'</td><td>'+x.GF+'</td><td>'+x.GA+'</td><td>'+((x.GD>0?"+":"")+x.GD)+'</td><td><b>'+x.PTS+'</b></td></tr>').join("")||'<tr><td colspan="11">Сначала создай сезон</td></tr>';
  const roundFs=fs.filter(f=>f.round===round);
- $("uclFixtures").innerHTML=roundFs.map(f=>'<tr><td>'+club(f.home).name+' — '+club(f.away).name+'</td><td><b>'+(f.played?f.result.ga+":"+f.result.gb:"—")+'</b></td><td>'+(f.played?'<span class="pill">Сыгран</span>':'Ожидает')+'</td></tr>').join("")||'<tr><td colspan="3">Нет матчей</td></tr>';
+ $("uclFixtures").innerHTML=roundFs.map(f=>'<tr><td>'+club(f.home).name+' — '+club(f.away).name+'</td><td><b>'+(f.played?'<button data-fixture="'+f.id+'" onclick="showSeasonMatch(this.dataset.fixture)">'+f.result.ga+":"+f.result.gb+'</button>':"—")+'</b></td><td>'+(f.played?'<span class="pill">Сыгран</span>':'Ожидает')+'</td></tr>').join("")||'<tr><td colspan="3">Нет матчей</td></tr>';
  const aggregate={};(seasonData?.results||[]).filter(m=>m.league==="Лига чемпионов").forEach(m=>Object.entries(m.players||{}).forEach(([id,v])=>{aggregate[id]??={g:0,a:0};aggregate[id].g+=v.goals||0;aggregate[id].a+=v.assists||0;}));
  const leaderboard=(key)=>Object.entries(aggregate).filter(x=>x[1][key]>0).sort((a,b)=>b[1][key]-a[1][key]).slice(0,15).map(([id,v])=>{const p=player(id);return p?'<tr><td>'+p.name+'</td><td>'+club(p.club).name+'</td><td><b>'+v[key]+'</b></td></tr>':""}).join("")||'<tr><td colspan="3">Пока нет данных</td></tr>';
  $("uclScorers").innerHTML=leaderboard("g");$("uclAssists").innerHTML=leaderboard("a");
