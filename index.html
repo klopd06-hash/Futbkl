@@ -698,16 +698,18 @@ function exportSeason(){
 
 
 let liveMatchState=null,liveMatchTimer=null,competitionMatchQueue=[];
-function autoAdvanceCompletedRound(){
+function autoAdvanceCompletedRound(completedLeague=null){
  if(!seasonData)return;
  const uclVisible=$("uclPanel")&&$("uclPanel").style.display!=="none";
- if(uclVisible){
+ const league=completedLeague||(uclVisible?"Лига чемпионов":$("seasonLeague")?.value);
+ if(league==="Лига чемпионов"){
   const sel=$("uclRound");if(!sel)return;
+  const fs=seasonData.fixtures.filter(f=>f.league===league&&f.round===(+sel.value||1));
   const round=+sel.value||1;
-  const fs=seasonData.fixtures.filter(f=>f.league==="Лига чемпионов"&&f.round===round);
   if(fs.length&&fs.every(f=>f.played)&&round<8){sel.value=String(round+1);renderChampions();}
  }else{
-  const league=$("seasonLeague")?.value,sel=$("seasonRound");if(!league||!sel)return;
+  const sel=$("seasonRound");if(!league||!sel)return;
+  if($("seasonLeague").value!==league)$("seasonLeague").value=league;
   const round=+sel.value||1;
   const fs=seasonData.fixtures.filter(f=>f.league===league&&f.round===round);
   if(fs.length&&fs.every(f=>f.played)&&round<14){sel.value=String(round+1);renderSeason();}
@@ -847,8 +849,10 @@ function closeLiveMatch(){
   if(liveMatchTimer){clearInterval(liveMatchTimer);liveMatchTimer=null}
   liveMatchState=null;competitionMatchQueue=[];$("liveMatchModal").classList.remove("show");return;
  }
+ const completedLeague=liveMatchState?.competitionFixture?.league||null;
  $("liveMatchModal").classList.remove("show");
  if(competitionMatchQueue.length){startNextCompetitionMatch();return;}
+ autoAdvanceCompletedRound(completedLeague);
  renderSeason();renderChampions();
 }
 
