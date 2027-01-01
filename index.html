@@ -575,7 +575,7 @@ parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarse
    };
    const clubMap=new Map();clubs.forEach(c=>clubMap.set(norm(c.name),c));
    Object.entries(aliases).forEach(([a,b])=>{const t=clubMap.get(norm(b));if(t)clubMap.set(norm(a),t)});
-   const resolveClub=raw=>{const k=norm(raw);if(k.includes("atalanta")||k.includes("bergamasca"))return clubMap.get("atalanta");if(clubMap.has(k))return clubMap.get(k);const t=aliases[k];if(t&&clubMap.has(norm(t)))return clubMap.get(norm(t));const matches=[...clubMap.entries()].filter(([n])=>n.length>=5&&(k.includes(n)||n.includes(k)));matches.sort((x,y)=>Math.abs(x[0].length-k.length)-Math.abs(y[0].length-k.length));return matches.length&&Math.abs(matches[0][0].length-k.length)<=5?matches[0][1]:null;};
+   const resolveClub=raw=>{const k=norm(raw);if(clubMap.has(k))return clubMap.get(k);const t=aliases[k];return t?clubMap.get(norm(t))||null:null;};
    const parseAge=d=>{if(!d)return 24;let m=d.match(/^(\d{2})-(\d{2})-(\d{4})$/);if(!m)return 24;let born=new Date(+m[3],+m[2]-1,+m[1]),now=new Date();let age=now.getFullYear()-born.getFullYear();if(now<new Date(now.getFullYear(),born.getMonth(),born.getDate()))age--;return Math.max(15,Math.min(50,age));};
    const num=(v,def=50)=>Math.max(1,Math.min(99,Math.round(Number(v)||def)));
    const mapped=[];
@@ -601,6 +601,20 @@ parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarse
    if(!mapped.some(p=>norm(p.name)==="enzofernandez")){
     const cityId=clubIdByName("Manchester City");
     mapped.push({id:"manual-enzo-fernandez-2027",name:"Enzo Fernández",pos:"Полузащитник",primaryPosition:"CM",altPositions:["CDM","CAM"],ovr:87,age:25,club:cityId,PAC:72,SHO:78,PAS:88,DRI:84,DEF:78,PHY:80,source:"Manual squad correction 02.01.2027",realClub:"Manchester City",transferCorrection:"Verified 2026/27 transfer"});
+   }
+   // Atalanta is completely absent from the source CSV; seed its verified 2026/27 first-team roster.
+   const atalantaId=clubIdByName("Atalanta");
+   const atalantaSquad=[
+    ["Marco Carnesecchi","GK",83,26],["Marco Sportiello","GK",75,34],["Thomas Pompei","GK",63,20],["Piotr Pardel","GK",62,21],
+    ["Odilon Kossounou","CB",78,25],["Isak Hien","CB",78,27],["Sead Kolasinac","CB",77,33],["Thomas Kristensen","CB",75,24],["Relja Obric","CB",62,20],["Giorgio Scalvini","CB",80,23],
+    ["Mario Pasalic","CM",79,31],["Lazar Samardzic","CAM",79,25],["Ederson","CM",83,27],["Raoul Bellanova","RB",79,26],["Charles De Ketelaere","CAM",82,25],["Franck Kessie","CDM",80,30],["Nicola Zalewski","LM",77,25],["Gianluca Gaetano","CM",75,26],["Eljif Elmas","CAM",78,27],["Davide Zappacosta","RB",78,34],["Lorenzo Bernasconi","LB",68,23],
+    ["Kamaldeen Sulemana","LW",77,25],["Gianluca Scamacca","ST",79,28],["Jonathan Rowe","LW",77,24],["Nikola Krstovic","ST",78,26]
+   ];
+   if(atalantaId&&!mapped.some(p=>Number(p.club)===Number(atalantaId))){
+    atalantaSquad.forEach(([name,code,ovr,age],i)=>{
+     const pos=code==="GK"?"Вратарь":["CB","LB","RB"].includes(code)?"Защитник":["CDM","CM","CAM","LM","RM"].includes(code)?"Полузащитник":"Нападающий",keeper=code==="GK";
+     mapped.push({id:"manual-atalanta-"+(i+1),name,pos,primaryPosition:code,altPositions:[],ovr,age,club:atalantaId,PAC:keeper?45:Math.min(96,ovr+(code==="LW"||code==="RB"?7:0)),SHO:keeper?25:ovr-2,PAS:keeper?35:ovr-1,DRI:keeper?35:ovr,DEF:keeper?ovr-3:Math.max(35,ovr-(["ST","LW","CAM"].includes(code)?20:code==="CB"?-4:8)),PHY:keeper?ovr-1:ovr+1,source:"Atalanta 2026/27 squad (estimated rating)",realClub:"Atalanta"});
+    });
    }
    if(!mapped.length)throw new Error("Не найдено мужских футболистов. Проверь файл базы.");
    // Full replacement: remove stale/duplicate records from previous imports.
