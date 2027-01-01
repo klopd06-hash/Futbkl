@@ -596,13 +596,11 @@ parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarse
     ["enzofernandez","chelsea","Manchester City"],
     ["ilimanndiaye","everton","Manchester City"],
     ["ayyoubbouaddi","losclille","Manchester City"],
-    ["allan","botafogo","Manchester City"],
     ["nicogonzalez","manchestercity","Newcastle United"],
     ["jackgrealish","manchestercity",""],
     ["omarmarmoush","manchestercity","Tottenham"],
     ["savinho","manchestercity","Tottenham"],
-    ["emilianomartinez","astonvilla","Chelsea"],
-    ["kendrypaez","riverplate","Chelsea"]
+    ["emilianomartinez","astonvilla","Chelsea"]
    ];
    for(const p of mapped){
     const correction=transferCorrections.find(([name,from])=>norm(p.name)===name&&norm(p.realClub)===from);
