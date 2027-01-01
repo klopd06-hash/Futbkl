@@ -599,23 +599,38 @@ function livePrepareEvents(){
 }
 function liveAdvanceMinute(){
  const st=liveMatchState;if(!st||st.finished)return;const m=st.minute;
- for(const [team,opp,lambda] of [[st.A,st.B,st.expectedGoals.A],[st.B,st.A,st.expectedGoals.B]]){
-  // Около 10–13 ударов за матч на команду, а не постоянный поток событий.
-  if(Math.random()<.13){
-   const quality=liveClamp((.65+Math.random()*.70)*(lambda/11.7),.035,.22);
-   const keeperFactor=liveClamp(1+(team.attack-opp.keeper)*.004,.86,1.14);
-   const goalChance=liveClamp(quality*keeperFactor,.025,.24);
-   team.stats.xg+=quality;
-   if(Math.random()<goalChance){
+ // Не более одного события за игровую минуту.
+ st.pending=st.pending||[];
+ const pendingIndex=st.pending.findIndex(e=>e.minute<=m);
+ if(pendingIndex>=0){
+  const e=st.pending.splice(pendingIndex,1)[0];
+  liveAddEvent(m,e.side,e.type,e.detail);
+ }else{
+  // Единая фаза атаки: владение и сила стартовой полузащиты
+  // влияют на выбор команды, но не гарантируют ей момент.
+  const pressureA=liveClamp(1+(st.A.mid-st.B.mid)*.012+(st.A.attack-st.B.defence)*.006,.78,1.22);
+  const shareA=pressureA/(pressureA+1);
+  if(Math.random()<.235){
+   const team=Math.random()<shareA?st.A:st.B,opp=team===st.A?st.B:st.A;
+   const lambda=team===st.A?st.expectedGoals.A:st.expectedGoals.B;
+   const quality=liveClamp((.075+Math.random()*.055)*(lambda/1.25),.045,.17);
+   const keeperFactor=liveClamp(1+(team.attack-opp.keeper)*.003,.88,1.12);
+   const goalChance=liveClamp(quality*keeperFactor,.035,.17);
+   team.stats.xg+=quality;team.stats.shots++;
+   const roll=Math.random();
+   if(roll<goalChance){
     liveAddEvent(m,team.side,"ГОЛ","",true);
-   }else if(Math.random()<.30){
-    liveAddEvent(m,team.side,"Удар","Удар в створ — вратарь отражает мяч.");
+   }else if(roll<goalChance+.29){
+    team.stats.onTarget++;
+    liveMatchState.events.push({minute:m,side:team.side,type:"Удар",detail:"Удар в створ — вратарь отражает мяч.",goal:false});
+    if(Math.random()<.20)st.pending.push({minute:m+1,side:team.side,type:"Угловой",detail:"После сейва — угловой."});
    }else{
-    liveAddEvent(m,team.side,"Мимо","Удар прошёл мимо ворот.");
+    liveMatchState.events.push({minute:m,side:team.side,type:"Мимо",detail:"Удар прошёл мимо ворот.",goal:false});
    }
+  }else if(Math.random()<.018){
+   const team=Math.random()<shareA?st.A:st.B;
+   liveAddEvent(m,team.side,"Карточка","Жёлтая карточка за фол.");
   }
-  if(Math.random()<.055)liveAddEvent(m,team.side,"Угловой","Подача с углового.");
-  if(Math.random()<.012)liveAddEvent(m,team.side,"Карточка","Жёлтая карточка за фол.");
  }
  st.A.stats.xg=+st.A.stats.xg.toFixed(2);st.B.stats.xg=+st.B.stats.xg.toFixed(2);
 }
@@ -633,7 +648,7 @@ function startLiveMatch(a,b,variance,target){
  if(liveMatchTimer){clearInterval(liveMatchTimer);liveMatchTimer=null}
  const A=liveTeamData(a,"A"),B=liveTeamData(b,"B");
  if(A.squad.length!==11||B.squad.length!==11){alert("В стартовом составе каждого клуба должно быть 11 игроков. Проверь сохранённые составы.");return}
- liveMatchState={A,B,variance,target,minute:0,events:[],players:{},finished:false,odds:null};
+ liveMatchState={A,B,variance,target,minute:0,events:[],pending:[],players:{},finished:false,odds:null};
  livePrepareEvents();
  $("liveHomeName").textContent=A.name;$("liveAwayName").textContent=B.name;
  $("liveOdds").innerHTML='<div><b>'+liveMatchState.odds.home+'%</b><span>Победа '+A.name+'</span></div><div><b>'+liveMatchState.odds.draw+'%</b><span>Ничья</span></div><div><b>'+liveMatchState.odds.away+'%</b><span>Победа '+B.name+'</span></div>';
