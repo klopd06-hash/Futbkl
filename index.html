@@ -580,23 +580,20 @@ parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarse
     const alt=(r.alternate_positions||"").split(/[;,/|]/).map(x=>x.trim().toUpperCase()).filter(Boolean);mapped.push({id:"fc27-"+(r.player_id||r.base_id||mapped.length),name,pos,primaryPosition:p0,altPositions:alt,ovr:num(r.overall_rating||r.rating),age:parseAge(r.birthdate),club:c,PAC:num(r.pace||r.pac),SHO:num(r.shooting||r.sho),PAS:num(r.passing||r.pas),DRI:num(r.dribbling||r.dri),DEF:num(r.defending||r.def),PHY:num(r.physicality||r.phy),source:"EA FC 27",realClub:r.club||""});
    }
    if(!mapped.length)throw new Error("Не найдено мужских футболистов. Проверь файл базы.");
-   // Clean female records imported by the earlier mixed-gender filter.
-   players=players.filter(p=>!femaleIds.has(String(p.id))&&!String(p.id||"").startsWith("open-2027-")&&!String(p.source||"").includes("Open roster 2026/27"));
-   const oldById=new Map(players.map(p=>[String(p.id),p]));let added=0,updated=0;
-   for(const p of mapped){const old=oldById.get(String(p.id));if(old){Object.assign(old,p);updated++;}else{players.push(p);oldById.set(String(p.id),p);added++;}}
-   // Previous manually estimated squads are intentionally not re-added: use sourced FC 27 club assignments instead.
-   // Remove legacy duplicated player arrays from old career slots before writing the new database.
-   // Keep slot names and season metadata; the active career remains in memory and is saved below.
-   careerSlots=careerSlots.map((slot,i)=>({name:String(slot.name||`Карьера ${i+1}`).slice(0,32),playerCount:i===activeCareerSlot?players.length:(Number(slot.playerCount)||0),matchCount:i===activeCareerSlot?matches.length:(Number(slot.matchCount)||0),updated:slot.updated||null}));
-   localStorage.removeItem("frp2_slots");
-   localStorage.removeItem("frp2_players");
-   localStorage.removeItem("frp2_matches");
-   clubs.forEach(c=>{clubStartingXIs[c.id]=bestClubXI(c.id)});save();renderPlayers();renderClubs();renderClubXIEditor();renderPicker();
-   // Reconcile earlier free-agent records with known EA club aliases using saved source club names.
+   // Full replacement: remove stale/duplicate records from previous imports.
+   // Preserve match history, transfer history, season and tactical settings.
+   const unique=new Map();
+   for(const p of mapped)unique.set(String(p.id),p);
+   players=[...unique.values()];
+   // Resolve any remaining source-club aliases before rebuilding starting XIs.
    for(const p of players){if((!p.club||p.club===0)&&p.realClub){const target=clubMap.get(norm(p.realClub));if(target)p.club=target.id;}}
-   save();renderPlayers();renderClubs();renderPicker();
+   clubStartingXIs={};
+   clubs.forEach(c=>{clubStartingXIs[c.id]=bestClubXI(c.id)});
+   save();renderPlayers();renderClubs();renderClubXIEditor();renderPicker();
    const agents=players.filter(p=>!p.club||p.club===0).length;
-   status.textContent=`Готово! Мужчин в базе: ${mapped.length.toLocaleString("ru-RU")}. Добавлено: ${added.toLocaleString("ru-RU")}, обновлено: ${updated.toLocaleString("ru-RU")}. Свободные агенты: ${agents.toLocaleString("ru-RU")}. Удалены прежние непроверенные дополнения и женские записи.`;
+   const byClub=clubs.map(c=>({name:c.name,count:players.filter(p=>p.club===c.id).length})); 
+   const empty=byClub.filter(x=>!x.count).map(x=>x.name);
+   status.textContent=`База полностью заменена. Игроков: ${players.length.toLocaleString("ru-RU")}. Свободные агенты: ${agents.toLocaleString("ru-RU")}. Клубов с игроками: ${byClub.filter(x=>x.count).length}/40.${empty.length?` Пустые клубы: ${empty.join(", ")}.`:""} История матчей и настройки сохранены.`;
   }catch(e){status.textContent="Ошибка импорта: "+e.message;alert("Не удалось импортировать базу: "+e.message);}
   finally{btn.disabled=false;}
  };
