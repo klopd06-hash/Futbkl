@@ -604,6 +604,15 @@ parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarse
      mapped.push({id:"manual-atalanta-"+(i+1),name,pos,primaryPosition:code,altPositions:[],ovr,age,club:atalantaId,PAC:keeper?45:Math.min(96,base+(code==="LW"||code==="RB"?7:0)),SHO:keeper?25:base-2,PAS:keeper?35:base-1,DRI:keeper?35:base,DEF:keeper?base-3:Math.max(35,base-([ "ST","LW","CAM" ].includes(code)?20:code==="CB"?-4:8)),PHY:keeper?base-1:base+1,source:"Atalanta 2026/27 squad (rating estimated)",realClub:"Atalanta"});
     });
    }
+   // Verified transfer corrections for the 2026/27 season (source snapshot is stale).
+   const clubIdByName=name=>clubs.find(c=>norm(c.name)===norm(name))?.id||0;
+   const transferOverrides={
+    enzofernandez:"Manchester City"
+   };
+   for(const p of mapped){
+    const targetName=transferOverrides[norm(p.name)];
+    if(targetName){const targetId=clubIdByName(targetName);if(targetId){p.club=targetId;p.realClub=targetName;p.transferCorrection="Verified 2026/27 transfer";}}
+   }
    if(!mapped.length)throw new Error("Не найдено мужских футболистов. Проверь файл базы.");
    // Full replacement: remove stale/duplicate records from previous imports.
    // Preserve match history, transfer history, season and tactical settings.
