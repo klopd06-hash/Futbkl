@@ -315,8 +315,8 @@ function simulate(){
  const strengthB=pb+(midfield(entriesB)-midfield(entriesA))*.12+(attack(entriesB)-attack(entriesA))*.10;
  const possessionA=Math.max(32,Math.min(68,Math.round(50+(midfield(entriesA)-midfield(entriesB))*.32+(Math.random()-.5)*8)));
  const possessionB=100-possessionA;
- const makeSide=(arr,own,opp,possession)=>{
-  const atk=attack(arr),def=keeper(opp);
+ const makeSide=(arr,own,oppArr,possession)=>{
+  const atk=attack(arr),def=keeper(oppArr);
   const rating=arr.reduce((s,x)=>s+effectivePlayer(x.p,x.role).effectiveOvr,0)/arr.length;
   const shots=Math.max(3,Math.round(10+(atk-70)*.16+(rating-70)*.12+(Math.random()-.5)*6));
   const onTarget=Math.min(shots,Math.max(1,Math.round(shots*(.27+(atk-65)*.003)+(Math.random()-.5)*.12)));
@@ -335,7 +335,7 @@ function simulate(){
   }
   return {goals,stats:{shots,onTarget,possession,corners,xg:+xg.toFixed(2)},events};
  };
- const sideA=makeSide(entriesA,"A","B",possessionA),sideB=makeSide(entriesB,"B","A",possessionB);
+ const sideA=makeSide(entriesA,"A",entriesB,possessionA),sideB=makeSide(entriesB,"B",entriesA,possessionB);
  const stat={};
  function inc(id,k){stat[id]??={goals:0,assists:0,apps:0};stat[id][k]++}
  entriesA.concat(entriesB).forEach(x=>inc(x.id,"apps"));
