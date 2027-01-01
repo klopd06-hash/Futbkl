@@ -158,7 +158,7 @@ function importFC27CSV(){
    if(!rows.length||!rows[0].gender)throw new Error("В CSV не найдена колонка gender. Скачай исходный players.csv из указанного источника.");
    const norm=s=>(s||"").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
    const aliases={
-    manchestercity:"manchestercity",manchesterunited:"manchesterunited",manchesterunitedfc:"manchesterunited",manchesterutd:"manchesterunited",manutd:"manchesterunited",manunited:"manchesterunited",tottenhamhotspur:"tottenham",tottenhamhotspurfc:"tottenham",tottenham:"tottenham",newcastleutd:"newcastleunited",newcastleunitedfc:"newcastleunited",newcastleunited:"newcastleunited",
+    manchestercity:"manchestercity",manchesterunited:"manchesterunited",manchesterunitedfc:"manchesterunited",manchesterutd:"manchesterunited",manutd:"manchesterunited",manunited:"manchesterunited",manutd:"manchesterunited",tottenhamhotspur:"tottenham",tottenhamhotspurfc:"tottenham",tottenham:"tottenham",spurs:"tottenham",newcastleutd:"newcastleunited",newcastleunitedfc:"newcastleunited",newcastleunited:"newcastleunited",
 lombardiafc:"inter",fcinternazionalemilano:"inter",internazionalemilano:"inter",intermilan:"inter",inter:"inter",
     athleticbilbao:"athleticclub",atleticodemadrid:"atleticomadrid",internazionale:"inter",fcinternazionale:"inter",
     parissaintgermain:"psg",parissaintgermainfc:"psg",bayernmunchen:"bayernmunich",bayer04leverkusen:"bayerleverkusen",
