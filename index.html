@@ -149,7 +149,13 @@ function renderClubXIEditor(){
  const roles=formations[clubFormations[cid]||"4-3-3"],xi=clubStartingXIs[cid]||[];
  const pool=players.filter(p=>Number(p.club)===cid).sort((a,b)=>(Number(b.ovr)||0)-(Number(a.ovr)||0));
  const groups=formationRows(clubFormations[cid]||"4-3-3").map(row=>row.map(i=>({r:roles[i],i})));
- $("clubPitch").innerHTML=groups.map(g=>`<div class="manager-line">${g.map(slotHtml).join("")}</div>`).join("");
+ const esc=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ const slotHtml=({r,i})=>{
+  const selected=String(xi[i]||"");
+  const options=pool.map(p=>'<option value="'+esc(p.id)+'"'+(String(p.id)===selected?' selected':'')+'>'+esc(p.name)+' • '+esc(p.primaryPosition||p.pos||"—")+' • OVR '+esc(p.ovr)+'</option>').join("");
+  return '<div class="manager-slot"><div class="tiny">'+esc(r)+'</div><select aria-label="Игрок на позицию '+esc(r)+'" onchange="setClubXI('+i+',this.value)" style="width:100%;min-width:0"><option value="">— Выбрать футболиста —</option>'+options+'</select></div>';
+ };
+ $("clubPitch").innerHTML=groups.map(g=>'<div class="manager-line">'+g.map(slotHtml).join("")+'</div>').join("");
  const reserve=pool.filter(p=>!xi.some(id=>String(id)===String(p.id)));
  $("clubBench").innerHTML=reserve.map(p=>'<div class="manager-bench-item"><b>'+p.name+'</b><div class="tiny">'+(p.primaryPosition||p.pos||"—")+' • OVR '+p.ovr+'</div></div>').join("")||'<div class="tiny">Нет игроков в запасе.</div>';
  $("clubXISaved").textContent=pool.length+" футболистов в клубе • "+xi.filter(Boolean).length+"/11 в основе • "+reserve.length+" в запасе.";
