@@ -940,34 +940,36 @@ parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarse
     "Lens":{f:"3-4-2-1",p:["Robin Risser","Ismaëlo Ganiou","Samson Baidoo","Jean-Clair Todibo","Saud Abdulhamid","Yassine Titraoui","Alexis Cuisance","Matthieu Udol","Florian Thauvin","Florian Sotoca","Abdallah Sima"]}
    };
    const lineupAliases={"Alisson":"Alisson Becker","Marin":"Mário Rui","Cissé":"Cisse","Goffi":"Isaac Cossier","Boudache":"Rayan Cherki","Bacher":"Felix Bacher","Gutiérrez":"Miguel Gutierrez","Gonçalo Oliveira":"Goncalo Oliveira","Hrádecký":"Lukas Hradecky","João Neves":"Joao Neves","Rúben Dias":"Ruben Dias","Álvaro Valles":"Alvaro Valles","Kylian Mbappé":"Kylian Mbappe","Nicolás González":"Nico Gonzalez","Højlund":"Rasmus Hojlund","Kolo Muani":"Randal Kolo Muani","Senny Mayulu":"Senny Mayulu"};
-   const lineupFind=name=>{
+   // Strict lineup matching: a projected XI must never move a player between clubs.
+   const lineupFind=(name,clubId)=>{
     const candidates=[name,lineupAliases[name]].filter(Boolean),keys=candidates.map(norm);
-    return mapped.find(p=>keys.includes(norm(p.name)))||null;
+    return mapped.find(p=>Number(p.club)===Number(clubId)&&keys.includes(norm(p.name)))||null;
    };
+   const lineupAudit=[];
    for(const [team,data] of Object.entries(realDefaultXIs)){
     const c=clubs.find(x=>norm(x.name)===norm(team));if(!c)continue;
     clubFormations[c.id]=data.f;
-    if(!data.p.length){clubStartingXIs[c.id]=bestClubXI(c.id);continue;}
-    const used=new Set(),chosen=data.p.map(name=>{
-     const p=lineupFind(name);if(!p||used.has(String(p.id)))return "";
-     p.club=c.id;p.realClub=team;used.add(String(p.id));return p.id;
+    if(!data.p.length){clubStartingXIs[c.id]=bestClubXI(c.id);lineupAudit.push(team+": нет подтверждённого XI, выбрана основа по рейтингу");continue;}
+    const used=new Set(),missing=[],chosen=data.p.map(name=>{
+     const p=lineupFind(name,c.id);
+     if(!p||used.has(String(p.id))){missing.push(name);return "";}
+     used.add(String(p.id));return p.id;
     });
-    const fallback=bestClubXI(c.id);
     for(let i=0;i<11;i++)if(!chosen[i]){
      const role=(formations[data.f]||formations["4-3-3"])[i];
      const candidate=mapped.filter(p=>Number(p.club)===c.id&&!used.has(String(p.id))).sort((a,b)=>effectivePlayer(b,role).effectiveOvr-effectivePlayer(a,role).effectiveOvr)[0];
      if(candidate){chosen[i]=candidate.id;used.add(String(candidate.id));}
-     else chosen[i]=fallback.find(id=>id&&!used.has(String(id))&&Number(player(id)?.club)===c.id)||"";
-     if(chosen[i])used.add(String(chosen[i]));
     }
     clubStartingXIs[c.id]=chosen;
+    if(missing.length)lineupAudit.push(team+": не найдены "+missing.join(", "));
+    if(chosen.filter(Boolean).length!==11)lineupAudit.push(team+": неполная основа "+chosen.filter(Boolean).length+"/11");
    }
-
+   window.__lastLineupAudit=lineupAudit;
    save();renderPlayers();renderClubs();renderClubXIEditor();renderPicker();
    const agents=players.filter(p=>!p.club||p.club===0).length;const correctedTransfers=mapped.filter(p=>p.transferCorrection).length;
    const byClub=clubs.map(c=>({name:c.name,count:players.filter(p=>p.club===c.id).length})); 
    const empty=byClub.filter(x=>!x.count).map(x=>x.name);
-   const plNames=["Arsenal","Manchester City","Liverpool","Chelsea","Manchester United","Tottenham","Newcastle United","Aston Villa"];const plSummary=plNames.map(name=>`${name}: ${byClub.find(x=>x.name===name)?.count||0}`).join(" · ");status.textContent=`База заменена. Снимок CSV: ${sourceSnapshot}. Игроков: ${players.length.toLocaleString("ru-RU")}. Свободные агенты: ${agents.toLocaleString("ru-RU")}. АПЛ — ${plSummary}. Исправлено переходов: ${correctedTransfers}. Аталанта: ${byClub.find(x=>x.name==="Atalanta")?.count||0}, Лацио: ${byClub.find(x=>x.name==="Lazio")?.count||0}. Клубов с игроками: ${byClub.filter(x=>x.count).length}/40.${empty.length?` Пустые клубы: ${empty.join(", ")}.`:""} История матчей и настройки сохранены.`;
+   const plNames=["Arsenal","Manchester City","Liverpool","Chelsea","Manchester United","Tottenham","Newcastle United","Aston Villa"];const plSummary=plNames.map(name=>`${name}: ${byClub.find(x=>x.name===name)?.count||0}`).join(" · ");status.textContent=`База заменена. Снимок CSV: ${sourceSnapshot}. Игроков: ${players.length.toLocaleString("ru-RU")}. Свободные агенты: ${agents.toLocaleString("ru-RU")}. АПЛ — ${plSummary}. Исправлено переходов: ${correctedTransfers}. Аталанта: ${byClub.find(x=>x.name==="Atalanta")?.count||0}, Лацио: ${byClub.find(x=>x.name==="Lazio")?.count||0}. Клубов с игроками: ${byClub.filter(x=>x.count).length}/40.${empty.length?` Пустые клубы: ${empty.join(", ")}.`:""} ${lineupAudit.length?`Проверка основ: ${lineupAudit.length} замечаний — ${lineupAudit.slice(0,8).join(" | ")}.`:"Все указанные игроки основ найдены в своих клубах."} История матчей и настройки сохранены.`;
   }catch(e){status.textContent="Ошибка импорта: "+e.message;alert("Не удалось импортировать базу: "+e.message);}
   finally{btn.disabled=false;}
  };
