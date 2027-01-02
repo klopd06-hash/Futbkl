@@ -787,6 +787,46 @@ parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarse
     ["M'Bala Nzola","Fiorentina"],["Riccardo Sottil","Fiorentina"],["Antonín Barák","Fiorentina"]
    ];
    for(const [name,club] of serieDepartures){const p=mapped.find(x=>norm(x.name)===norm(name)&&Number(x.club)===Number(serieId(club)));if(p){p.club=0;p.realClub="Departed from "+club;p.serieARefresh=true;}}
+   // Bundesliga 2026/27 refresh (DFB squad lists + club roster, checked 02.01.2027).
+   // Existing FC ratings are preserved; newly seeded players receive estimated ratings.
+   const bundesId=n=>clubIdByName(n);
+   const bundesPos=c=>c==="GK"?"Вратарь":["CB","LB","RB","LWB","RWB"].includes(c)?"Защитник":["CDM","CM","CAM","LM","RM"].includes(c)?"Полузащитник":"Нападающий";
+   const addBundesPlayer=(team,name,code,ovr,age=25)=>{
+    const cid=bundesId(team);if(!cid)return;
+    const existing=mapped.find(p=>norm(p.name)===norm(name));
+    if(existing){existing.club=cid;existing.realClub=team;existing.bundesligaRefresh=true;return;}
+    const g=code==="GK",d=["CB","LB","RB","LWB","RWB"].includes(code),a=["ST","LW","RW","CF"].includes(code);
+    mapped.push({id:"bundes27-"+norm(name),name,pos:bundesPos(code),primaryPosition:code,altPositions:[],ovr,age,club:cid,PAC:g?45:Math.min(96,ovr+(a?6:0)),SHO:g?25:ovr+(code==="ST"?5:-5),PAS:g?35:ovr+(d?-8:1),DRI:g?35:ovr+(a?4:0),DEF:g?ovr-3:ovr+(d?5:-16),PHY:g?ovr-1:ovr,source:"Bundesliga 2026/27 squad; estimated rating",realClub:team,bundesligaRefresh:true});
+   };
+   const bundesSquads={
+    "Bayern Munich":[
+     ["Manuel Neuer","GK",87],["Sven Ulreich","GK",72],["Jonas Urbig","GK",75],["Dayot Upamecano","CB",86],["Min-Jae Kim","CB",84],["Jonathan Tah","CB",86],["Nathaniel Brown","LB",78],["Alphonso Davies","LB",87],["Hiroki Ito","CB",80],["Sacha Boey","RB",79],["Konrad Laimer","RB",84],["Josip Stanisic","RB",82],["Joshua Kimmich","CDM",89],["Tom Bischof","CM",77],["Jamal Musiala","CAM",90],["Ismael Saibari","CM",78],["Bara Sapoko Ndiaye","CM",65],["Lennart Karl","RW",75],["Aleksandar Pavlović","CM",83],["Serge Gnabry","RW",84],["Harry Kane","ST",91],["Luis Diaz","LW",87],["Michael Olise","RW",89],["Noah Codjo-Evora","ST",62],["Tim Binder","ST",60],["Maycon Cardozo","LW",63]
+    ],
+    "Borussia Dortmund":[
+     ["Gregor Kobel","GK",88],["Patrick Drewes","GK",70],["Silas Ostrzinski","GK",62],["Diant Ramaj","GK",76],["Alexander Meyer","GK",72],["Waldemar Anton","CB",83],["Nico Schlotterbeck","CB",86],["Ramy Bensebaini","LB",81],["Joane Gadou","CB",68],["Daniel Svensson","LB",78],["Julian Ryerson","RB",82],["Kaua Prates","LB",67],["Filippo Mane","CB",68],["Luca Reggiani","CB",65],["Jobe Bellingham","CM",80],["Felix Nmecha","CM",82],["Carney Chukwuemeka","CAM",79],["Ethan Nwaneri","RW",78],["Konstantinos Karetsas","CAM",78],["Marcel Sabitzer","CM",83],["Emre Can","CDM",81],["Joey Veerman","CM",84],["Justin Lerma","CM",65],["Giannis Konstantelias","CAM",79],["Mussa Kaba","CM",62],["Serhou Guirassy","ST",87],["Maximilian Beier","ST",82],["Fabio Silva","ST",80],["Samuele Inacio","LW",66],["Mathis Albert","RW",64]
+    ],
+    "Bayer Leverkusen":[
+     ["Mark Flekken","GK",81],["Janis Blaswich","GK",76],["Niklas Lomb","GK",66],["Facundo Medina","CB",82],["Miguel Gutierrez","LB",82],["Jarell Quansah","CB",82],["Loic Bade","CB",82],["Edmond Tapsoba","CB",85],["Arthur","RB",77],["Axel Tape-Kobrissa","CB",66],["Lucas Vazquez","RB",81],["Jeanuël Belocian","LB",76],["Equi Fernandez","CDM",78],["Jonas Hofmann","CAM",81],["Robert Andrich","CDM",83],["Malik Tillman","CAM",81],["Kennet Eichhorn","CM",68],["Nathan Tella","RW",81],["Aleix Garcia","CM",83],["Ibrahim Maza","CAM",79],["Ndjicoura Bomba","ST",60],["Afonso Moreira","LW",73],["Martin Terrier","LW",82],["Patrik Schick","ST",86],["Eliesse Ben Seghir","LW",80],["Moussa Diaby","RW",84],["Victor Boniface","ST",84],["Christian Kofane","ST",70],["Montrell Culbreath","RW",62]
+    ],
+    "RB Leipzig":[
+     ["Orjan Nyland","GK",76],["Leopold Zingerle","GK",66],["Maarten Vandevoordt","GK",79],["Abdoul Kone","CB",72],["Maxime Esteve","CB",80],["Willi Orban","CB",84],["Lukas Klostermann","CB",81],["Ridle Baku","RB",80],["David Raum","LB",85],["Castello Lukeba","CB",84],["Max Finkgrafe","LB",76],["Benjamin Henrichs","RB",82],["Assan Ouedraogo","CM",78],["Nicolas Seiwald","CDM",81],["Christoph Baumgartner","CAM",82],["Rocco Reitz","CM",80],["Neil El Aynaoui","CM",78],["Joyeux Masanka Bungi","CM",62],["Andrija Maksimovic","CAM",72],["Benno Kaltefleiter","CM",60],["Viggo Gebel","CM",61],["Ezechiel Banzuzi","CM",77],["Antonio Nusa","LW",82],["Marc Guiu","ST",77],["Brajan Gruda","RW",81],["Johan Bakayoko","RW",82],["Suleman Sani","LW",67],["Ayodele Thomas","RW",63],["Tidiam Gomis","LW",70],["Christopher Nkunku","CF",85],["Romulo","ST",82],["Samba Konate","ST",61]
+    ],
+    "Stuttgart":[
+     ["Fabian Bredlow","GK",73],["Stefan Drljaca","GK",68],["Marius Funk","GK",65],["Dennis Seimen","GK",70],["Ameen Al-Dakhil","CB",78],["Ramon Hendriks","CB",77],["Josha Vagnoman","RB",80],["Maximilian Mittelstadt","LB",84],["Luca Jaquez","CB",70],["Leonidas Stergiou","CB",76],["Lorenz Assignon","RB",79],["Dan-Axel Zagadou","CB",78],["Julian Chabot","CB",81],["Maximilian Herwerth","CB",63],["Angelo Stiller","CM",86],["Chris Fuhrich","LW",83],["Bilal El Khannouss","CAM",82],["Atakan Karazor","CDM",82],["Justin Diehl","LW",70],["Grischa Promel","CM",81],["Nikolas Nartey","CM",74],["Finn Jeltsch","CB",70],["Jarzinho Malanga","RW",66],["Lazar Jovanovic","LW",68],["Yanik Spalt","CM",60],["Tiago Tomas","ST",79],["Tim van der Leij","ST",62],["Ermedin Demirovic","ST",84],["Dzenan Pejcinovic","ST",74],["Jamie Leweling","RW",83],["Deniz Undav","ST",85],["Leo Sauer","LW",75],["Jeremy Arevalo","ST",72]
+    ],
+    "Eintracht Frankfurt":[
+     ["Noah Atubolu","GK",80],["Jens Grahl","GK",68],["Amil Siljevic","GK",60],["Kaua Santos","GK",76],["Elias Baum","RB",72],["Lilian Brassier","CB",78],["Robin Koch","CB",83],["Otavio","CB",70],["Keita Kosugi","LB",68],["Pharrell Collins","CB",73],["Jeremiaha Maluze","CB",63],["Oscar Hojlund","CM",74],["Noel Aseko","CM",70],["Timothy Chandler","RB",68],["Raphael Onyedika","CDM",82],["Mario Gotze","CAM",81],["Paul Arrhov","CM",61],["Can Uzun","CAM",81],["Ansgar Knauff","RW",80],["Fares Chaibi","LW",81],["Jonathan Burkardt","ST",84],["Younes Ebnoutalib","ST",72],["Ritsu Doan","RW",83],["Ayoube Amaimouni-Echghouyab","LW",66],["Michy Batshuayi","ST",77],["Malik Pimpong","RW",61]
+    ],
+    "Freiburg":[
+     ["Mio Backhaus","GK",77],["Florian Muller","GK",75],["Philipp Lienhart","CB",82],["Anthony Jung","CB",76],["Lukas Kubler","RB",77],["Berkay Yilmaz","LB",70],["Matthias Ginter","CB",82],["Philipp Treu","RB",77],["Christian Gunter","LB",80],["Jordy Makengo","LB",75],["Max Rosenfelder","CB",76],["Bruno Ogbus","CB",68],["Louey Ben Farhat","CM",68],["Patrick Osterhage","CM",79],["Maximilian Eggestein","CM",81],["Yannik Engelhardt","CDM",78],["Rihito Yamamoto","CM",75],["Rouven Tarnutzer","CM",61],["Derry Scherhant","LW",77],["Lucas Holer","ST",79],["Yuito Suzuki","CAM",80],["Eren Dinkci","RW",77],["Jan-Niklas Beste","LW",80],["Cyriaque Irie","RW",74],["Florent Muslija","CAM",77],["Igor Matanovic","ST",78],["Vincenzo Grifo","LW",83],["Keisuke Goto","ST",69]
+    ],
+    "Wolfsburg":[
+     ["Timon Wellenreuther","GK",77],["Pavao Pervan","GK",68],["Jakub Zielinski","GK",61],["Kilian Fischer","RB",76],["Tim Oermann","CB",74],["Hauke Wahl","CB",77],["Rogerio","LB",77],["Jonas Adjetey","CB",68],["Joakim Maehle","RB",82],["Mathys Angely","CB",67],["Aaron Zehnter","LB",76],["Sael Kumbedi","RB",75],["Cleiton","CB",70],["Vinicius Souza","CDM",79],["Bence Dardai","CM",72],["Pharell Hensel","CM",62],["Muhammed Damar","CAM",74],["Maximilian Arnold","CM",83],["Yannick Gerhardt","CM",78],["Mattias Svanberg","CM",81],["Aster Vranckx","CM",78],["Elvis Rexhbecaj","CM",78],["Kento Shiogai","ST",73],["Fraser Hornby","ST",76],["Fabian Reese","LW",80],["Alexander Bernhardsson","RW",76],["Robert Glatzel","ST",79],["Alessio Besio","ST",68],["Bruno Katz","ST",60],["Trevor Benedict","RW",60]
+    ]
+   };
+   for(const [team,list] of Object.entries(bundesSquads))for(const [name,pos,rating] of list)addBundesPlayer(team,name,pos,rating);
+   // Correct the confirmed January window status: Oermann is now registered with Wolfsburg.
+   const oermann=mapped.find(p=>norm(p.name)==="timoermann");if(oermann){oermann.club=bundesId("Wolfsburg");oermann.realClub="Wolfsburg";oermann.bundesligaRefresh=true;}
    if(!mapped.length)throw new Error("Не найдено мужских футболистов. Проверь файл базы.");
    // Validate every simulator club before replacing the saved database.
    const mappedClubCounts=clubs.map(c=>({name:c.name,count:mapped.filter(p=>Number(p.club)===Number(c.id)).length}));
