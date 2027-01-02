@@ -919,7 +919,7 @@ parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarse
     "Real Madrid":{f:"4-2-3-1",p:["Thibaut Courtois","Federico Valverde","Ibrahima Konaté","Antonio Rüdiger","Marc Cucurella","Aurélien Tchouaméni","Bernardo Silva","Arda Güler","Jude Bellingham","Yan Diomande","Kylian Mbappé"]},
     "Barcelona":{f:"4-2-3-1",p:["Joan García","Jules Koundé","Pau Cubarsí","Eric García","João Cancelo","Rodri","Pedri","Lamine Yamal","Fermín López","Anthony Gordon","Raphinha"]},
     "Atlético Madrid":{f:"4-2-3-1",p:["Jan Oblak","Marcos Llorente","Marc Pubill","Dávid Hancko","Alejandro Grimaldo","Johnny Cardoso","Koke","Giuliano Simeone","Pablo Barrios","Lee Kang-in","Julián Álvarez"]},
-    "Athletic Club":{f:"4-2-3-1",p:["Unai Simón","Andoni Rincón","Dani Vivian","Aitor Paredes","Yuri Berchiche","Alex Canales","Mikel Jauregizar","Robert Navarro","Oihan Sancet","Nico Williams","Maroan Sannadi"]},
+    "Athletic Club":{f:"4-2-3-1",p:["Unai Simón","Hugo Rincón","Dani Vivian","Aitor Paredes","Yuri Berchiche","Peio Canales","Mikel Jauregizar","Robert Navarro","Oihan Sancet","Nico Williams","Maroan Sannadi"]},
     "Real Sociedad":{f:"4-2-3-1",p:["Álex Remiro","Jon Aramburu","Sarr","Jon Martín","Sergio Gómez","Jon Gorrotxategi","Carlos Soler","Gonçalo Guedes","Luka Sučić","Mikel Oyarzabal","Orri Óskarsson"]},
     "Villarreal":{f:"4-4-2",p:["Luiz Júnior","Alex Freeman","Santiago Mouriño","Logan Costa","Sergi Cardona","Nicolas Pépé","Macia","Pape Gueye","Carlos Romero","Alberto Moleiro","Georges Mikautadze"]},
     "Real Betis":{f:"4-2-3-1",p:["Álvaro Valles","Héctor Bellerín","Marc Bartra","Natan","Fran García","Marc Roca","Nelson Deossa","Aitor Ruibal","Isco","Abde Ezzalzouli","Cucho Hernández"]},
@@ -950,6 +950,13 @@ parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarse
     "Lens":{f:"3-4-2-1",p:["Robin Risser","Ismaëlo Ganiou","Samson Baidoo","Jean-Clair Todibo","Saud Abdulhamid","Yassine Titraoui","Alexis Cuisance","Matthieu Udol","Florian Thauvin","Florian Sotoca","Abdallah Sima"]}
    };
    const lineupAliases={"Alisson":"Alisson Becker","Marin":"Mário Rui","Cissé":"Cisse","Goffi":"Isaac Cossier","Boudache":"Rayan Cherki","Bacher":"Felix Bacher","Gutiérrez":"Miguel Gutierrez","Gonçalo Oliveira":"Goncalo Oliveira","Hrádecký":"Lukas Hradecky","João Neves":"Joao Neves","Rúben Dias":"Ruben Dias","Álvaro Valles":"Alvaro Valles","Kylian Mbappé":"Kylian Mbappe","Nicolás González":"Nico Gonzalez","Gonzalo González":"Nico Gonzalez","Højlund":"Rasmus Hojlund","Kolo Muani":"Randal Kolo Muani","Senny Mayulu":"Senny Mayulu","Gabriel Magalhães":"Gabriel dos Santos Magalhães","Ben White":"Benjamin White","Fermín López":"Fermin Lopez Marin","Johan Manzambi":"Manzambi","Alejandro Grimaldo":"Grimaldo","Giuliano Simeone":"Giuliano","Antonio Rüdiger":"Rüdiger","Marc Cucurella":"Cucurella","Yan Diomande":"Diomandé","Fermín López":"Fermín","Alejandro Grimaldo":"Grimaldo","Pep Chavarría":"Pep Chavarria","João Gomes":"Joao Gomes","Lukáš Horníček":"Lukas Hornicek"};
+   // Match projected lineup labels to the canonical names used by the La Liga squad importer.
+   Object.assign(lineupAliases,{
+    "Dani Vivian":"Vivian","Aitor Paredes":"Paredes","Yuri Berchiche":"Yuri",
+    "Mikel Jauregizar":"Jauregizar","Oihan Sancet":"Sancet","Maroan Sannadi":"Maroan",
+    "Jon Aramburu":"Aramburu","Sarr":"Mamadou Sarr","Jon Gorrotxategi":"Gorrotxa",
+    "Gonçalo Guedes":"Guedes","Luka Sučić":"Sucic","Mikel Oyarzabal":"Oyarzabal"
+   });
    // Strict lineup matching: a projected XI must never move a player between clubs.
    const lineupFind=(name,clubId)=>{
     const candidates=[name,...(Array.isArray(lineupAliases[name])?lineupAliases[name]:[lineupAliases[name]])].filter(Boolean),keys=candidates.map(norm);
@@ -979,7 +986,7 @@ parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarse
    const agents=players.filter(p=>!p.club||p.club===0).length;const correctedTransfers=mapped.filter(p=>p.transferCorrection).length;
    const byClub=clubs.map(c=>({name:c.name,count:players.filter(p=>p.club===c.id).length})); 
    const empty=byClub.filter(x=>!x.count).map(x=>x.name);
-   const plNames=["Arsenal","Manchester City","Liverpool","Chelsea","Manchester United","Tottenham","Newcastle United","Aston Villa"];const plSummary=plNames.map(name=>`${name}: ${byClub.find(x=>x.name===name)?.count||0}`).join(" · ");status.textContent=`База заменена. Снимок CSV: ${sourceSnapshot}. Игроков: ${players.length.toLocaleString("ru-RU")}. Свободные агенты: ${agents.toLocaleString("ru-RU")}. АПЛ — ${plSummary}. Исправлено переходов: ${correctedTransfers}. Аталанта: ${byClub.find(x=>x.name==="Atalanta")?.count||0}, Лацио: ${byClub.find(x=>x.name==="Lazio")?.count||0}. Клубов с игроками: ${byClub.filter(x=>x.count).length}/40.${empty.length?` Пустые клубы: ${empty.join(", ")}.`:""} ${lineupAudit.length?`Проверка основ: ${lineupAudit.length} замечаний — ${lineupAudit.slice(0,8).join(" | ")}.`:"Все указанные игроки основ найдены в своих клубах."} История матчей и настройки сохранены. Сборка: v77.`;
+   const plNames=["Arsenal","Manchester City","Liverpool","Chelsea","Manchester United","Tottenham","Newcastle United","Aston Villa"];const plSummary=plNames.map(name=>`${name}: ${byClub.find(x=>x.name===name)?.count||0}`).join(" · ");status.textContent=`База заменена. Снимок CSV: ${sourceSnapshot}. Игроков: ${players.length.toLocaleString("ru-RU")}. Свободные агенты: ${agents.toLocaleString("ru-RU")}. АПЛ — ${plSummary}. Исправлено переходов: ${correctedTransfers}. Аталанта: ${byClub.find(x=>x.name==="Atalanta")?.count||0}, Лацио: ${byClub.find(x=>x.name==="Lazio")?.count||0}. Клубов с игроками: ${byClub.filter(x=>x.count).length}/40.${empty.length?` Пустые клубы: ${empty.join(", ")}.`:""} ${lineupAudit.length?`Проверка основ: ${lineupAudit.length} замечаний — ${lineupAudit.slice(0,8).join(" | ")}.`:"Все указанные игроки основ найдены в своих клубах."} История матчей и настройки сохранены. Сборка: v78.`;
   }catch(e){status.textContent="Ошибка импорта: "+e.message;alert("Не удалось импортировать базу: "+e.message);}
   finally{btn.disabled=false;}
  };
