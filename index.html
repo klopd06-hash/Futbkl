@@ -674,6 +674,60 @@ parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarse
    };
    const normalizedNames=new Map(mapped.map(p=>[norm(p.name),p]));
    for(const [clubName,names] of Object.entries(currentPLAssignments))for(const name of names){const p=normalizedNames.get(norm(name));if(p){p.club=plClubId(clubName);p.realClub=clubName;p.plSquadVerified=true;}}
+   // La Liga 2026/27 squad refresh based on published first-team squad lists, checked 02.01.2027.
+   // Existing FC27 ratings are preserved; players absent from the source snapshot receive estimated ratings.
+   const laClubId=name=>clubIdByName(name);
+   const laAliases={
+    "Courtois":"Thibaut Courtois","Vinicius Jr.":"Vini Jr.","Sorloth":"Alexander Sørloth","Giuliano Simeone":"Giuliano",
+    "Kang-in Lee":"Lee Kang In","Cuti Romero":"Cristian Romero","Héctor Fort":"Héctor Fort","Oskarsson":"Orri Óskarsson",
+    "Gorrotxategi":"Gorrotxa","Take Kubo":"Takefusa Kubo","Gulácsi":"Péter Gulácsi","Pépé":"Nicolas Pépé",
+    "Ayoze Pérez":"Ayoze","Mouriño":"Santiago Mouriño","Diatta":"Alassane Diatta","Maciá":"Carlos Macià",
+    "Oluwaseyi":"Tani Oluwaseyi","Hamache":"Ilyes Hamache","Sangante":"Arouna Sangante",
+    "Kochorashvili":"Giorgi Kochorashvili","Odysseas":"Odysseas Vlachodimos","Fran González":"Fran González",
+    "Galarreta":"Ruiz de Galarreta","Yeray Álvarez":"Yeray","Gerenebarrena":"Gerenabarrena","Maroan Sannadi":"Maroan",
+    "João Cancelo":"João Cancelo","Fermín":"Fermín","Abde":"Abde","Fornals":"Fornals","Cucho Hernández":"Cucho Hernández",
+    "Bartra":"Bartra","Llorente":"Diego Llorente","Oyarzabal":"Oyarzabal","Guedes":"Guedes","Barrenetxea":"Barrenetxea",
+    "Zubeldia":"Zubeldia","Pacheco":"Pacheco","Sergio Gómez":"Sergio Gómez","Remiro":"Álex Remiro","Marrero":"Unai Marrero"
+   };
+   const laPosition={
+    "Real Madrid":{"Courtois":"GK","Lunin":"GK","Alexander-Arnold":"RB","Dumfries":"RB","Huijsen":"CB","Militão":"CB","Rüdiger":"CB","Konaté":"CB","Asencio":"CB","Mendy":"LB","Carreras":"LB","Cucurella":"LB","Valverde":"CM","Tchouaméni":"CDM","Camavinga":"CM","Bellingham":"CAM","Bernardo Silva":"CM","Arda Güler":"CAM","Mbappé":"ST","Vinícius":"LW","Rodrygo":"RW","Brahim":"RW","Carlos Espí":"ST","Endrick":"ST","Diomandé":"RW"},
+    "Barcelona":{"Joan García":"GK","Szczesny":"GK","Livakovic":"GK","Koundé":"RB","Cubarsí":"CB","Eric García":"CB","Christensen":"CB","Gerard Martín":"LB","Balde":"LB","Xavi Espart":"RB","João Cancelo":"LB","De Jong":"CM","Marc Bernal":"CDM","Gavi":"CM","Pedri":"CM","Fermín":"CAM","Dani Olmo":"CAM","Rodri":"CDM","Brian Fariñas":"CM","Lamine Yamal":"RW","Raphinha":"LW","Adeyemi":"LW","Gordon":"LW","Roony Bardghji":"RW","Hamza Abdelkarim":"ST","Bisiwu":"LW","Gabriel Jesus":"ST"},
+    "Atlético Madrid":{"Oblak":"GK","Musso":"GK","Esquivel":"GK","Marcos Llorente":"RB","Marc Pubill":"RB","Le Normand":"CB","Cuti Romero":"CB","Hancko":"CB","Grimaldo":"LB","Arnau Solà":"LB","Dani Martínez":"CB","Koke":"CM","Johnny Cardoso":"CDM","Hjulmand":"CDM","Rodrigo Mendoza":"CM","Pablo Barrios":"CM","Obed Vargas":"CDM","Kang-in Lee":"RW","Álex Baena":"CAM","Julián Álvarez":"ST","Sorloth":"ST","Giuliano Simeone":"RW","Lookman":"LW","Arnau Ortiz":"LW","Jonathan David":"ST"},
+    "Athletic Club":{"Unai Simón":"GK","Padilla":"GK","Areso":"RB","Hugo Rincón":"RB","Gorosabel":"RB","Vivian":"CB","Yeray Álvarez":"CB","Paredes":"CB","Egiluz":"CB","Laporte":"CB","Iker Monreal":"CB","Yuri":"LB","Adama Boiro":"LB","Galarreta":"CM","Jauregizar":"CM","Sancet":"CAM","Berenguer":"LW","Prados":"CDM","Peio Canales":"CM","Rego":"CDM","Selton":"CAM","Gerenebarrena":"CM","Eder García":"CM","Iñaki Williams":"RW","Nico Williams":"LW","Guruzeta":"ST","Djaló":"LW","Maroan Sannadi":"ST","Robert Navarro":"RW","Nico Serrano":"LW"},
+    "Real Sociedad":{"Remiro":"GK","Marrero":"GK","Aramburu":"RB","Olaizola":"RB","Héctor Fort":"RB","Zubeldia":"CB","Pacheco":"CB","Jon Martín":"CB","Kita":"CB","Mamadou Sarr":"CB","Sergio Gómez":"LB","Ahien Muñoz":"LB","Gorrotxategi":"CDM","Yangel Herrera":"CM","Turrientes":"CM","Pablo Marín":"CM","Carlos Soler":"CM","Zakharyan":"CAM","Sucic":"CM","Oyarzabal":"LW","Barrenetxea":"LW","Oskarsson":"ST","Guedes":"LW","Take Kubo":"RW","Karrikaburu":"ST"},
+    "Villarreal":{"Luiz Júnior":"GK","Gulácsi":"GK","Rubén Gómez":"GK","Mouriño":"RB","Bonafé":"RB","Foyth":"CB","Renato Veiga":"CB","Logan Costa":"CB","Pau Navarro":"CB","Freeman":"RB","Sergi Cardona":"LB","Carlos Romero":"LB","Santi Comesaña":"CM","Pape Gueye":"CDM","Moleiro":"CAM","Diatta":"CDM","Maciá":"CM","Thiam":"CM","Nathan Saliba":"CDM","Gerard Moreno":"ST","Mikautadze":"ST","Buchanan":"RW","Pépé":"RW","Ayoze Pérez":"ST","Oluwaseyi":"ST","Kaares":"ST","Hamache":"LW"},
+    "Real Betis":{"Álvaro Valles":"GK","Diego Conde":"GK","Manu González":"GK","Bellerín":"RB","Ángel Ortiz":"RB","Llorente":"CB","Marc Bartra":"CB","Natan":"CB","Valentín Gómez":"CB","Fran García":"LB","Junior Firpo":"LB","Facundo Bernal":"CDM","Marc Roca":"CM","Fidalgo":"CM","Pablo Fornals":"CM","Isco":"CAM","Lo Celso":"CAM","Deossa":"CDM","Riquelme":"LW","Dani Ceballos":"CM","Antony":"RW","Cucho Hernández":"ST","Abde":"LW","Ruibal":"RW","Iker Losada":"CAM","Morante":"CM","Troy Parrott":"ST"},
+    "Sevilla":{"Odysseas":"GK","Fran González":"GK","Juan Iglesias":"RB","Carmona":"RB","Sangante":"CB","Castrín":"CB","Cardoso":"CB","Marcao":"CB","Kike Salas":"CB","Suazo":"LB","Julio Díaz":"LB","Guridi":"CM","Agoumé":"CDM","Peque":"CAM","Manu Bueno":"CM","Oso":"LB","Nico Guillén":"CM","Kochorashvili":"CM","Fofana":"CM","Isaac Romero":"ST","Ejuke":"LW","Alfon":"LW","Rubén Vargas":"LW","Miguel Sierra":"RW","Robbie Ure":"ST","Félix Correia":"RW","Stassin":"ST"}
+   };
+   const laSquads={
+    "Real Madrid":["Courtois","Lunin","Alexander-Arnold","Dumfries","Huijsen","Militão","Rüdiger","Konaté","Asencio","Mendy","Carreras","Cucurella","Valverde","Tchouaméni","Camavinga","Bellingham","Bernardo Silva","Arda Güler","Mbappé","Vinícius","Rodrygo","Brahim","Carlos Espí","Endrick","Diomandé"],
+    "Barcelona":["Joan García","Szczesny","Livakovic","Koundé","Cubarsí","Eric García","Christensen","Gerard Martín","Balde","Xavi Espart","João Cancelo","De Jong","Marc Bernal","Gavi","Pedri","Fermín","Dani Olmo","Rodri","Brian Fariñas","Lamine Yamal","Raphinha","Adeyemi","Gordon","Roony Bardghji","Hamza Abdelkarim","Bisiwu","Gabriel Jesus"],
+    "Atlético Madrid":["Oblak","Musso","Esquivel","Marcos Llorente","Marc Pubill","Le Normand","Cuti Romero","Hancko","Grimaldo","Arnau Solà","Dani Martínez","Koke","Johnny Cardoso","Hjulmand","Rodrigo Mendoza","Pablo Barrios","Obed Vargas","Kang-in Lee","Álex Baena","Julián Álvarez","Sorloth","Giuliano Simeone","Lookman","Arnau Ortiz","Jonathan David"],
+    "Athletic Club":["Unai Simón","Padilla","Areso","Hugo Rincón","Gorosabel","Vivian","Yeray Álvarez","Paredes","Egiluz","Laporte","Iker Monreal","Yuri","Adama Boiro","Galarreta","Jauregizar","Sancet","Berenguer","Prados","Peio Canales","Rego","Selton","Gerenebarrena","Eder García","Iñaki Williams","Nico Williams","Guruzeta","Djaló","Maroan Sannadi","Robert Navarro","Nico Serrano"],
+    "Real Sociedad":["Remiro","Marrero","Aramburu","Olaizola","Héctor Fort","Zubeldia","Pacheco","Jon Martín","Kita","Mamadou Sarr","Sergio Gómez","Ahien Muñoz","Gorrotxategi","Yangel Herrera","Turrientes","Pablo Marín","Carlos Soler","Zakharyan","Sucic","Oyarzabal","Barrenetxea","Oskarsson","Guedes","Take Kubo","Karrikaburu"],
+    "Villarreal":["Luiz Júnior","Gulácsi","Rubén Gómez","Mouriño","Bonafé","Foyth","Renato Veiga","Logan Costa","Pau Navarro","Freeman","Sergi Cardona","Carlos Romero","Santi Comesaña","Pape Gueye","Moleiro","Diatta","Maciá","Thiam","Nathan Saliba","Gerard Moreno","Mikautadze","Buchanan","Pépé","Ayoze Pérez","Oluwaseyi","Kaares","Hamache"],
+    "Real Betis":["Álvaro Valles","Diego Conde","Manu González","Bellerín","Ángel Ortiz","Llorente","Marc Bartra","Natan","Valentín Gómez","Fran García","Junior Firpo","Facundo Bernal","Marc Roca","Fidalgo","Pablo Fornals","Isco","Lo Celso","Deossa","Riquelme","Dani Ceballos","Antony","Cucho Hernández","Abde","Ruibal","Iker Losada","Morante","Troy Parrott"],
+    "Sevilla":["Odysseas","Fran González","Juan Iglesias","Carmona","Sangante","Castrín","Cardoso","Marcao","Kike Salas","Suazo","Julio Díaz","Guridi","Agoumé","Peque","Manu Bueno","Oso","Nico Guillén","Kochorashvili","Fofana","Isaac Romero","Ejuke","Alfon","Rubén Vargas","Miguel Sierra","Robbie Ure","Félix Correia","Stassin"]
+   };
+   const laKnown=new Set();
+   for(const [clubName,names] of Object.entries(laSquads)){
+    const cid=laClubId(clubName);
+    for(const label of names){
+     const canonical=laAliases[label]||label, p=mapped.find(x=>norm(x.name)===norm(canonical)||norm(x.name)===norm(label));
+     const code=laPosition[clubName][label]||"CM";
+     if(p){p.club=cid;p.realClub=clubName;p.laLigaSquadVerified=true;laKnown.add(p.id);}
+     else{
+      const gk=code==="GK",def=["CB","LB","RB"].includes(code),att=["ST","LW","RW"].includes(code);
+      const base=gk?72:def?74:att?76:75;
+      const name=canonical||label;
+      const created={id:"laliga27-"+norm(name),name,pos:plPosGroup(code),primaryPosition:code,altPositions:[],ovr:base,age:23,club:cid,PAC:gk?45:base+(att?7:0),SHO:gk?25:base+(code==="ST"?6:0),PAS:gk?35:base-1,DRI:gk?35:base+(att?4:0),DEF:gk?base-3:base+(def?4:-12),PHY:gk?base-1:base,source:"La Liga 2026/27 squad; estimated rating",realClub:clubName,laLigaSquadVerified:true};
+      mapped.push(created);laKnown.add(created.id);
+     }
+    }
+   }
+   // Release stale players who no longer appear in any of the eight selected La Liga first-team squads.
+   const laIds=new Set(["Real Madrid","Barcelona","Atlético Madrid","Athletic Club","Real Sociedad","Villarreal","Real Betis","Sevilla"].map(laClubId));
+   for(const p of mapped)if(laIds.has(Number(p.club))&&!laKnown.has(p.id)){p.club=0;p.realClub="Free agent (not in verified 2026/27 squad list)";}
    if(!mapped.length)throw new Error("Не найдено мужских футболистов. Проверь файл базы.");
    // Validate every simulator club before replacing the saved database.
    const mappedClubCounts=clubs.map(c=>({name:c.name,count:mapped.filter(p=>Number(p.club)===Number(c.id)).length}));
