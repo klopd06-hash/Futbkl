@@ -64,7 +64,7 @@
   <select id="tacticsClub" style="display:none"></select><div id="clubXIEditor" style="display:none"></div>
  </div>
 </section>
-<section id="players" class="tab"><div class="row between"><div><h1>База футболистов</h1><div class="muted">Рейтинг 1–99, характеристики и клуб игрока.</div></div><button class="primary" onclick="editPlayer()">＋ Добавить игрока</button></div><div class="row" style="margin:13px 0"><input id="search" placeholder="Поиск игрока или клуба" oninput="playerPage=0;renderPlayers()"><select id="pLeague" style="max-width:220px" onchange="playerPage=0;renderPlayers()"><option value="">Все лиги</option></select></div><div class="card" style="margin-bottom:12px"><div class="row between"><div><b>Импорт полной мужской базы EA FC 27</b><div class="tiny">Загрузи CSV-файл базы FC 27. Игроки из 40 клубов распределятся автоматически, остальные станут свободными агентами.</div></div><button class="primary" style="display:inline-block" onclick="downloadAndImportFC27()">Загрузить базу FC 27 автоматически</button><a style="display:inline-block;margin-left:8px" href="https://raw.githubusercontent.com/LakshmiKanth11/EA_FC_ANALYSIS/main/EA_FC_PLAYERS_DATASET_AND_%20DASHBOARD/data/players.csv" target="_blank" rel="noopener">Скачать CSV вручную</a></div><input id="fc27File" type="file" accept=".csv,text/csv" style="margin-top:12px"><button class="primary" style="margin-top:10px" onclick="importFC27CSV()">Импортировать выбранный CSV</button><div class="tiny" id="fcStatus" style="margin-top:8px">Источник: снимок базы от 12.09.2026. Импорт выполняется с устройства, без API-запроса.</div></div><div class="card scroll"><table><thead><tr><th>Игрок</th><th>Поз.</th><th>Клуб</th><th>OVR</th><th>PAC</th><th>SHO</th><th>PAS</th><th>DRI</th><th>DEF</th><th>PHY</th><th></th></tr></thead><tbody id="playersBody"></tbody></table></div><div class="row between" style="margin-top:10px"><span class="tiny" id="playerPageInfo">—</span><div class="row"><button id="playersPrev" onclick="changePlayerPage(-1)">← Назад</button><button id="playersNext" onclick="changePlayerPage(1)">Дальше →</button></div></div></section>
+<section id="players" class="tab"><div class="row between"><div><h1>База футболистов</h1><div class="muted">Рейтинг 1–99, характеристики и клуб игрока.</div></div><button class="primary" onclick="editPlayer()">＋ Добавить игрока</button></div><div class="row" style="margin:13px 0"><input id="search" placeholder="Поиск игрока или клуба" oninput="playerPage=0;renderPlayers()"><select id="pLeague" style="max-width:220px" onchange="playerPage=0;renderPlayers()"><option value="">Все лиги</option></select></div><div class="card" style="margin-bottom:12px"><div class="row between"><div><b>Импорт полной мужской базы EA FC 27</b><div class="tiny">Загрузи CSV-файл базы FC 27. Игроки из 40 клубов распределятся автоматически, остальные станут свободными агентами.</div></div><button class="primary" style="display:inline-block" onclick="downloadAndImportFC27()">Загрузить базу FC 27 автоматически</button><a style="display:inline-block;margin-left:8px" href="https://raw.githubusercontent.com/LakshmiKanth11/EA_FC_ANALYSIS/main/EA_FC_PLAYERS_DATASET_AND_%20DASHBOARD/data/players.csv" target="_blank" rel="noopener">Скачать CSV вручную</a></div><input id="fc27File" type="file" accept=".csv,text/csv" style="margin-top:12px"><button class="primary" style="margin-top:10px" onclick="importFC27CSV()">Импортировать выбранный CSV</button><button style="margin-top:8px" onclick="loadPotentialsFC27()">Загрузить потенциал FC 27 всем игрокам</button><div class="tiny" id="fcStatus" style="margin-top:8px">Источник базы OVR: снимок от 12.09.2026. Потенциал загружается отдельно из выгрузки FC 27.</div></div><div class="card scroll"><table><thead><tr><th>Игрок</th><th>Поз.</th><th>Клуб</th><th>OVR</th><th>POT</th><th>PAC</th><th>SHO</th><th>PAS</th><th>DRI</th><th>DEF</th><th>PHY</th><th></th></tr></thead><tbody id="playersBody"></tbody></table></div><div class="row between" style="margin-top:10px"><span class="tiny" id="playerPageInfo">—</span><div class="row"><button id="playersPrev" onclick="changePlayerPage(-1)">← Назад</button><button id="playersNext" onclick="changePlayerPage(1)">Дальше →</button></div></div></section>
 <section id="market" class="tab"><div class="row between"><div><h1>Быстрые трансферы</h1><div class="muted">Отметь одного или нескольких игроков и переведи их одним нажатием.</div></div><span class="pill">QUICK TRANSFER</span></div><div class="card" style="margin:14px 0"><div class="grid"><div><label>Поиск игрока или клуба</label><input id="marketSearch" placeholder="Начни вводить имя..." oninput="renderMarket()"></div><div><label>Фильтр</label><select id="marketFilter" onchange="renderMarket()"><option value="">Все игроки</option><option value="free">Свободные агенты</option></select></div><div><label>Новый клуб</label><select id="marketTarget"></select></div></div><div class="row between" style="margin-top:12px"><div class="row"><button onclick="selectMarketVisible(true)">Выбрать показанных</button><button onclick="selectMarketVisible(false)">Снять выбор</button></div><button class="primary" onclick="transferSelected()">Перевести выбранных</button></div><div class="tiny" id="marketCount" style="margin-top:8px">Выбрано: 0</div></div><div class="card scroll"><table><thead><tr><th></th><th>Футболист</th><th>Позиция</th><th>OVR</th><th>Текущий клуб</th></tr></thead><tbody id="marketBody"></tbody></table></div><h2 style="margin-top:18px">Последние переходы</h2><div class="card scroll"><table><thead><tr><th>Дата</th><th>Игрок</th><th>Откуда</th><th>Куда</th></tr></thead><tbody id="marketHistory"></tbody></table></div></section><section id="match" class="tab">
  <div class="row between"><div><h1>Товарищеский матч</h1><div class="muted">Выбери два клуба. Каждый сыграет своим сохранённым основным составом и схемой.</div></div><span class="pill">FRIENDLY</span></div>
  <div class="card" style="margin-top:14px">
@@ -347,14 +347,14 @@ function renderPlayers(){
  let arr=players.filter(p=>(p.name.toLowerCase().includes(q)||club(p.club).name.toLowerCase().includes(q))&&(!l||club(p.club).league===l));
  const pages=Math.max(1,Math.ceil(arr.length/PLAYERS_PER_PAGE));playerPage=Math.min(playerPage,pages-1);
  const shown=arr.slice(playerPage*PLAYERS_PER_PAGE,(playerPage+1)*PLAYERS_PER_PAGE);
- $("playersBody").innerHTML=shown.map(p=>`<tr><td onclick="editPlayer('${p.id}')" style="cursor:pointer"><b>${p.name}</b><div class="tiny">${p.age} лет • нажми, чтобы изменить</div></td><td>${p.primaryPosition||p.positionCode||p.pos}</td><td>${club(p.club).name}</td><td class="rating">${p.ovr}</td>${attrKeys.map(k=>`<td>${p[k]}</td>`).join("")}<td></td></tr>`).join("")||`<tr><td colspan="11" class="muted">Игроки не найдены.</td></tr>`;
+ $("playersBody").innerHTML=shown.map(p=>`<tr><td onclick="editPlayer('${p.id}')" style="cursor:pointer"><b>${p.name}</b><div class="tiny">${p.age} лет • нажми, чтобы изменить</div></td><td>${p.primaryPosition||p.positionCode||p.pos}</td><td>${club(p.club).name}</td><td class="rating">${p.ovr}</td><td>${Number.isFinite(+p.potential)?p.potential:"—"}</td>${attrKeys.map(k=>`<td>${p[k]}</td>`).join("")}<td></td></tr>`).join("")||`<tr><td colspan="11" class="muted">Игроки не найдены.</td></tr>`;
  $("playerPageInfo").textContent=`Показано ${arr.length?playerPage*PLAYERS_PER_PAGE+1:0}–${Math.min((playerPage+1)*PLAYERS_PER_PAGE,arr.length)} из ${arr.length.toLocaleString("ru-RU")} игроков • страница ${playerPage+1}/${pages}`;
  $("playersPrev").disabled=playerPage===0;$("playersNext").disabled=playerPage>=pages-1;
 }
 function changePlayerPage(delta){playerPage=Math.max(0,playerPage+delta);renderPlayers();}
 function editPlayer(id){let p=player(id);$("modalHeading").textContent=p?"Редактировать футболиста":"Новый футболист";$("editId").value=p?.id||"";$("fName").value=p?.name||"";$("fPos").value=p?.pos||"Нападающий";const fallback={"Вратарь":"GK","Защитник":"CB","Полузащитник":"CM","Нападающий":"ST"};$("fPosCode").value=p?.primaryPosition||p?.positionCode||p?.realPosition||p?.position||fallback[p?.pos||"Нападающий"];$("fOvr").value=p?.ovr||75;$("fAge").value=p?.age||24;$("fClub").value=p?(p.club||0):1;attrKeys.forEach(k=>$("attr"+k).value=p?.[k]||75);$("playerModal").classList.add("show")}
 function closeModal(){$("playerModal").classList.remove("show")}
-function savePlayer(){let name=$("fName").value.trim();if(!name){alert("Введи имя игрока");return}let id=$("editId").value,old=id?player(id):null,code=$("fPosCode").value,group=code==="GK"?"Вратарь":["CB","LB","RB","LWB","RWB"].includes(code)?"Защитник":["CDM","CM","CAM","LM","RM"].includes(code)?"Полузащитник":"Нападающий",p={...(old||{}),id:id||Date.now(),name,pos:group,primaryPosition:code,positionCode:code,ovr:clamp(+$("fOvr").value),age:Math.max(15,Math.min(50,+$("fAge").value||24)),club:+$("fClub").value};attrKeys.forEach(k=>p[k]=clamp(+$("attr"+k).value));if(id)players=players.map(x=>String(x.id)===String(id)?p:x);else players.push(p);save();closeModal();renderPlayers();renderClubs();renderPicker();renderMarket();if(activeManagedClub){renderClubXIEditor();renderClubRoster(activeManagedClub);}}
+function savePlayer(){let name=$("fName").value.trim();if(!name){alert("Введи имя игрока");return}let id=$("editId").value,old=id?player(id):null,code=$("fPosCode").value,group=code==="GK"?"Вратарь":["CB","LB","RB","LWB","RWB"].includes(code)?"Защитник":["CDM","CM","CAM","LM","RM"].includes(code)?"Полузащитник":"Нападающий",p={...(old||{}),id:id||Date.now(),name,pos:group,primaryPosition:code,positionCode:code,ovr:clamp(+$("fOvr").value),potential:Math.max(clamp(+$("fOvr").value),Number(old?.potential)||99),age:Math.max(15,Math.min(50,+$("fAge").value||24)),club:+$("fClub").value};attrKeys.forEach(k=>p[k]=clamp(+$("attr"+k).value));if(id)players=players.map(x=>String(x.id)===String(id)?p:x);else players.push(p);save();closeModal();renderPlayers();renderClubs();renderPicker();renderMarket();if(activeManagedClub){renderClubXIEditor();renderClubRoster(activeManagedClub);}}
 function clamp(v){return Math.max(1,Math.min(99,v||1))}
 const shape=(d,m,a)=>["ВРТ",...d,...m,...a];
 const formations={
@@ -555,6 +555,27 @@ async function downloadAndImportFC27(){
  catch(e){status.textContent="Не удалось скачать автоматически: "+e.message+". Можно выбрать CSV вручную.";alert("Автоматическая загрузка не удалась: "+e.message);}
  finally{btn.disabled=false;}
 }
+async function loadPotentialsFC27(){
+ const status=$("fcStatus");if(!players.length){alert("Сначала загрузи базу игроков FC 27.");return;}
+ if(!confirm("Загрузить потенциал FC 27 и сопоставить его с игроками текущей базы? Текущие OVR, клубы и статистика не изменятся."))return;
+ status.textContent="Загружаю отдельную выгрузку FC 27 с колонкой potential…";
+ try{
+  const url="https://gist.githubusercontent.com/gh7213267-tech/9bb38f4ec53dd8be0614f665630d5fa4/raw/f2029692e1be23fa198d847521ed4c7d5d0746a0/fc27_players.csv";
+  const response=await fetch(url,{cache:"no-store"});if(!response.ok)throw new Error("Источник POT вернул HTTP "+response.status);
+  const rows=parseCSV(await response.text());if(!rows.length||!("potential" in rows[0]))throw new Error("В выгрузке нет колонки potential.");
+  const norm=s=>(s||"").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
+  const byId=new Map(),byName=new Map();
+  rows.forEach(r=>{const pot=Math.max(1,Math.min(99,Math.round(Number(r.potential)||0)));if(!pot)return;const id=String(r.playerid||"").trim();if(id)byId.set(id,pot);const name=norm(r.playername);if(name&&!byName.has(name))byName.set(name,pot);});
+  let matched=0,missing=0;
+  players.forEach(p=>{
+   const rawId=String(p.id||"").replace(/^fc27-/,""),pot=byId.get(rawId)||byName.get(norm(p.name));
+   if(pot){p.potential=Math.max(Number(p.ovr)||1,pot);p.potentialSource="EA FC 27";matched++;}
+   else{if(!Number.isFinite(+p.potential))p.potential=99;p.potentialSource=p.potentialSource||"Не найдено в выгрузке FC 27";missing++;}
+  });
+  save();renderPlayers();status.textContent="Потенциал загружен: точное совпадение для "+matched+" игроков. Не найдено в выгрузке: "+missing+". Для них POT временно установлен/оставлен 99, это не подтверждённое значение EA.";
+  alert("Готово. Совпадений POT: "+matched+". Не найдено: "+missing+". Для недостающих игроков нужен дополнительный источник или ручная проверка.");
+ }catch(e){status.textContent="Не удалось загрузить потенциал: "+e.message;alert("Не удалось загрузить потенциал FC 27: "+e.message);}
+}
 function importFC27CSV(){
  const file=$("fc27File").files[0],status=$("fcStatus"),btn=document.querySelector('button[onclick="importFC27CSV()"]');
  if(!file){alert("Сначала скачай CSV-базу и выбери её через кнопку выбора файла.");return;}
@@ -585,7 +606,7 @@ parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarse
     const name=(r.common_name||[r.first_name,r.last_name].filter(Boolean).join(" ")).trim();if(!name)continue;
     const p0=(r.position||"").toUpperCase(),pos=p0==="GK"?"Вратарь":["CB","LB","RB","LWB","RWB"].includes(p0)?"Защитник":["CDM","CM","CAM","LM","RM"].includes(p0)?"Полузащитник":"Нападающий";
     const sourceClub=r.club||r.club_name||r.team||r.team_name||"";const mappedClub=resolveClub(sourceClub);let c=mappedClub?mappedClub.id:0;
-    const alt=(r.alternate_positions||"").split(/[;,/|]/).map(x=>x.trim().toUpperCase()).filter(Boolean);mapped.push({id:"fc27-"+(r.player_id||r.base_id||mapped.length),name,pos,primaryPosition:p0,altPositions:alt,ovr:num(r.overall_rating||r.rating),age:parseAge(r.birthdate),club:c,PAC:num(r.pace||r.pac),SHO:num(r.shooting||r.sho),PAS:num(r.passing||r.pas),DRI:num(r.dribbling||r.dri),DEF:num(r.defending||r.def),PHY:num(r.physicality||r.phy),source:"EA FC 27",realClub:sourceClub});
+    const alt=(r.alternate_positions||"").split(/[;,/|]/).map(x=>x.trim().toUpperCase()).filter(Boolean);mapped.push({id:"fc27-"+(r.player_id||r.base_id||mapped.length),name,pos,primaryPosition:p0,altPositions:alt,ovr:num(r.overall_rating||r.rating),age:parseAge(r.birthdate),club:c,potential:num(r.potential||r.potential_rating,99),potentialSource:r.potential||r.potential_rating?"EA FC 27":"Не найдено в основном CSV",PAC:num(r.pace||r.pac),SHO:num(r.shooting||r.sho),PAS:num(r.passing||r.pas),DRI:num(r.dribbling||r.dri),DEF:num(r.defending||r.def),PHY:num(r.physicality||r.phy),source:"EA FC 27",realClub:sourceClub});
    }
    // Atalanta is listed as "Bergamo Calcio" in the FC27 dataset; map that alias above.
    // Verified transfer corrections for the 2026/27 season (source snapshot is stale).
@@ -1047,8 +1068,40 @@ function ensureEuropeanQualification(){
  seasonData.euroTeams=qualified;seasonData.uclTeams=qualified.ucl;save();
  return true;
 }
+function applySeasonProgression(){
+ if(!seasonData||seasonData.progressionApplied)return {changed:0,stats:0};
+ const totals=new Map();
+ (seasonData.results||[]).forEach(match=>{
+  Object.entries(match.players||{}).forEach(([id,st])=>{
+   const cur=totals.get(String(id))||{goals:0,assists:0,cleanSheets:0,apps:0};
+   cur.goals+=Number(st.goals)||0;cur.assists+=Number(st.assists)||0;cur.cleanSheets+=Number(st.cleanSheets)||0;cur.apps+=Number(st.apps)||0;
+   totals.set(String(id),cur);
+  });
+ });
+ let changed=0,withStats=0;
+ players.forEach(p=>{
+  const before=Number(p.ovr)||1,age=Math.min(50,(Number(p.age)||24)+1);
+  p.age=age;
+  const ageDelta=age<=17?3:age<=24?2:age<=29?1:age<=34?0:age<=37?-1:age<=40?-2:-3;
+  const st=totals.get(String(p.id))||{goals:0,assists:0,cleanSheets:0};
+  const ga=(st.goals||0)+(st.assists||0);
+  const statDelta=(p.pos==="Вратарь"||p.pos==="Защитник")?(st.cleanSheets>=12?2:st.cleanSheets>=6?1:0):(ga>=11?2:ga>=7?1:0);
+  if(statDelta)withStats++;
+  const pot=Math.max(before,Math.min(99,Number.isFinite(+p.potential)?+p.potential:99));
+  p.ovr=Math.max(40,Math.min(pot,99,before+ageDelta+statDelta));
+  p.lastSeasonChange=p.ovr-before;p.lastSeasonAge=age;p.lastSeasonStats={goals:st.goals||0,assists:st.assists||0,cleanSheets:st.cleanSheets||0};
+  changed++;
+ });
+ seasonData.progressionApplied=true;
+ return {changed,stats:withStats};
+}
 function startSeason(){
- if(!confirm("Создать новый сезон? Текущий сезон этого слота будет заменён. Игроки и обычная история матчей сохранятся."))return;
+ if(seasonData&&Array.isArray(seasonData.fixtures)&&seasonData.fixtures.some(f=>!f.played)){
+  alert("Нельзя начать новый сезон: сначала заверши все матчи текущего сезона, включая кубки и еврокубки.");return;
+ }
+ if(!confirm("Создать новый сезон? Текущий сезон этого слота будет заменён. Игроки и история матчей сохранятся. Возраст, рейтинг и статистические бонусы будут пересчитаны один раз."))return;
+ let progression={changed:0,stats:0};
+ if(seasonData&&!seasonData.progressionApplied)progression=applySeasonProgression();
  const fixtures=[];
  leagueData.forEach((entry,li)=>{
   const ids=clubs.filter(c=>c.league===entry[0]).map(c=>c.id);let arr=ids.slice();
@@ -1059,8 +1112,8 @@ function startSeason(){
  const cupNames={"Premier League":"Кубок Англии","La Liga":"Кубок Испании","Serie A":"Кубок Италии","Bundesliga":"Кубок Германии","Ligue 1":"Кубок Франции"};
  leagueData.forEach(entry=>{const ids=clubs.filter(c=>c.league===entry[0]).map(c=>c.id);const cup=cupNames[entry[0]];const draw=shuffleCupTeams(ids);for(let i=0;i<4;i++)fixtures.push({id:cup+"-QF-"+(i+1),league:cup,round:1,home:draw[i*2],away:draw[i*2+1],played:false,stage:"cup",phase:"Четвертьфинал"});});
  seasonData={created:new Date().toISOString(),fixtures,results:[],currentRound:1,uclTeams:[],euroTeams:qualified};
- save();renderSeason();renderChampions();
- alert("Новый сезон создан! Сначала заверши все 5 национальных лиг. После этого клубы автоматически распределятся по местам в Лигу чемпионов, Европы и Конференций.");
+ save();renderPlayers();renderClubs();renderSeason();renderChampions();
+ alert("Новый сезон создан! Пересчитано игроков: "+progression.changed+". Игроков с бонусом за статистику: "+progression.stats+". Сначала заверши все 5 национальных лиг.");
 }
 function seasonRoster(cid){
  const saved=(clubStartingXIs[cid]||[]).map(id=>player(id)).filter(p=>p&&Number(p.club)===Number(cid));if(saved.length===11)return saved;
@@ -1100,8 +1153,8 @@ function seasonSimFixture(fx){
  score(ha,hg,"A",rolesH);score(aa,ag,"B",rolesA);
  if(fx.stage==="cup"&&hg===ag){const etH=seasonPoisson(lambdaH/3),etA=seasonPoisson(lambdaA/3);hg+=etH;ag+=etA;score(ha,etH,"A",rolesH,true);score(aa,etA,"B",rolesA,true);}
  const homeKeeper=ha.find(p=>p.pos==="Вратарь"),awayKeeper=aa.find(p=>p.pos==="Вратарь");
- if(homeKeeper&&ag===0)stats[homeKeeper.id].cleanSheets++;
- if(awayKeeper&&hg===0)stats[awayKeeper.id].cleanSheets++;
+ if(ag===0)ha.forEach(p=>{if(p.pos==="Вратарь"||p.pos==="Защитник")stats[p.id].cleanSheets++;});
+ if(hg===0)aa.forEach(p=>{if(p.pos==="Вратарь"||p.pos==="Защитник")stats[p.id].cleanSheets++;});
  events.sort((a,b)=>a.minute-b.minute);
  let penalties=null,winner=null;if(fx.stage==="cup"){if(hg===ag){const chance=seasonTeamPower(fx.home)/(seasonTeamPower(fx.home)+seasonTeamPower(fx.away)||1);const homePens=Math.random()<chance?5:4,awayPens=homePens===5?4:5;penalties={home:homePens,away:awayPens};winner=homePens>awayPens?fx.home:fx.away;}else winner=hg>ag?fx.home:fx.away;}
  const m={id:Date.now()+Math.random(),fixtureId:fx.id,a:home.name,b:away.name,ga:hg,gb:ag,date:new Date().toLocaleString("ru-RU"),events,pa:Math.round(A.power),pb:Math.round(B.power),players:stats,league:fx.league,round:fx.round,season:true,stage:fx.stage||"league",phase:fx.phase||null,...(penalties?{penalties}:{}),...(winner?{winner:club(winner).name}:{})};
