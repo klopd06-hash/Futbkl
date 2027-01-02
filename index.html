@@ -649,6 +649,16 @@ parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarse
     ]
    };
    for(const [clubName,squad] of Object.entries(plManualSquads))for(const [name,code,ovr,age] of squad)upsertPL(name,code,ovr,age,clubName);
+   // Seed projected-XI players missing from the stale 12.09.2026 CSV.
+   // Names match the Premier League's published 2026/27 squad list; ratings are estimates.
+   const missingPLXI=[
+    ["Arsenal","Gabriel Magalhaes","CB",88,29],["Arsenal","Ben White","RB",84,29],["Arsenal","Christos Tzolis","LW",80,24],["Arsenal","Max Dowman","CAM",68,16],
+    ["Manchester City","Geronimo Rulli","GK",82,34],["Manchester City","Ayyoub Bouaddi","CM",75,18],
+    ["Chelsea","Pep Chavarria","LB",78,28],
+    ["Newcastle United","Lukas Hornicek","GK",75,24],["Newcastle United","Nico Gonzalez","CM",83,28],["Newcastle United","Matias Fernandez-Pardo","LW",76,21],
+    ["Aston Villa","Joao Gomes","CM",80,25],["Aston Villa","Johan Manzambi","CM",73,20]
+   ];
+   for(const [club,name,code,ovr,age] of missingPLXI)upsertPL(name,code,ovr,age,club);
    // Correct confirmed 2026 summer moves and loans affecting our eight Premier League clubs.
    const plMoves=[
     ["Bruno Guimaraes","Newcastle United","Arsenal"],["Ezri Konsa","Aston Villa","Arsenal"],
@@ -939,7 +949,7 @@ parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarse
     "Rennes":{f:"4-3-3",p:["Kilian Belazzoug","Przemysław Frankowski","Anthony Rouault","Gonçalo Oliveira","Aboubakar Nagida","Sebastian Szymański","Valentin Rongier","Adrien Thomasson","Eliezer Mayenda","Estéban Lepaul","Boulaye Dia"]},
     "Lens":{f:"3-4-2-1",p:["Robin Risser","Ismaëlo Ganiou","Samson Baidoo","Jean-Clair Todibo","Saud Abdulhamid","Yassine Titraoui","Alexis Cuisance","Matthieu Udol","Florian Thauvin","Florian Sotoca","Abdallah Sima"]}
    };
-   const lineupAliases={"Alisson":"Alisson Becker","Marin":"Mário Rui","Cissé":"Cisse","Goffi":"Isaac Cossier","Boudache":"Rayan Cherki","Bacher":"Felix Bacher","Gutiérrez":"Miguel Gutierrez","Gonçalo Oliveira":"Goncalo Oliveira","Hrádecký":"Lukas Hradecky","João Neves":"Joao Neves","Rúben Dias":"Ruben Dias","Álvaro Valles":"Alvaro Valles","Kylian Mbappé":"Kylian Mbappe","Nicolás González":"Nico Gonzalez","Gonzalo González":"Nico Gonzalez","Højlund":"Rasmus Hojlund","Kolo Muani":"Randal Kolo Muani","Senny Mayulu":"Senny Mayulu","Gabriel Magalhães":"Gabriel dos Santos Magalhães","Ben White":"Benjamin White","Fermín López":"Fermin Lopez Marin","Johan Manzambi":"Manzambi","Alejandro Grimaldo":"Grimaldo","Giuliano Simeone":"Giuliano Simeone Baldini","Pep Chavarría":"Pep Chavarria","João Gomes":"Joao Gomes","Lukáš Horníček":"Lukas Hornicek"};
+   const lineupAliases={"Alisson":"Alisson Becker","Marin":"Mário Rui","Cissé":"Cisse","Goffi":"Isaac Cossier","Boudache":"Rayan Cherki","Bacher":"Felix Bacher","Gutiérrez":"Miguel Gutierrez","Gonçalo Oliveira":"Goncalo Oliveira","Hrádecký":"Lukas Hradecky","João Neves":"Joao Neves","Rúben Dias":"Ruben Dias","Álvaro Valles":"Alvaro Valles","Kylian Mbappé":"Kylian Mbappe","Nicolás González":"Nico Gonzalez","Gonzalo González":"Nico Gonzalez","Højlund":"Rasmus Hojlund","Kolo Muani":"Randal Kolo Muani","Senny Mayulu":"Senny Mayulu","Gabriel Magalhães":"Gabriel dos Santos Magalhães","Ben White":"Benjamin White","Fermín López":"Fermin Lopez Marin","Johan Manzambi":"Manzambi","Alejandro Grimaldo":"Grimaldo","Giuliano Simeone":"Giuliano","Antonio Rüdiger":"Rüdiger","Marc Cucurella":"Cucurella","Yan Diomande":"Diomandé","Fermín López":"Fermín","Alejandro Grimaldo":"Grimaldo","Pep Chavarría":"Pep Chavarria","João Gomes":"Joao Gomes","Lukáš Horníček":"Lukas Hornicek"};
    // Strict lineup matching: a projected XI must never move a player between clubs.
    const lineupFind=(name,clubId)=>{
     const candidates=[name,...(Array.isArray(lineupAliases[name])?lineupAliases[name]:[lineupAliases[name]])].filter(Boolean),keys=candidates.map(norm);
@@ -969,7 +979,7 @@ parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarse
    const agents=players.filter(p=>!p.club||p.club===0).length;const correctedTransfers=mapped.filter(p=>p.transferCorrection).length;
    const byClub=clubs.map(c=>({name:c.name,count:players.filter(p=>p.club===c.id).length})); 
    const empty=byClub.filter(x=>!x.count).map(x=>x.name);
-   const plNames=["Arsenal","Manchester City","Liverpool","Chelsea","Manchester United","Tottenham","Newcastle United","Aston Villa"];const plSummary=plNames.map(name=>`${name}: ${byClub.find(x=>x.name===name)?.count||0}`).join(" · ");status.textContent=`База заменена. Снимок CSV: ${sourceSnapshot}. Игроков: ${players.length.toLocaleString("ru-RU")}. Свободные агенты: ${agents.toLocaleString("ru-RU")}. АПЛ — ${plSummary}. Исправлено переходов: ${correctedTransfers}. Аталанта: ${byClub.find(x=>x.name==="Atalanta")?.count||0}, Лацио: ${byClub.find(x=>x.name==="Lazio")?.count||0}. Клубов с игроками: ${byClub.filter(x=>x.count).length}/40.${empty.length?` Пустые клубы: ${empty.join(", ")}.`:""} ${lineupAudit.length?`Проверка основ: ${lineupAudit.length} замечаний — ${lineupAudit.slice(0,8).join(" | ")}.`:"Все указанные игроки основ найдены в своих клубах."} История матчей и настройки сохранены.`;
+   const plNames=["Arsenal","Manchester City","Liverpool","Chelsea","Manchester United","Tottenham","Newcastle United","Aston Villa"];const plSummary=plNames.map(name=>`${name}: ${byClub.find(x=>x.name===name)?.count||0}`).join(" · ");status.textContent=`База заменена. Снимок CSV: ${sourceSnapshot}. Игроков: ${players.length.toLocaleString("ru-RU")}. Свободные агенты: ${agents.toLocaleString("ru-RU")}. АПЛ — ${plSummary}. Исправлено переходов: ${correctedTransfers}. Аталанта: ${byClub.find(x=>x.name==="Atalanta")?.count||0}, Лацио: ${byClub.find(x=>x.name==="Lazio")?.count||0}. Клубов с игроками: ${byClub.filter(x=>x.count).length}/40.${empty.length?` Пустые клубы: ${empty.join(", ")}.`:""} ${lineupAudit.length?`Проверка основ: ${lineupAudit.length} замечаний — ${lineupAudit.slice(0,8).join(" | ")}.`:"Все указанные игроки основ найдены в своих клубах."} История матчей и настройки сохранены. Сборка: v77.`;
   }catch(e){status.textContent="Ошибка импорта: "+e.message;alert("Не удалось импортировать базу: "+e.message);}
   finally{btn.disabled=false;}
  };
