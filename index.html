@@ -347,14 +347,14 @@ function renderPlayers(){
  let arr=players.filter(p=>(p.name.toLowerCase().includes(q)||club(p.club).name.toLowerCase().includes(q))&&(!l||club(p.club).league===l));
  const pages=Math.max(1,Math.ceil(arr.length/PLAYERS_PER_PAGE));playerPage=Math.min(playerPage,pages-1);
  const shown=arr.slice(playerPage*PLAYERS_PER_PAGE,(playerPage+1)*PLAYERS_PER_PAGE);
- $("playersBody").innerHTML=shown.map(p=>`<tr><td onclick="editPlayer('${p.id}')" style="cursor:pointer"><b>${p.name}</b><div class="tiny">${p.age} лет • нажми, чтобы изменить</div></td><td>${p.primaryPosition||p.positionCode||p.pos}</td><td>${club(p.club).name}</td><td class="rating">${p.ovr}</td><td>${Number.isFinite(+p.potential)?p.potential:"—"}</td>${attrKeys.map(k=>`<td>${p[k]}</td>`).join("")}<td></td></tr>`).join("")||`<tr><td colspan="11" class="muted">Игроки не найдены.</td></tr>`;
+ $("playersBody").innerHTML=shown.map(p=>`<tr><td onclick="editPlayer('${p.id}')" style="cursor:pointer"><b>${p.name}</b><div class="tiny">${p.age} лет • нажми, чтобы изменить</div></td><td>${p.primaryPosition||p.positionCode||p.pos}</td><td>${club(p.club).name}</td><td class="rating">${p.ovr}</td><td>${Number.isFinite(+p.potential)?p.potential:"—"}</td>${attrKeys.map(k=>`<td>${p[k]}</td>`).join("")}<td></td></tr>`).join("")||`<tr><td colspan="12" class="muted">Игроки не найдены.</td></tr>`;
  $("playerPageInfo").textContent=`Показано ${arr.length?playerPage*PLAYERS_PER_PAGE+1:0}–${Math.min((playerPage+1)*PLAYERS_PER_PAGE,arr.length)} из ${arr.length.toLocaleString("ru-RU")} игроков • страница ${playerPage+1}/${pages}`;
  $("playersPrev").disabled=playerPage===0;$("playersNext").disabled=playerPage>=pages-1;
 }
 function changePlayerPage(delta){playerPage=Math.max(0,playerPage+delta);renderPlayers();}
 function editPlayer(id){let p=player(id);$("modalHeading").textContent=p?"Редактировать футболиста":"Новый футболист";$("editId").value=p?.id||"";$("fName").value=p?.name||"";$("fPos").value=p?.pos||"Нападающий";const fallback={"Вратарь":"GK","Защитник":"CB","Полузащитник":"CM","Нападающий":"ST"};$("fPosCode").value=p?.primaryPosition||p?.positionCode||p?.realPosition||p?.position||fallback[p?.pos||"Нападающий"];$("fOvr").value=p?.ovr||75;$("fAge").value=p?.age||24;$("fClub").value=p?(p.club||0):1;attrKeys.forEach(k=>$("attr"+k).value=p?.[k]||75);$("playerModal").classList.add("show")}
 function closeModal(){$("playerModal").classList.remove("show")}
-function savePlayer(){let name=$("fName").value.trim();if(!name){alert("Введи имя игрока");return}let id=$("editId").value,old=id?player(id):null,code=$("fPosCode").value,group=code==="GK"?"Вратарь":["CB","LB","RB","LWB","RWB"].includes(code)?"Защитник":["CDM","CM","CAM","LM","RM"].includes(code)?"Полузащитник":"Нападающий",p={...(old||{}),id:id||Date.now(),name,pos:group,primaryPosition:code,positionCode:code,ovr:clamp(+$("fOvr").value),potential:Math.max(clamp(+$("fOvr").value),Number(old?.potential)||99),age:Math.max(15,Math.min(50,+$("fAge").value||24)),club:+$("fClub").value};attrKeys.forEach(k=>p[k]=clamp(+$("attr"+k).value));if(id)players=players.map(x=>String(x.id)===String(id)?p:x);else players.push(p);save();closeModal();renderPlayers();renderClubs();renderPicker();renderMarket();if(activeManagedClub){renderClubXIEditor();renderClubRoster(activeManagedClub);}}
+function savePlayer(){let name=$("fName").value.trim();if(!name){alert("Введи имя игрока");return}let id=$("editId").value,old=id?player(id):null,code=$("fPosCode").value,group=code==="GK"?"Вратарь":["CB","LB","RB","LWB","RWB"].includes(code)?"Защитник":["CDM","CM","CAM","LM","RM"].includes(code)?"Полузащитник":"Нападающий",p={...(old||{}),id:id||Date.now(),name,pos:group,primaryPosition:code,positionCode:code,ovr:clamp(+$("fOvr").value),potential:Number.isFinite(+old?.potential)?Math.max(1,Math.min(99,+old.potential)):99,age:Math.max(15,Math.min(50,+$("fAge").value||24)),club:+$("fClub").value};attrKeys.forEach(k=>p[k]=clamp(+$("attr"+k).value));if(id)players=players.map(x=>String(x.id)===String(id)?p:x);else players.push(p);save();closeModal();renderPlayers();renderClubs();renderPicker();renderMarket();if(activeManagedClub){renderClubXIEditor();renderClubRoster(activeManagedClub);}}
 function clamp(v){return Math.max(1,Math.min(99,v||1))}
 const shape=(d,m,a)=>["ВРТ",...d,...m,...a];
 const formations={
@@ -1087,7 +1087,7 @@ function applySeasonProgression(){
   const ga=(st.goals||0)+(st.assists||0);
   const statDelta=(p.pos==="Вратарь"||p.pos==="Защитник")?(st.cleanSheets>=12?2:st.cleanSheets>=6?1:0):(ga>=11?2:ga>=7?1:0);
   if(statDelta)withStats++;
-  const pot=Math.max(before,Math.min(99,Number.isFinite(+p.potential)?+p.potential:99));
+  const pot=Math.max(1,Math.min(99,Number.isFinite(+p.potential)?+p.potential:99));
   p.ovr=Math.max(40,Math.min(pot,99,before+ageDelta+statDelta));
   p.lastSeasonChange=p.ovr-before;p.lastSeasonAge=age;p.lastSeasonStats={goals:st.goals||0,assists:st.assists||0,cleanSheets:st.cleanSheets||0};
   changed++;
