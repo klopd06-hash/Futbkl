@@ -894,6 +894,75 @@ parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarse
    for(const p of players){if((!p.club||p.club===0)&&p.realClub){const target=resolveClub(p.realClub);if(target)p.club=target.id;}}
    clubStartingXIs={};
    clubs.forEach(c=>{clubStartingXIs[c.id]=bestClubXI(c.id)});
+
+   // Real-world default starting XIs: projected/recent matchday lineups around 02.01.2027.
+   // Names are matched to the imported player database; unmatched slots fall back to the best position-fit players.
+   const realDefaultXIs={
+    "Arsenal":{f:"4-2-3-1",p:["David Raya","Riccardo Calafiori","Gabriel Magalhães","William Saliba","Ben White","Bruno Guimarães","Declan Rice","Christos Tzolis","Martin Ødegaard","Max Dowman","Viktor Gyökeres"]},
+    "Manchester City":{f:"4-2-3-1",p:["Gerónimo Rulli","Joško Gvardiol","Marc Guéhi","Rúben Dias","Abdukodir Khusanov","Elliot Anderson","Ayyoub Bouaddi","Jérémy Doku","Enzo Fernández","Iliman Ndiaye","Erling Haaland"]},
+    "Liverpool":{f:"4-3-3",p:["Alisson","Milos Kerkez","Jérémy Jacquet","Ronald Araújo","Dominik Szoboszlai","Alexis Mac Allister","Trey Nyoni","Bradley Barcola","Florian Wirtz","Rio Ngumoha","Alexander Isak"]},
+    "Chelsea":{f:"4-2-3-1",p:["Emiliano Martínez","Victor Chavarría","Levi Colwill","Maxence Lacroix","Malo Gusto","Roméo Lavia","Moisés Caicedo","Pedro Neto","Morgan Rogers","Cole Palmer","João Pedro"]},
+    "Manchester United":{f:"4-2-3-1",p:["Senne Lammens","Diogo Dalot","Luke Shaw","Harry Maguire","Noussair Mazraoui","Kobbie Mainoo","Youri Tielemans","Patrick Dorgu","Bruno Fernandes","Bryan Mbeumo","Marcus Rashford"]},
+    "Tottenham":{f:"4-2-3-1",p:["Antonín Kinský","Destiny Udogie","Micky van de Ven","Jan Paul van Hecke","Pedro Porro","Rodrigo Bentancur","Sandro Tonali","Mathys Tel","James Maddison","Archie Gray","Dominic Solanke"]},
+    "Newcastle United":{f:"4-3-3",p:["Matěj Kovář","Lewis Hall","Sven Botman","Malick Thiaw","Lewis Miley","Jacob Ramsey","Gonzalo González","Harvey Barnes","Joe Willock","Jacob Murphy","Matías Fernández-Pardo"]},
+    "Aston Villa":{f:"4-2-3-1",p:["Zion Suzuki","Ian Maatsen","Pau Torres","Taylor Harwood-Bellis","Matty Cash","André Gomes","Boubacar Kamara","Manzambi","John McGinn","Alysson","Nicolas Jackson"]},
+    "Real Madrid":{f:"4-2-3-1",p:["Thibaut Courtois","Federico Valverde","Ibrahima Konaté","Antonio Rüdiger","Marc Cucurella","Aurélien Tchouaméni","Bernardo Silva","Arda Güler","Jude Bellingham","Yan Diomande","Kylian Mbappé"]},
+    "Barcelona":{f:"4-2-3-1",p:["Joan García","Jules Koundé","Pau Cubarsí","Eric García","João Cancelo","Rodri","Pedri","Lamine Yamal","Fermín López","Anthony Gordon","Raphinha"]},
+    "Atlético Madrid":{f:"4-2-3-1",p:["Jan Oblak","Marcos Llorente","Marc Pubill","Dávid Hancko","Alejandro Grimaldo","Johnny Cardoso","Koke","Giuliano Simeone","Pablo Barrios","Lee Kang-in","Julián Álvarez"]},
+    "Athletic Club":{f:"4-2-3-1",p:["Unai Simón","Andoni Rincón","Dani Vivian","Aitor Paredes","Yuri Berchiche","Alex Canales","Mikel Jauregizar","Robert Navarro","Oihan Sancet","Nico Williams","Maroan Sannadi"]},
+    "Real Sociedad":{f:"4-2-3-1",p:["Álex Remiro","Jon Aramburu","Sarr","Jon Martín","Sergio Gómez","Jon Gorrotxategi","Carlos Soler","Gonçalo Guedes","Luka Sučić","Mikel Oyarzabal","Orri Óskarsson"]},
+    "Villarreal":{f:"4-4-2",p:["Luiz Júnior","Alex Freeman","Santiago Mouriño","Logan Costa","Sergi Cardona","Nicolas Pépé","Macia","Pape Gueye","Carlos Romero","Alberto Moleiro","Georges Mikautadze"]},
+    "Real Betis":{f:"4-2-3-1",p:["Álvaro Valles","Héctor Bellerín","Marc Bartra","Natan","Fran García","Marc Roca","Nelson Deossa","Aitor Ruibal","Isco","Abde Ezzalzouli","Cucho Hernández"]},
+    "Sevilla":{f:"4-2-3-1",p:["Odysseas Vlachodimos","Juanlu Sánchez","Castrín","Kike Salas","Gabriel Suazo","Jorge Kochorashvili","Fofana","Correia","Guridi","Rubén Vargas","Stassin"]},
+    "Inter":{f:"3-5-2",p:["Josep Martínez","Alessandro Bastoni","Manuel Akanji","Yann-Aurel Bisseck","Andy Diouf","Piotr Zieliński","Hakan Çalhanoğlu","Nicolò Barella","Djed Spence","Pio Esposito","Marcus Thuram"]},
+    "AC Milan":{f:"4-2-3-1",p:["Mike Maignan","Strahinja Pavlović","Koni De Winter","Fikayo Tomori","Davide Bartesaghi","Luka Modrić","Yunus Musah","Diego Moreira","Cissé","Christian Pulisic","Gonçalo Ramos"]},
+    "Juventus":{f:"3-4-2-1",p:["Guglielmo Vicario","Pierre Kalulu","Bremer","Jhon Lucumí","Zeki Çelik","Weston McKennie","Teun Koopmeiners","Andrea Cambiaso","Nicolás González","Randal Kolo Muani","Nick Woltemade"]},
+    "Napoli":{f:"4-2-3-1",p:["Vanja Milinković-Savić","Marin","Benoît Badiashile","Giovanni Di Lorenzo","Leonardo Spinazzola","Scott McTominay","Billy Gilmour","Costantino Favasuli","Alisson Santos","Matteo Politano","Rasmus Højlund"]},
+    "Roma":{f:"3-4-2-1",p:["Mile Svilar","Leonardo Balerdi","Evan Ndicka","Daniele Ghilardi","Wesley","Manu Koné","Bryan Cristante","Lulli","Matías Soulé","Paulo Dybala","Donyell Malen"]},
+    "Atalanta":{f:"3-4-2-1",p:["Marco Sportiello","Davide Zappacosta","Giorgio Scalvini","Thomas Kristensen","Raoul Bellanova","Franck Kessié","Mario Pašalić","Nicola Zalewski","Charles De Ketelaere","Eljif Elmas","Nikola Krstović"]},
+    "Lazio":{f:"4-3-3",p:["Christos Mandas","Romano Floriani Mussolini","Diogo Leite","Oliver Provstgaard","Nuno Tavares","Davide Frattesi","Reda Belahyane","Kenneth Taylor","Gustav Isaksen","Tijjani Noslin","Mattia Zaccagni"]},
+    "Fiorentina":{f:"4-3-2-1 (ёлка)",p:["David de Gea","José Ángel Jiménez","Viery","Radu Drăgușin","Dodô","Cher Ndour","Nicolò Fagioli","Marco Brescianini","Franco Mastantuono","Arthur Atta","Mateo Pellegrino"]},
+    "Bayern Munich":{f:"4-2-3-1",p:["Jonas Urbig","Josip Stanišić","Dayot Upamecano","Min-jae Kim","Alphonso Davies","Tom Bischof","Nathaniel Brown","Michael Olise","Lennart Karl","Luis Díaz","Serge Gnabry"]},
+    "Borussia Dortmund":{f:"3-1-4-2",p:["Alexander Meyer","Kouakou Gadou","Waldemar Anton","Nico Schlotterbeck","Emre Can","Julian Ryerson","Joey Veerman","Jobe Bellingham","Maximilian Beier","Serhou Guirassy","Fábio Silva"]},
+    "Bayer Leverkusen":{f:"4-2-3-1",p:["Mark Flekken","Jarell Quansah","Edmond Tapsoba","Facundo Medina","Miguel Gutiérrez","Iker Fernández Carballo","Aleix García","Moussa Diaby","Ibrahim Maza","Afonso Moreira","Patrik Schick"]},
+    "RB Leipzig":{f:"4-2-3-1",p:["Maarten Vandevoordt","Benjamin Henrichs","Willi Orbán","Castello Lukeba","David Raum","Ezechiel Banzuzi","Neil El Aynaoui","Brajan Gruda","Christoph Baumgartner","Antonio Nusa","Christopher Nkunku"]},
+    "Stuttgart":{f:"4-2-3-1",p:["Dennis Seimen","Lorenz Assignon","Finn Jeltsch","Luca Jaquez","Maximilian Mittelstädt","Atakan Karazor","Angelo Stiller","Tiago Tomás","Bilal El Khannouss","Chris Führich","Ermedin Demirović"]},
+    "Eintracht Frankfurt":{f:"4-4-2",p:["Kaua Santos","Ansgar Knauff","Jeremiaha Maluze","Lilian Brassier","Elias Baum","Raphael Nwadike","Noël Aséko Nkili","Ritsu Doan","Can Uzun","Farès Chaïbi","Jonathan Burkardt"]},
+    "Freiburg":{f:"4-2-3-1",p:["Mio Backhaus","Lukas Kübler","Matthias Ginter","Philipp Lienhart","Philipp Treu","Maximilian Eggestein","Yannik Engelhardt","Jan-Niklas Beste","Yuito Suzuki","Vincenzo Grifo","Lucas Höler"]},
+    "Wolfsburg":{f:"4-2-3-1",p:[]},
+    "PSG":{f:"4-3-3",p:["Matvey Safonov","Nuno Mendes","Willian Pacho","Marquinhos","Achraf Hakimi","João Neves","Vitinha","Fabián Ruiz","Ousmane Dembélé","Senny Mayulu","Mika Godts"]},
+    "Marseille":{f:"4-2-3-1",p:["Jeffrey de Lange","Emerson","CJ Egan-Riley","Nayef Aguerd","Timothy Weah","Tochukwu Nnadi","Pierre-Emile Højbjerg","Amine Harit","Himad Abdelli","Igor Paixão","Amine Gouiri"]},
+    "Monaco":{f:"4-4-2",p:["Lukáš Hrádecký","Jordan Teze","Sadibou Sané","Eric Dier","Christian Mawissa","Takumi Minamino","Denis Zakaria","Lamine Camara","Aleksandr Golovin","Folarin Balogun","Matthis Abline"]},
+    "Lille":{f:"4-3-3",p:["Berke Özer","Calvin Verdonk","Alexsandro Ribeiro","Nathan Ngoy","Goffi","Ngal'ayel Mukau","Nabil Bentaleb","Benjamin André","Ethan Mbappé","Ayase Ueda","Hákon Haraldsson"]},
+    "Lyon":{f:"3-4-2-1",p:["Dominik Greif","Zachary Athekame","Felix Bacher","Moussa Niakhaté","Abner","Bidstrup","Tanner Tessmann","Corentin Tolisso","Boudache","Ernest Nuamah","Keito Nakamura"]},
+    "Nice":{f:"3-4-2-1",p:["Yehvann Diouf","Alidu Seidu","Youssouf Ndayishimiye","Mohamed Abdelmonem","Jonathan Clauss","Axel Witsel","Hicham Boudaoui","Niels Nkounkou","Sofiane Diop","Mohamed Amoura","Elye Wahi"]},
+    "Rennes":{f:"4-3-3",p:["Kilian Belazzoug","Przemysław Frankowski","Anthony Rouault","Gonçalo Oliveira","Aboubakar Nagida","Sebastian Szymański","Valentin Rongier","Adrien Thomasson","Eliezer Mayenda","Estéban Lepaul","Boulaye Dia"]},
+    "Lens":{f:"3-4-2-1",p:["Robin Risser","Ismaëlo Ganiou","Samson Baidoo","Jean-Clair Todibo","Saud Abdulhamid","Yassine Titraoui","Alexis Cuisance","Matthieu Udol","Florian Thauvin","Florian Sotoca","Abdallah Sima"]}
+   };
+   const lineupAliases={"Alisson":"Alisson Becker","Marin":"Mário Rui","Cissé":"Cisse","Goffi":"Isaac Cossier","Boudache":"Rayan Cherki","Bacher":"Felix Bacher","Gutiérrez":"Miguel Gutierrez","Gonçalo Oliveira":"Goncalo Oliveira","Hrádecký":"Lukas Hradecky","João Neves":"Joao Neves","Rúben Dias":"Ruben Dias","Álvaro Valles":"Alvaro Valles","Kylian Mbappé":"Kylian Mbappe","Nicolás González":"Nico Gonzalez","Højlund":"Rasmus Hojlund","Kolo Muani":"Randal Kolo Muani","Senny Mayulu":"Senny Mayulu"};
+   const lineupFind=name=>{
+    const candidates=[name,lineupAliases[name]].filter(Boolean),keys=candidates.map(norm);
+    return mapped.find(p=>keys.includes(norm(p.name)))||null;
+   };
+   for(const [team,data] of Object.entries(realDefaultXIs)){
+    const c=clubs.find(x=>norm(x.name)===norm(team));if(!c)continue;
+    clubFormations[c.id]=data.f;
+    if(!data.p.length){clubStartingXIs[c.id]=bestClubXI(c.id);continue;}
+    const used=new Set(),chosen=data.p.map(name=>{
+     const p=lineupFind(name);if(!p||used.has(String(p.id)))return "";
+     p.club=c.id;p.realClub=team;used.add(String(p.id));return p.id;
+    });
+    const fallback=bestClubXI(c.id);
+    for(let i=0;i<11;i++)if(!chosen[i]){
+     const role=(formations[data.f]||formations["4-3-3"])[i];
+     const candidate=mapped.filter(p=>Number(p.club)===c.id&&!used.has(String(p.id))).sort((a,b)=>effectivePlayer(b,role).effectiveOvr-effectivePlayer(a,role).effectiveOvr)[0];
+     if(candidate){chosen[i]=candidate.id;used.add(String(candidate.id));}
+     else chosen[i]=fallback.find(id=>id&&!used.has(String(id))&&Number(player(id)?.club)===c.id)||"";
+     if(chosen[i])used.add(String(chosen[i]));
+    }
+    clubStartingXIs[c.id]=chosen;
+   }
+
    save();renderPlayers();renderClubs();renderClubXIEditor();renderPicker();
    const agents=players.filter(p=>!p.club||p.club===0).length;const correctedTransfers=mapped.filter(p=>p.transferCorrection).length;
    const byClub=clubs.map(c=>({name:c.name,count:players.filter(p=>p.club===c.id).length})); 
