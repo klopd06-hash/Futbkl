@@ -64,7 +64,7 @@
   <select id="tacticsClub" style="display:none"></select><div id="clubXIEditor" style="display:none"></div>
  </div>
 </section>
-<section id="players" class="tab"><div class="row between"><div><h1>База футболистов</h1><div class="muted">Рейтинг 1–99, характеристики и клуб игрока.</div></div><button class="primary" onclick="editPlayer()">＋ Добавить игрока</button></div><div class="row" style="margin:13px 0"><input id="search" placeholder="Поиск игрока или клуба" oninput="playerPage=0;renderPlayers()"><select id="pLeague" style="max-width:220px" onchange="playerPage=0;renderPlayers()"><option value="">Все лиги</option></select></div><div class="card" style="margin-bottom:12px"><div class="row between"><div><b>Импорт полной мужской базы EA FC 27</b><div class="tiny">Загрузи CSV-файл базы FC 27. Игроки из 40 клубов распределятся автоматически, остальные станут свободными агентами.</div></div><button class="primary" style="display:inline-block" onclick="downloadAndImportFC27()">Загрузить базу FC 27 автоматически</button><a style="display:inline-block;margin-left:8px" href="https://raw.githubusercontent.com/LakshmiKanth11/EA_FC_ANALYSIS/main/EA_FC_PLAYERS_DATASET_AND_%20DASHBOARD/data/players.csv" target="_blank" rel="noopener">Скачать CSV вручную</a></div><input id="fc27File" type="file" accept=".csv,text/csv" style="margin-top:12px"><button class="primary" style="margin-top:10px" onclick="importFC27CSV()">Импортировать выбранный CSV</button><button style="margin-top:8px" onclick="loadPotentialsFC27()">Загрузить потенциал FC 27 всем игрокам</button><div class="tiny" id="fcStatus" style="margin-top:8px">Источник базы OVR: снимок от 12.09.2026. Потенциал загружается отдельно из выгрузки FC 27.</div></div><div class="card scroll"><table><thead><tr><th>Игрок</th><th>Поз.</th><th>Клуб</th><th>OVR</th><th>POT</th><th>PAC</th><th>SHO</th><th>PAS</th><th>DRI</th><th>DEF</th><th>PHY</th><th></th></tr></thead><tbody id="playersBody"></tbody></table></div><div class="row between" style="margin-top:10px"><span class="tiny" id="playerPageInfo">—</span><div class="row"><button id="playersPrev" onclick="changePlayerPage(-1)">← Назад</button><button id="playersNext" onclick="changePlayerPage(1)">Дальше →</button></div></div></section>
+<section id="players" class="tab"><div class="row between"><div><h1>База футболистов</h1><div class="muted">Рейтинг 1–99, характеристики и клуб игрока.</div></div><button class="primary" onclick="editPlayer()">＋ Добавить игрока</button></div><div class="row" style="margin:13px 0"><input id="search" placeholder="Поиск игрока или клуба" oninput="playerPage=0;renderPlayers()"><select id="pLeague" style="max-width:220px" onchange="playerPage=0;renderPlayers()"><option value="">Все лиги</option></select></div><div class="card" style="margin-bottom:12px"><div class="row between"><div><b>Импорт полной мужской базы EA FC 27</b><div class="tiny">Загрузи CSV-файл базы FC 27. Игроки из 40 клубов распределятся автоматически, остальные станут свободными агентами.</div></div><button class="primary" style="display:inline-block" onclick="downloadAndImportFC27()">Загрузить базу FC 27 автоматически</button><a style="display:inline-block;margin-left:8px" href="https://raw.githubusercontent.com/LakshmiKanth11/EA_FC_ANALYSIS/main/EA_FC_PLAYERS_DATASET_AND_%20DASHBOARD/data/players.csv" target="_blank" rel="noopener">Скачать CSV вручную</a></div><input id="fc27File" type="file" accept=".csv,text/csv" style="margin-top:12px"><button class="primary" style="margin-top:10px" onclick="importFC27CSV()">Импортировать выбранный CSV</button><div style="margin-top:12px"><b>Импорт потенциалов FC 27</b><div class="tiny">Выбери CSV с колонками player name/name и potential/POT. Поддерживаются также playerid и id.</div><input id="potCsvFile" type="file" accept=".csv,text/csv" style="margin-top:8px"><button class="primary" style="margin-top:8px" onclick="importPotentialsCSV()">Импортировать потенциалы из CSV</button></div><div class="tiny" id="fcStatus" style="margin-top:8px">Источник базы OVR: снимок от 12.09.2026. Потенциал загружается отдельно из выгрузки FC 27.</div></div><div class="card scroll"><table><thead><tr><th>Игрок</th><th>Поз.</th><th>Клуб</th><th>OVR</th><th>POT</th><th>PAC</th><th>SHO</th><th>PAS</th><th>DRI</th><th>DEF</th><th>PHY</th><th></th></tr></thead><tbody id="playersBody"></tbody></table></div><div class="row between" style="margin-top:10px"><span class="tiny" id="playerPageInfo">—</span><div class="row"><button id="playersPrev" onclick="changePlayerPage(-1)">← Назад</button><button id="playersNext" onclick="changePlayerPage(1)">Дальше →</button></div></div></section>
 <section id="market" class="tab"><div class="row between"><div><h1>Быстрые трансферы</h1><div class="muted">Отметь одного или нескольких игроков и переведи их одним нажатием.</div></div><span class="pill">QUICK TRANSFER</span></div><div class="card" style="margin:14px 0"><div class="grid"><div><label>Поиск игрока или клуба</label><input id="marketSearch" placeholder="Начни вводить имя..." oninput="renderMarket()"></div><div><label>Фильтр</label><select id="marketFilter" onchange="renderMarket()"><option value="">Все игроки</option><option value="free">Свободные агенты</option></select></div><div><label>Новый клуб</label><select id="marketTarget"></select></div></div><div class="row between" style="margin-top:12px"><div class="row"><button onclick="selectMarketVisible(true)">Выбрать показанных</button><button onclick="selectMarketVisible(false)">Снять выбор</button></div><button class="primary" onclick="transferSelected()">Перевести выбранных</button></div><div class="tiny" id="marketCount" style="margin-top:8px">Выбрано: 0</div></div><div class="card scroll"><table><thead><tr><th></th><th>Футболист</th><th>Позиция</th><th>OVR</th><th>Текущий клуб</th></tr></thead><tbody id="marketBody"></tbody></table></div><h2 style="margin-top:18px">Последние переходы</h2><div class="card scroll"><table><thead><tr><th>Дата</th><th>Игрок</th><th>Откуда</th><th>Куда</th></tr></thead><tbody id="marketHistory"></tbody></table></div></section><section id="match" class="tab">
  <div class="row between"><div><h1>Товарищеский матч</h1><div class="muted">Выбери два клуба. Каждый сыграет своим сохранённым основным составом и схемой.</div></div><span class="pill">FRIENDLY</span></div>
  <div class="card" style="margin-top:14px">
@@ -555,26 +555,41 @@ async function downloadAndImportFC27(){
  catch(e){status.textContent="Не удалось скачать автоматически: "+e.message+". Можно выбрать CSV вручную.";alert("Автоматическая загрузка не удалась: "+e.message);}
  finally{btn.disabled=false;}
 }
-async function loadPotentialsFC27(){
- const status=$("fcStatus");if(!players.length){alert("Сначала загрузи базу игроков FC 27.");return;}
- if(!confirm("Загрузить потенциал FC 27 и сопоставить его с игроками текущей базы? Текущие OVR, клубы и статистика не изменятся."))return;
- status.textContent="Загружаю отдельную выгрузку FC 27 с колонкой potential…";
+async function importPotentialsCSV(){
+ const status=$("fcStatus"),file=$("potCsvFile")?.files?.[0];
+ if(!players.length){alert("Сначала загрузи базу игроков.");return;}
+ if(!file){alert("Выбери CSV-файл с потенциалами FC 27.");return;}
+ if(!confirm("Импортировать POT из выбранного CSV? Будут изменены только поля потенциала; OVR, клубы, составы и статистика останутся прежними."))return;
+ status.textContent="Читаю CSV с потенциалами…";
  try{
-  const url="https://gist.githubusercontent.com/gh7213267-tech/9bb38f4ec53dd8be0614f665630d5fa4/raw/f2029692e1be23fa198d847521ed4c7d5d0746a0/fc27_players.csv";
-  const response=await fetch(url,{cache:"no-store"});if(!response.ok)throw new Error("Источник POT вернул HTTP "+response.status);
-  const rows=parseCSV(await response.text());if(!rows.length||!("potential" in rows[0]))throw new Error("В выгрузке нет колонки potential.");
-  const norm=s=>(s||"").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
+  const rows=parseCSV(await file.text());
+  if(!rows.length)throw new Error("CSV пустой.");
+  const keyMap=Object.keys(rows[0]).reduce((o,k)=>{o[k.toLowerCase().replace(/[^a-z0-9]/g,"")]=k;return o;},{});
+  const get=(r,names)=>{for(const n of names){const k=keyMap[n];if(k&&r[k]!==undefined&&r[k]!=="")return r[k];}return "";};
+  const norm=v=>(v||"").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/&/g,"and").replace(/[^a-z0-9]/g,"");
   const byId=new Map(),byName=new Map();
-  rows.forEach(r=>{const pot=Math.max(1,Math.min(99,Math.round(Number(r.potential)||0)));if(!pot)return;const id=String(r.playerid||"").trim();if(id)byId.set(id,pot);const name=norm(r.playername);if(name&&!byName.has(name))byName.set(name,pot);});
+  let validRows=0;
+  rows.forEach(r=>{
+   const raw=get(r,["potential","pot","playerpotential"]),pot=Math.round(Number(String(raw).replace(",", ".")));
+   if(!Number.isFinite(pot)||pot<1||pot>99)return;
+   validRows++;
+   const id=String(get(r,["playerid","id","futbinid"])).trim();
+   const name=norm(get(r,["playername","name","fullname","shortname"]));
+   if(id)byId.set(id,pot);
+   if(name&&!byName.has(name))byName.set(name,pot);
+  });
+  if(!validRows)throw new Error("Не найдена колонка POT/potential или значения не входят в диапазон 1–99.");
   let matched=0,missing=0;
   players.forEach(p=>{
-   const rawId=String(p.id||"").replace(/^fc27-/,""),pot=byId.get(rawId)||byName.get(norm(p.name));
-   if(pot){p.potential=Math.max(Number(p.ovr)||1,pot);p.potentialSource="EA FC 27";matched++;}
-   else{if(!Number.isFinite(+p.potential))p.potential=99;p.potentialSource=p.potentialSource||"Не найдено в выгрузке FC 27";missing++;}
+   const id=String(p.id||"").replace(/^fc27-/,""),name=norm(p.name);
+   const pot=byId.get(id)||byName.get(name);
+   if(pot){p.potential=Math.max(Number(p.ovr)||1,pot);p.potentialSource="EA FC 27 CSV";matched++;}
+   else{missing++;if(!Number.isFinite(+p.potential))p.potential=null;}
   });
-  save();renderPlayers();status.textContent="Потенциал загружен: точное совпадение для "+matched+" игроков. Не найдено в выгрузке: "+missing+". Для них POT временно установлен/оставлен 99, это не подтверждённое значение EA.";
-  alert("Готово. Совпадений POT: "+matched+". Не найдено: "+missing+". Для недостающих игроков нужен дополнительный источник или ручная проверка.");
- }catch(e){status.textContent="Не удалось загрузить потенциал: "+e.message;alert("Не удалось загрузить потенциал FC 27: "+e.message);}
+  save();renderPlayers();
+  status.textContent="Импорт завершён. Найдено POT: "+matched+" из "+players.length+". Без совпадения: "+missing+". Строк с корректным POT в файле: "+validRows+". Несовпавшим POT не назначался.";
+  alert("Импорт завершён. Совпадений POT: "+matched+". Не найдено: "+missing+". Неподтверждённый потенциал не назначался.");
+ }catch(e){status.textContent="Ошибка импорта POT: "+e.message;alert("Не удалось импортировать POT: "+e.message);}
 }
 function importFC27CSV(){
  const file=$("fc27File").files[0],status=$("fcStatus"),btn=document.querySelector('button[onclick="importFC27CSV()"]');
