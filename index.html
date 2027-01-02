@@ -570,10 +570,10 @@ async function importPotentialsCSV(){
   const byId=new Map(),byName=new Map();
   let validRows=0;
   rows.forEach(r=>{
-   const raw=get(r,["potential","pot","playerpotential"]),pot=Math.round(Number(String(raw).replace(",", ".")));
+   const raw=get(r,["potential","pot","playerpotential","infopotential"]),pot=Math.round(Number(String(raw).replace(",", ".")));
    if(!Number.isFinite(pot)||pot<1||pot>99)return;
    validRows++;
-   const id=String(get(r,["playerid","id","futbinid"])).trim();
+   const id=String(get(r,["playerid","id","futbinid","infoplayerid"])).trim();
    const name=norm(get(r,["playername","name","fullname","shortname"]));
    if(id)byId.set(id,pot);
    if(name&&!byName.has(name))byName.set(name,pot);
