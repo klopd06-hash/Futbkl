@@ -827,6 +827,58 @@ parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarse
    for(const [team,list] of Object.entries(bundesSquads))for(const [name,pos,rating] of list)addBundesPlayer(team,name,pos,rating);
    // Correct the confirmed January window status: Oermann is now registered with Wolfsburg.
    const oermann=mapped.find(p=>norm(p.name)==="timoermann");if(oermann){oermann.club=bundesId("Wolfsburg");oermann.realClub="Wolfsburg";oermann.bundesligaRefresh=true;}
+
+   // Ligue 1 2026/27 refresh (squad references checked 02.01.2027).
+   // Preserve existing FC ratings; estimated ratings are used only for new records.
+   const ligueId=n=>clubIdByName(n);
+   const liguePos=c=>c==="GK"?"Вратарь":["CB","LB","RB","LWB","RWB"].includes(c)?"Защитник":["CDM","CM","CAM","LM","RM"].includes(c)?"Полузащитник":"Нападающий";
+   const addLiguePlayer=(team,name,code,ovr,age=25)=>{
+    const cid=ligueId(team);if(!cid)return;
+    const existing=mapped.find(p=>norm(p.name)===norm(name));
+    if(existing){existing.club=cid;existing.realClub=team;existing.ligue1Refresh=true;return;}
+    const g=code==="GK",d=["CB","LB","RB","LWB","RWB"].includes(code),a=["ST","LW","RW","CF"].includes(code);
+    mapped.push({id:"ligue127-"+norm(name),name,pos:liguePos(code),primaryPosition:code,altPositions:[],ovr,age,club:cid,PAC:g?45:Math.min(96,ovr+(a?6:0)),SHO:g?25:ovr+(code==="ST"?5:-5),PAS:g?35:ovr+(d?-8:1),DRI:g?35:ovr+(a?4:0),DEF:g?ovr-3:ovr+(d?5:-16),PHY:g?ovr-1:ovr,source:"Ligue 1 2026/27 squad; estimated rating",realClub:team,ligue1Refresh:true});
+   };
+   const ligueSquads={
+    "PSG":[
+     ["Lucas Chevalier","GK",84],["Matvey Safonov","GK",82],["Alessandro Longoni","GK",62],["Achraf Hakimi","RB",88],["Marquinhos","CB",87],["Willian Pacho","CB",86],["Illia Zabarnyi","CB",83],["Nuno Mendes","LB",88],["Lucas Beraldo","CB",80],["Warren Zaïre-Emery","CM",85],["Vitinha","CM",89],["João Neves","CM",88],["Fabián Ruiz","CM",85],["Senny Mayulu","CM",78],["Dro Fernández","CM",75],["Ousmane Dembélé","RW",91],["Khvicha Kvaratskhelia","LW",90],["Désiré Doué","LW",87],["Ferran Torres","ST",85],["Mika Godts","LW",81],["Gonçalo Ramos","ST",84],["Quentin Ndjantou","LW",65]
+    ],
+    "Marseille":[
+     ["Jeffrey de Lange","GK",76],["Jelle Van Neck","GK",65],["Gerónimo Rulli","GK",82],["CJ Egan-Riley","CB",78],["Nayef Aguerd","CB",83],["Leonardo Balerdi","CB",83],["Emerson","LB",80],["Ulisses Garcia","LB",76],["Timothy Weah","RB",81],["Benjamin Pavard","CB",84],["Derek Cornelius","CB",77],["Pierre-Emile Højbjerg","CDM",85],["Angel Gomes","CM",81],["Himad Abdelli","CAM",79],["Geoffrey Kondogbia","CDM",80],["Tochukwu Nnadi","CM",75],["Amine Harit","CAM",80],["Igor Paixão","LW",83],["Mason Greenwood","RW",87],["Amine Gouiri","ST",84],["Neal Maupay","ST",78],["Faris Moumbagna","ST",75],["Keyliane Abdallah","RW",65],["Tadjidine Mmadi","CM",66]
+    ],
+    "Monaco":[
+     ["Lukáš Hrádecký","GK",82],["Philipp Köhn","GK",77],["Jordan Teze","RB",79],["Vanderson","RB",83],["Eric Dier","CB",80],["Mohammed Salisu","CB",81],["Sadibou Sané","CB",76],["Christian Mawissa","CB",79],["Flávio Nazinho","LB",75],["Denis Zakaria","CDM",84],["Lamine Camara","CM",82],["Aleksandr Golovin","CAM",84],["Takumi Minamino","CAM",81],["Mamadou Coulibaly","CM",75],["Edan Diop","CM",72],["Ansu Fati","LW",81],["Folarin Balogun","ST",83],["Matthis Abline","ST",80],["Mika Biereth","ST",80],["Paris Brunner","ST",70],["Stanis Idumbo","RW",73],["Mathys Detourbet","LW",68]
+    ],
+    "Lille":[
+     ["Berke Özer","GK",80],["Zadig Lanssade","GK",61],["Loun Srdanović","RB",69],["Nathan Ngoy","CB",77],["Alexsandro Ribeiro","CB",81],["Romain Perraud","LB",79],["Tiago Santos","RB",82],["Tanguy Nianzou","CB",80],["Calvin Verdonk","LB",78],["Nabil Bentaleb","CM",80],["Benjamin André","CDM",81],["Ngal'ayel Mukau","CM",77],["Mads Kjærgaard","CM",75],["Hákon Haraldsson","CAM",81],["Osame Sahraoui","LW",80],["Dilane Bakwa","RW",81],["Ethan Mbappé","RW",75],["Olivier Giroud","ST",81],["Ayyoub Bouaddi","CM",82],["Matías Fernández-Pardo","LW",82],["Hamza Igamane","ST",80],["Gustavo Perrin","RW",72],["Matah Yondjio","ST",65],["Soriba Diaoune","LW",67]
+    ],
+    "Lyon":[
+     ["Dominik Greif","GK",79],["Rémy Descamps","GK",74],["Justin Bengui","GK",65],["Nicolás Tagliafico","LB",82],["Zachary Athekame","RB",75],["Abner","LB",78],["Moussa Niakhaté","CB",82],["Clinton Mata","RB",80],["Rayan Kluivert","CB",75],["Corentin Tolisso","CM",84],["Tyler Morton","CM",80],["Tanner Tessmann","CDM",78],["Morten Frendrup","CM",80],["Pavel Šulc","CAM",82],["Khalis Merah","CM",69],["Ernest Nuamah","RW",82],["Keito Nakamura","LW",80],["Loïs Openda","ST",85],["Johan Bakayoko","RW",82],["Jadon Sancho","LW",83],["Endrick","ST",82],["Roman Yaremchuk","ST",78],["Alejandro Gomes Rodriguez","ST",65],["Rachid Ghezzal","RW",76]
+    ],
+    "Nice":[
+     ["Yehvann Diouf","GK",80],["Maxime Dupé","GK",72],["Jonathan Clauss","RB",82],["Melvin Bard","LB",80],["Dante","CB",78],["Moïse Bombito","CB",79],["Juma Bah","CB",76],["Niels Nkounkou","LB",77],["Hicham Boudaoui","CM",81],["Tanguy Ndombélé","CM",78],["Morgan Sanson","CM",79],["Tom Louchet","CM",75],["Sofiane Diop","LW",81],["Gaëtan Laborde","ST",80],["Elye Wahi","ST",82],["Terem Moffi","ST",81],["Jérémie Boga","LW",80],["Badredine Bouanani","RW",77],["Ali Abdi","LB",77],["Evann Guessand","ST",80]
+    ],
+    "Rennes":[
+     ["Brice Samba","GK",82],["Nicolas Lemaître","GK",65],["Bryan Reynolds","RB",77],["Anthony Rouault","CB",79],["Abdelhamid Aït Boudlal","CB",72],["Alidu Seidu","CB",78],["Quentin Merlin","LB",80],["Gonçalo Oliveira","CB",70],["Aboubakar Nagida","LB",69],["Valentin Rongier","CM",82],["Mahdi Camara","CM",80],["Sebastian Szymański","CAM",82],["Ludovic Blas","CAM",81],["Djaoui Cissé","CM",75],["Adrien Thomasson","CM",79],["Esteban Lepaul","ST",79],["Musa Al-Taamari","RW",78],["Eliezer Mayenda","ST",76],["Boulaye Dia","ST",81],["Elías Legendre","ST",65],["Jonathan Do Marcolino","CB",64]
+    ],
+    "Lens":[
+     ["Robin Risser","GK",76],["Hervé Koffi","GK",77],["Jonathan Gradit","CB",79],["Facundo Medina","CB",83],["Kevin Danso","CB",82],["Ruben Aguilar","RB",78],["Deiver Machado","LB",78],["Massadio Haïdara","LB",76],["Przemysław Frankowski","RM",81],["Andy Diouf","CM",79],["Neil El Aynaoui","CM",80],["Salis Abdul Samed","CDM",78],["Florian Sotoca","ST",78],["Wesley Saïd","ST",80],["Elye Wahi","ST",82],["Florian Thauvin","RW",82],["Allan Saint-Maximin","LW",82],["M'Bala Nzola","ST",78],["Goduine Koyalipou","ST",76],["Angelo Fulgini","CAM",78],["Morgan Guilavogui","ST",77]
+    ]
+   };
+   for(const [team,list] of Object.entries(ligueSquads))for(const [name,pos,rating] of list)addLiguePlayer(team,name,pos,rating);
+   // Confirmed 2026/27 transfers reflected in the Ligue 1 roster.
+   const ligueMoves=[
+    ["Mika Godts","Ajax","PSG"],["Ferran Torres","Barcelona","PSG"],["Maghnes Akliouche","Monaco","PSG"],
+    ["Bradley Barcola","PSG","Liverpool"],["Ibrahim Mbaye","PSG","Aston Villa"],
+    ["Matthis Abline","Nantes","Monaco"],["Sadibou Sané","Metz","Monaco"],["Ansu Fati","Barcelona","Monaco"],
+    ["Dilane Bakwa","Nottingham Forest","Lille"],["Başar Önal","NEC Nijmegen","Lille"],
+    ["Bryan Reynolds","Westerlo","Rennes"],["Eliezer Mayenda","Sunderland","Rennes"],
+    ["Boulaye Dia","Lazio","Rennes"],["Sebastian Szymański","Fenerbahçe","Rennes"]
+   ];
+   for(const [name,from,to] of ligueMoves){const p=mapped.find(x=>norm(x.name)===norm(name));if(p){p.club=ligueId(to)||0;p.realClub=to;p.ligue1Refresh=true;}}
+   // Remove only clearly documented departures from these clubs.
+   const ligueDepartures=[["Maghnes Akliouche","Monaco"],["Bradley Barcola","PSG"],["Ibrahim Mbaye","PSG"],["Ayyoub Bouaddi","Lille"],["Matías Fernández-Pardo","Lille"]];
+   for(const [name,team] of ligueDepartures){const p=mapped.find(x=>norm(x.name)===norm(name)&&Number(x.club)===Number(ligueId(team)));if(p){p.club=0;p.realClub="Departed from "+team;p.ligue1Refresh=true;}}
    if(!mapped.length)throw new Error("Не найдено мужских футболистов. Проверь файл базы.");
    // Validate every simulator club before replacing the saved database.
    const mappedClubCounts=clubs.map(c=>({name:c.name,count:mapped.filter(p=>Number(p.club)===Number(c.id)).length}));
