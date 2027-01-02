@@ -740,6 +740,53 @@ parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarse
    // Release stale players who no longer appear in any of the eight selected La Liga first-team squads.
    const laIds=new Set(["Real Madrid","Barcelona","Atlético Madrid","Athletic Club","Real Sociedad","Villarreal","Real Betis","Sevilla"].map(laClubId));
    for(const p of mapped)if(laIds.has(Number(p.club))&&!laKnown.has(p.id)){p.club=0;p.realClub="Free agent (not in verified 2026/27 squad list)";}
+   // Serie A 2026/27 refresh (checked 02.01.2027). Keep source FC ratings when present;
+   // manually seeded players use estimated ratings where the source CSV has no record.
+   const serieId=n=>clubIdByName(n);
+   const seriePos=c=>c==="GK"?"Вратарь":["CB","LB","RB","LWB","RWB"].includes(c)?"Защитник":["CDM","CM","CAM","LM","RM"].includes(c)?"Полузащитник":"Нападающий";
+   const addSeriePlayer=(club,name,code,ovr,age=25)=>{
+    const cid=serieId(club);if(!cid)return;
+    const existing=mapped.find(p=>norm(p.name)===norm(name));
+    if(existing){existing.club=cid;existing.realClub=club;existing.serieARefresh=true;return;}
+    const g=code==="GK",d=["CB","LB","RB","LWB","RWB"].includes(code),a=["ST","LW","RW","CF"].includes(code);
+    mapped.push({id:"seriea27-"+norm(name),name,pos:seriePos(code),primaryPosition:code,altPositions:[],ovr,age,club:cid,PAC:g?45:Math.min(96,ovr+(a?6:0)),SHO:g?25:ovr+(code==="ST"?5:-5),PAS:g?35:ovr+(d?-8:1),DRI:g?35:ovr+(a?4:0),DEF:g?ovr-3:ovr+(d?5:-16),PHY:g?ovr-1:ovr,source:"Serie A 2026/27 squad; estimated rating",realClub:club,serieARefresh:true});
+   };
+   // Inter official first-team list (23 Dec 2026).
+   const interPlayers=[
+    ["Josep Martínez","GK",79],["Raffaele Di Gennaro","GK",68],["Ivan Provedel","GK",80],
+    ["John Stones","CB",85],["Manuel Akanji","CB",83],["Benjamin Pavard","CB",82],["Carlos Augusto","LB",81],["Yann-Aurel Bisseck","CB",81],["Federico Dimarco","LB",85],["Alessandro Bastoni","CB",88],["Djed Spence","RB",79],
+    ["Aleksandar Stanković","CDM",72],["Piotr Zieliński","CM",83],["Petar Sučić","CM",79],["Luis Henrique","RM",78],["Andy Diouf","CM",78],["Hakan Çalhanoğlu","CDM",86],["Curtis Jones","CM",82],["Henrikh Mkhitaryan","CM",81],["Nicolò Barella","CM",88],
+    ["Marcus Thuram","ST",86],["Lautaro Martínez","ST",89],["Ange-Yoan Bonny","ST",79],["Pio Esposito","ST",75]
+   ];
+   for(const [n,p,r] of interPlayers)addSeriePlayer("Inter",n,p,r);
+   // Lazio first-team core, updated for the 2026/27 season.
+   const lazioPlayers=[
+    ["Christos Mandas","GK",77],["Edoardo Motta","GK",68],["Alessio Furlanetto","GK",62],["Davide Renzetti","GK",60],
+    ["Diogo Leite","CB",78],["Luca Pellegrini","LB",77],["Danilho Doekhi","CB",79],["Romano Floriani Mussolini","RB",70],["Mario Gila","CB",81],["Adam Marusic","RB",79],["Patric","CB",77],["Alessio Romagnoli","CB",80],["Nuno Tavares","LB",79],["Manuel Lazzari","RB",77],
+    ["Nicolò Rovella","CDM",82],["Fisayo Dele-Bashiru","CM",76],["Bruno Galassi","CM",69],["Davide Frattesi","CM",83],["Mattia Zaccagni","LW",84],["Gustav Isaksen","RW",79],["Tijjani Noslin","ST",77],["Andrea Pinamonti","ST",79],["Christos Tzolis","LW",81],["Valentin Castellanos","ST",81],["Boulaye Dia","ST",79]
+   ];
+   for(const [n,p,r] of lazioPlayers)addSeriePlayer("Lazio",n,p,r);
+   // Atalanta: apply confirmed summer arrivals/departures to the source roster.
+   const atalantaArrivals=[
+    ["Thomas Kristensen","CB",76],["Gaetano","CM",76],["Franck Kessié","CDM",80],["Eljif Elmas","CAM",79],["Jonathan Rowe","LW",78],["Nikola Krstović","ST",79],["Giacomo Raspadori","ST",80]
+   ];
+   for(const [n,p,r] of atalantaArrivals)addSeriePlayer("Atalanta",n,p,r);
+   const serieMoves=[
+    ["Gonçalo Ramos","PSG","AC Milan"],["Diego Moreira","Strasbourg","AC Milan"],["Sankhoun Diawara","Troyes","AC Milan"],["Hutchinson","Nottingham Forest","AC Milan"],
+    ["Højlund","Manchester United","Napoli"],["Vanja Milinković-Savić","Torino","Napoli"],["Alisson Santos","Sporting CP","Napoli"],["Costantino Favasuli","Catanzaro","Napoli"],["Benoît Badiashile","Chelsea","Napoli"],
+    ["Donyell Malen","Aston Villa","Roma"],["Daniele Ghilardi","Hellas Verona","Roma"],["Santiago Castro","Bologna","Roma"],["Konstantinos Koulierakis","Wolfsburg","Roma"],["Nahuel Molina","Atlético Madrid","Roma"],["Rodrigo Mora","Porto","Roma"],["Leonardo Balerdi","Marseille","Roma"],
+    ["João Mário","Juventus","Fiorentina"],["Arthur Atta","Udinese","Fiorentina"],["Radu Drăgușin","Tottenham","Fiorentina"],
+    ["Gustavo De Roon","Atalanta","Roma"],["Marten de Roon","Atalanta","Roma"]
+   ];
+   for(const [name,from,to] of serieMoves){const p=mapped.find(x=>norm(x.name)===norm(name));if(p){p.club=serieId(to);p.realClub=to;p.serieARefresh=true;}}
+   // Remove players explicitly listed as departures from these Serie A squads.
+   const serieDepartures=[
+    ["Rafael Leão","AC Milan"],["Christopher Nkunku","AC Milan"],["Santiago Giménez","AC Milan"],["Youssouf Fofana","AC Milan"],["Tommaso Pobega","AC Milan"],["Samuele Ricci","AC Milan"],
+    ["Giovanni Simeone","Napoli"],["Alessandro Zanoli","Napoli"],["Juan Jesus","Napoli"],["Romelu Lukaku","Napoli"],["Jesper Lindstrøm","Napoli"],["Jens-Lys Cajuste","Napoli"],["Cyril Ngonge","Napoli"],["Walid Cheddira","Napoli"],["Michael Folorunsho","Napoli"],
+    ["Artem Dovbyk","Roma"],["Eldor Shomurodov","Roma"],["Zeki Çelik","Roma"],["Stephan El Shaarawy","Roma"],["Angelino","Roma"],
+    ["M'Bala Nzola","Fiorentina"],["Riccardo Sottil","Fiorentina"],["Antonín Barák","Fiorentina"]
+   ];
+   for(const [name,club] of serieDepartures){const p=mapped.find(x=>norm(x.name)===norm(name)&&Number(x.club)===Number(serieId(club)));if(p){p.club=0;p.realClub="Departed from "+club;p.serieARefresh=true;}}
    if(!mapped.length)throw new Error("Не найдено мужских футболистов. Проверь файл базы.");
    // Validate every simulator club before replacing the saved database.
    const mappedClubCounts=clubs.map(c=>({name:c.name,count:mapped.filter(p=>Number(p.club)===Number(c.id)).length}));
