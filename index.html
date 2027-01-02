@@ -575,15 +575,16 @@ async function importPotentialsCSV(){
    validRows++;
    const id=String(get(r,["playerid","id","futbinid","infoplayerid"])).trim();
    const name=norm(get(r,["playername","name","fullname","shortname"]));
-   if(id)byId.set(id,pot);
-   if(name&&!byName.has(name))byName.set(name,pot);
+   const source=String(get(r,["potentialsource","source"])||"EA FC 27 CSV");
+   if(id)byId.set(id,{pot,source});
+   if(name&&!byName.has(name))byName.set(name,{pot,source});
   });
   if(!validRows)throw new Error("Не найдена колонка POT/potential или значения не входят в диапазон 1–99.");
   let matched=0,missing=0;
   players.forEach(p=>{
    const id=String(p.id||"").replace(/^fc27-/,""),name=norm(p.name);
-   const pot=byId.get(id)||byName.get(name);
-   if(pot){p.potential=Math.max(Number(p.ovr)||1,pot);p.potentialSource="EA FC 27 CSV";matched++;}
+   const found=byId.get(id)||byName.get(name);
+   if(found){p.potential=Math.max(Number(p.ovr)||1,found.pot);p.potentialSource=found.source;matched++;}
    else{missing++;if(p.potentialSource==="Не подтверждено"||p.potentialSource==="Не найдено в основном CSV"||p.potentialSource==="Не найдено"){p.potential=null;p.potentialSource="Не подтверждено";}}
   });
   save();renderPlayers();
@@ -621,7 +622,7 @@ parissg:"psg",parissaintgermain:"psg",parissaintgermainfc:"psg",olympiquedemarse
     const name=(r.common_name||[r.first_name,r.last_name].filter(Boolean).join(" ")).trim();if(!name)continue;
     const p0=(r.position||"").toUpperCase(),pos=p0==="GK"?"Вратарь":["CB","LB","RB","LWB","RWB"].includes(p0)?"Защитник":["CDM","CM","CAM","LM","RM"].includes(p0)?"Полузащитник":"Нападающий";
     const sourceClub=r.club||r.club_name||r.team||r.team_name||"";const mappedClub=resolveClub(sourceClub);let c=mappedClub?mappedClub.id:0;
-    const alt=(r.alternate_positions||"").split(/[;,/|]/).map(x=>x.trim().toUpperCase()).filter(Boolean);mapped.push({id:"fc27-"+(r.player_id||r.base_id||mapped.length),name,pos,primaryPosition:p0,altPositions:alt,ovr:num(r.overall_rating||r.rating),age:parseAge(r.birthdate),club:c,potential:(r.potential||r.potential_rating)?num(r.potential||r.potential_rating):null,potentialSource:(r.potential||r.potential_rating)?"EA FC 27":"Не подтверждено",PAC:num(r.pace||r.pac),SHO:num(r.shooting||r.sho),PAS:num(r.passing||r.pas),DRI:num(r.dribbling||r.dri),DEF:num(r.defending||r.def),PHY:num(r.physicality||r.phy),source:"EA FC 27",realClub:sourceClub});
+    const alt=(r.alternate_positions||"").split(/[;,/|]/).map(x=>x.trim().toUpperCase()).filter(Boolean);mapped.push({id:"fc27-"+(r.player_id||r.base_id||mapped.length),name,pos,primaryPosition:p0,altPositions:alt,ovr:num(r.overall_rating||r.rating),age:parseAge(r.birthdate),club:c,potential:(r.potential||r.potential_rating)?num(r.potential||r.potential_rating):null,potentialSource:(r.potential||r.potential_rating)?(r.potential_source||"EA FC 27"):"Не подтверждено",PAC:num(r.pace||r.pac),SHO:num(r.shooting||r.sho),PAS:num(r.passing||r.pas),DRI:num(r.dribbling||r.dri),DEF:num(r.defending||r.def),PHY:num(r.physicality||r.phy),source:"EA FC 27",realClub:sourceClub});
    }
    // Atalanta is listed as "Bergamo Calcio" in the FC27 dataset; map that alias above.
    // Verified transfer corrections for the 2026/27 season (source snapshot is stale).
